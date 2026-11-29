@@ -72,6 +72,46 @@
   --danger: #c0281e; --danger-t: #b3221a; --ok: #3d3d3d;
   --p1: #000000; --p2: #444444; --p3: #777777; --p4: #222222; --p5: #666666; --p6: #999999; --on-p: #ffffff;
 }
+
+/* значки */
+.devb.tst { background: var(--ok); color: #06210f; }
+.stchip.tst { background: transparent; border: 1px solid var(--ok); color: var(--ok); }
+/* статистика и закреп */
+.stats .stat b small { font-size: 12px; font-weight: 600; margin-left: 2px; }
+.since { text-align: center; color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.pincard { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 4px; }
+.pincard .pi { flex: 1; min-width: 0; }
+.pincard .pi b { display: block; font-weight: 600; }
+.pincard .pi small { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pincard .go { color: var(--hi); font-weight: 600; font-size: 14px; }
+/* голосовые */
+.mm.au { width: 100%; min-width: 230px; height: 40px; display: block; }
+.recbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px var(--gx-r) calc(12px + env(safe-area-inset-bottom, 0px)) var(--gx-l); background: var(--card); border-top: 1px solid var(--line); }
+.recbar .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--danger); animation: recp 1s infinite; flex: none; }
+.recbar .tm { font-variant-numeric: tabular-nums; font-weight: 600; flex: 1; }
+.recbar button { height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; }
+.recbar .rc { background: var(--card2); color: var(--fg); }
+.recbar .rs { background: var(--main); color: var(--on-main); }
+@keyframes recp { 50% { opacity: .25; } }
+/* праздничная тема: Новый год */
+:root[data-theme="ny"] {
+  color-scheme: dark;
+  --bg: #0b1630; --card: #12214a; --card2: #1a2c5c; --line: #2b4079;
+  --fg: #f4f8ff; --muted: #9fb2d8;
+  --main: #e63946; --on-main: #ffffff;
+  --hi: #ffd166; --on-hi: #2a1c00;
+  --danger: #ff5d6c; --danger-t: #ff9aa4; --ok: #7fe0a0;
+  --p1: #e63946; --p2: #ffd166; --p3: #2fb36b; --p4: #5aa9ff; --p5: #ff8fa3; --p6: #8fe3b0; --on-p: #0b1630;
+}
+.evgar { position: absolute; left: 0; right: 0; top: 0; height: 34px; z-index: 40; pointer-events: none; overflow: hidden; }
+.evgar svg { width: 100%; height: 34px; display: block; }
+.evgar .bulb { animation: twk 1.6s infinite ease-in-out; }
+.evgar .bulb:nth-child(3n+1) { animation-delay: .4s; }
+.evgar .bulb:nth-child(3n+2) { animation-delay: .9s; }
+@keyframes twk { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+#snowCv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+.phone.calm .evgar .bulb { animation: none; }
+@media (prefers-reduced-motion: reduce) { .evgar .bulb, .recbar .dot { animation: none; } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -695,7 +735,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       { id: 'n4', kind: 'mention', u: 'lena', t: 'упомянула вас в «Общий чат» · Кухня', time: '21:07', read: true, room: 'r3' }
     ],
     me: { name: 'Алекс', nick: 'alex', bio: 'Люблю поговорить по ночам. Чаще всего сижу на «Кухне» или в «Гараже».', status: 'on', g: 0, b: 0, avatarImg: null, bannerImg: null },
-    set: { calls: true, msgs: true, friendReq: true, noise: true, joinMuted: false, mic: 80, vol: 100, writes: 'all', invites: 'friends', calm: false, mentions: true, reqFrom: 'all', theme: 'zhar', lang: 'ru', sound: true }
+    set: { calls: true, msgs: true, friendReq: true, noise: true, joinMuted: false, mic: 80, vol: 100, writes: 'all', invites: 'friends', calm: false, mentions: true, reqFrom: 'all', theme: 'zhar', lang: 'ru', sound: true, event: true }
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -727,8 +767,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var unreadTotal = function () { var n = 0; for (var k in TH) n += TH[k].unread; GROUPS.forEach(function (g) { n += g.unread; }); return n; };
   var anyLive = function () { return CH.some(function (c) { return c.mine && callTotal(c) > 0; }); };
   var STATUS = { on: ['В сети', ''], dnd: ['Не беспокоить', 'dnd'], inv: ['Невидимка', 'inv'] };
-  var devBadge = function (on) { return on ? '<span class="devb" title="Разработчик HopSpeak" aria-label="Разработчик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : ''; };
-  var devChip = function (on) { return on ? '<span class="stchip" style="margin-left:6px">Разработчик</span>' : ''; };
+  var CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var devBadge = function (on) { if (!on) return ''; var t = on === 'tester'; return '<span class="devb' + (t ? ' tst' : '') + '" title="' + (t ? 'Тестер HopSpeak' : 'Разработчик HopSpeak') + '" aria-label="' + (t ? 'Тестер' : 'Разработчик') + '">' + CHK + '</span>'; };
+  var devChip = function (on) { if (!on) return ''; var t = on === 'tester'; return '<span class="stchip' + (t ? ' tst' : '') + '" style="margin-left:6px">' + (t ? 'Тестер' : 'Разработчик') + '</span>'; };
   I.news = svg('<path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM19 9h2v8a2 2 0 0 1-2 2M8 9h7M8 13h7M8 17h4"/>');
   var bellBtn = function () { var n = notifUnread(); return '<button class="gear bell" data-act="bell" aria-label="Уведомления">' + I.bell + (n ? '<span class="bdot">' + n + '</span>' : '') + '</button><button class="gear sgear' + (S.tab === 'settings' ? ' on' : '') + '" data-act="goSettings" aria-label="Настройки">' + I.gear + '</button>'; };
   var DEMO_VOICE = '<div class="hintbox" style="text-align:center">Демо: звук пока не подключён, кнопки меняют только вид. Настоящий голос появится на этапе голоса.</div>';
@@ -983,10 +1024,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (!e) { queueMedia(m.media.path); return '<div class="mph">Загрузка…</div>'; }
     if (e === 'wait') return '<div class="mph">Загрузка…</div>';
     if (e === 'err') return '<div class="mph">Не удалось загрузить файл</div>';
+    if (m.media.type === 'audio') return '<audio class="mm au" src="' + esc(e) + '" controls preload="metadata"></audio>';
     if (m.media.type === 'video') return '<video class="mm" src="' + esc(e) + '" controls preload="metadata" playsinline></video>';
     return '<a href="' + esc(e) + '" target="_blank" rel="noopener"><img class="mm" src="' + esc(e) + '" alt="Фото" loading="lazy"></a>';
   }
-  function snip(x) { return x.t ? x.t.slice(0, 90) : (x.media ? (x.media.type === 'video' ? 'Видео' : 'Фото') : ''); }
+  function snip(x) { return x.t ? x.t.slice(0, 90) : (x.media ? (x.media.type === 'video' ? 'Видео' : x.media.type === 'audio' ? 'Голосовое' : 'Фото') : ''); }
   function bodyHtml(m, lk) {
     var q = '';
     if (m.rt) { var r = lk && lk(m.rt); q = '<div class="quote"><b>' + esc(r ? r.name : 'Сообщение') + '</b>' + esc(r ? r.snip : 'недоступно') + '</div>'; }
@@ -1006,7 +1048,54 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function refreshMsgs() { if (!S.sub) return; if (S.sub.type === 'thread' && TH[S.sub.id]) threadRefresh(); else if (S.sub.type === 'chatroom' && findRoom(S.sub.id)) roomRefresh(); }
   var CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.8 1.8 0 01-2.5-2.5l7.9-7.9"/></svg>';
-  function attachHtml() { return '<button type="button" class="attach" data-act="attach" aria-label="Прикрепить фото или видео">' + CLIP + '</button><input type="file" id="mediaIn" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>'; }
+  function attachHtml() { return '<button type="button" class="attach" data-act="attach" aria-label="Прикрепить фото или видео">' + CLIP + '</button><input type="file" id="mediaIn" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>' + (window.MediaRecorder && navigator.mediaDevices ? '<button type="button" class="attach" data-act="micRec" aria-label="Голосовое сообщение">' + MIC + '</button>' : ''); }
+  var MIC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var REC = null, MAX_REC = 120;
+  function recMime() {
+    var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+    for (var i = 0; i < c.length; i++) { try { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {} }
+    return '';
+  }
+  function recClose() {
+    var b = $('recBar'); if (b) b.remove();
+    if (REC) { clearInterval(REC.iv); try { REC.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} REC = null; }
+  }
+  function recTick() {
+    if (!REC) return; var sec = Math.floor((Date.now() - REC.t0) / 1000), tm = $('recTm');
+    if (tm) tm.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    if (sec >= MAX_REC && !REC.stopping) recFinish(true);
+  }
+  function recStart() {
+    if (REC) return; var cc = curChat(); if (!cc) return;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var mime = recMime(), mr;
+      try { mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); toast('Запись голоса не поддерживается в этом браузере'); return; }
+      REC = { mr: mr, stream: stream, chunks: [], t0: Date.now(), cc: cc, mime: (mr.mimeType || mime || 'audio/webm').split(';')[0] };
+      mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) REC && REC.chunks.push(ev.data); };
+      mr.start(250);
+      var bar = document.createElement('div'); bar.className = 'recbar'; bar.id = 'recBar';
+      bar.innerHTML = '<span class="dot"></span><span class="tm" id="recTm">0:00</span><button type="button" class="rc" data-act="recCancel">Отмена</button><button type="button" class="rs" data-act="recSend">Отправить</button>';
+      $('phone').appendChild(bar); REC.iv = setInterval(recTick, 250);
+    }, function () { toast('Нет доступа к микрофону. Разрешите его в настройках браузера'); });
+  }
+  function recFinish(send) {
+    if (!REC || REC.stopping) return; var r = REC; r.stopping = true;
+    if (!send) { try { r.mr.stop(); } catch (e) {} recClose(); return; }
+    r.mr.onstop = function () {
+      var dur = Date.now() - r.t0, cc = r.cc, ext = /mp4|aac|m4a/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm';
+      var blob = new Blob(r.chunks, { type: r.mime });
+      recClose();
+      if (dur < 800 || !blob.size) { toast('Слишком короткое сообщение'); return; }
+      if (blob.size > MAX_VIDEO) { toast('Запись слишком большая'); return; }
+      var pm = { t: '', time: fmtTime(new Date()), pending: true, mediaPending: true }; pm[cc.who] = 'me'; cc.list.push(pm); refreshMsgs();
+      HSData.sendMedia(cc.chatId, blob, 'audio', ext).then(function (rs) {
+        var i = cc.list.indexOf(pm); if (i > -1) cc.list.splice(i, 1);
+        if (!rs.ok) { refreshMsgs(); toast(rs.msg); return; }
+        return HSData.refresh();
+      });
+    };
+    try { r.mr.stop(); } catch (e) { recClose(); }
+  }
   function takeReply() { var r = S.replyTo ? S.replyTo.id : null; S.replyTo = null; var b = document.querySelector('.editbar'); if (b) b.remove(); return r; }
   function copyText(txt) {
     var ok = function () { toast('Скопировано'); };
@@ -1058,7 +1147,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     h += '<div class="banner" style="' + bannerStyle(m) + '"><button class="glass g-set" data-act="goSettings" aria-label="Настройки">' + I.gear + '</button><button class="glass g-gear" data-act="bell" aria-label="Уведомления">' + I.bell + '</button><button class="glass g-edit" data-act="editProfile" aria-label="Редактировать профиль">' + I.pencil + '</button></div>';
     h += '<div class="pf-av">' + avMe() + '</div>';
     h += '<div class="pf-id"><h2>' + esc(m.name || 'Без имени') + devBadge(m.dev) + '</h2><p>' + (m.nick ? '@' + esc(m.nick) : 'Гость') + '</p><span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span>' + devChip(m.dev) + '</div>';
-    h += '<div class="stats"><div class="stat"><b>' + FRIENDS.length + '</b><span>друзей</span></div></div>';
+    var meId = realOn() ? m.rid : null; if (meId) ensureExtra(meId);
+    h += statsHtml(meId, FRIENDS.length, mineN) + pinHtml(meId);
     h += '<div class="sect">Описание</div><div class="about">' + (m.bio.trim() ? esc(m.bio) : '<button class="add-bio" data-act="editProfile">Добавьте пару слов о себе</button>') + '</div>';
     if (m.nick) h += '<div class="about-actions"><button class="tiny-btn" data-act="shareMe">Поделиться ссылкой на профиль</button></div>';
     h += '<div class="sect">Друзья</div><div class="friends-h">' + FRIENDS.map(function (id) { return '<button class="fr" data-prof="' + id + '">' + avP(id) + esc(P[id].n) + '</button>'; }).join('') + '</div>';
@@ -1075,6 +1165,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     h += (realOn() ? '<div class="hintbox">Фото сохранится после нажатия «Сохранить». Картинка сжимается автоматически.</div>' : '<div class="hintbox">Свои фото доступны после регистрации по почте. Пока можно выбрать цвета.</div>');
     if (realOn()) h += '<div class="sect">Ник</div><label class="prefix">@<input id="edNick" type="text" maxlength="20" autocapitalize="none" autocomplete="off" value="' + esc(d.nick) + '" aria-label="Ник"></label><div class="hintbox">3–20 символов: a–z, цифры и _. По нику вас находят друзья.</div>';
     h += '<div class="sect">Описание</div><textarea id="edBio" rows="4" maxlength="140" placeholder="Расскажите, чем занимаетесь и о чём любите говорить" aria-label="Описание">' + esc(d.bio) + '</textarea><span class="counter" id="edCnt">' + d.bio.length + ' / 140</span>';
+    var exm = realOn() && S.me.rid ? EXTRA[S.me.rid] : null;
+    if (exm && exm.pinOk) {
+      var mine = CH.filter(function (c) { return c.real && c.owner && c.isPublic; });
+      h += '<div class="sect">Закреплённый канал</div>';
+      if (mine.length) h += '<div class="seg pinseg"><button data-pin="" aria-pressed="' + !d.pin + '">Не закреплять</button>' + mine.map(function (c) { return '<button data-pin="' + esc(c.id) + '" aria-pressed="' + (d.pin === c.id) + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
+      else h += '<div class="hintbox">Закрепить можно свой публичный канал. Создайте канал, и он появится здесь.</div>';
+    }
     h += '<div class="sect">Статус</div><div class="seg">' + ['on', 'dnd', 'inv'].map(function (k) { return '<button data-status="' + k + '" aria-pressed="' + (d.status === k) + '"><span class="sdot ' + STATUS[k][1] + '"></span>' + STATUS[k][0] + '</button>'; }).join('') + '</div>';
     h += '</div>' + (S.err ? '<div class="err">' + esc(S.err) + '</div>' : '') + '<div class="save-row"><button class="ghost" data-act="back">Отмена</button><button class="save" data-act="saveProfile"' + (S.saving ? ' disabled' : '') + '>' + (S.saving ? 'Сохраняем…' : 'Сохранить') + '</button></div>';
     return h;
@@ -1096,9 +1193,63 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     ['wb', 'Бело-чёрная', ['#ffffff', '#8a8a8a', '#000000']]
   ];
   var THEME_IDS = THEMES.map(function (t) { return t[0]; });
+  /* праздничные темы: действуют только в свои даты (по дате на устройстве), отключаются в «Темы» */
+  var SEASONAL = [{ id: 'ny', name: 'Новый год', from: 1201, to: 110, until: '10 января' }];
+  function seasonActive() {
+    var pv = ''; try { pv = new URLSearchParams(location.search).get('preview') || ''; } catch (e) {}
+    var d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+    for (var i = 0; i < SEASONAL.length; i++) {
+      var e = SEASONAL[i];
+      if (pv === e.id) return e;
+      if (e.from > e.to ? (md >= e.from || md <= e.to) : (md >= e.from && md <= e.to)) return e;
+    }
+    return null;
+  }
+  var SNOW = { cv: null, raf: 0, fl: [] };
+  function snowStop() { cancelAnimationFrame(SNOW.raf); SNOW.raf = 0; if (SNOW.cv) { SNOW.cv.remove(); SNOW.cv = null; } SNOW.fl = []; }
+  function snowStart() {
+    if (SNOW.cv) return;
+    var cv = document.createElement('canvas'); cv.id = 'snowCv'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); SNOW.cv = cv;
+    var cx = cv.getContext('2d'), W = 0, H = 0;
+    var size = function () { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; };
+    size(); window.addEventListener('resize', size);
+    var n = W < 600 ? 45 : 80; SNOW.fl = [];
+    for (var i = 0; i < n; i++) SNOW.fl.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, v: 0.5 + Math.random() * 1.2, ph: Math.random() * 6.28 });
+    var t = 0;
+    (function frame() {
+      SNOW.raf = requestAnimationFrame(frame);
+      if (document.hidden || !SNOW.cv) return;
+      t += 0.01; cx.clearRect(0, 0, W, H); cx.fillStyle = 'rgba(255,255,255,.85)'; cx.beginPath();
+      SNOW.fl.forEach(function (f) {
+        f.y += f.v; f.x += Math.sin(t + f.ph) * 0.5;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x > W + 4) f.x = -4; if (f.x < -4) f.x = W + 4;
+        cx.moveTo(f.x + f.r, f.y); cx.arc(f.x, f.y, f.r, 0, 6.2832);
+      });
+      cx.fill();
+    })();
+  }
+  function garlandHtml() {
+    var w = 460, cols = ['#e63946', '#ffd166', '#2fb36b', '#5aa9ff'], b = '', path = 'M0 2 Q' + (w / 8) + ' 22 ' + (w / 4) + ' 6 T' + (w / 2) + ' 6 T' + (w * 3 / 4) + ' 6 T' + w + ' 6';
+    for (var i = 0; i < 12; i++) { var x = 20 + i * 38, y = 8 + Math.round(8 * Math.abs(Math.sin(i * 0.9))); b += '<g class="bulb"><line x1="' + x + '" y1="' + (y - 4) + '" x2="' + x + '" y2="' + y + '" stroke="#9fb2d8" stroke-width="1.5"/><ellipse cx="' + x + '" cy="' + (y + 6) + '" rx="4" ry="6" fill="' + cols[i % 4] + '"/></g>'; }
+    return '<svg viewBox="0 0 ' + w + ' 34" preserveAspectRatio="none" aria-hidden="true"><path d="' + path + '" fill="none" stroke="#9fb2d8" stroke-width="1.5"/>' + b + '</svg>';
+  }
+  function applySeason() {
+    var ev = seasonActive(), on = !!ev && S.set.event !== false, ph = $('phone'), g = $('evGar');
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (on) {
+      if (!g) { g = document.createElement('div'); g.className = 'evgar'; g.id = 'evGar'; g.innerHTML = garlandHtml(); ph.appendChild(g); }
+      if (!S.set.calm && !reduce) snowStart(); else snowStop();
+    } else { if (g) g.remove(); snowStop(); }
+    return on ? ev.id : null;
+  }
   function themeName() { var id = S.set.theme || 'zhar'; return (THEMES.filter(function (t) { return t[0] === id; })[0] || THEMES[0])[1]; }
   function screenThemes() {
-    return '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>Темы</b><span>Цвета приложения</span></div></div><div class="scroll">' + themePicker() + '<div class="hintbox">Тема запоминается на этом устройстве.</div></div>';
+    return '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>Темы</b><span>Цвета приложения</span></div></div><div class="scroll">' + eventRow() + themePicker() + '<div class="hintbox">Тема запоминается на этом устройстве. Праздничные темы включаются сами в дни праздников для всех. Здесь их можно отключить.</div></div>';
+  }
+  function eventRow() {
+    var ev = seasonActive();
+    if (!ev) return '<div class="hintbox" style="margin-top:0">Сейчас праздничных тем нет. Новогодняя появится 1 декабря.</div>';
+    return '<div class="sect" style="margin-top:0">Праздничное оформление</div>' + toggle('event', 'Новый год', 'Снег и гирлянда. Действует до ' + ev.until + '. Выключите, чтобы вернуть свою тему');
   }
   function themePicker() {
     return '<div class="themes">' + THEMES.map(function (t) {
@@ -1224,6 +1375,34 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   /* ---------- настоящие друзья (Supabase) ---------- */
   var REAL = { byId: {}, sig: '' };
+  var EXTRA = {};
+  function hoursTxt(m) { m = +m || 0; return m < 60 ? m + ' <small>мин</small>' : (m < 6000 ? (Math.round(m / 6) / 10).toString().replace(/\.0$/, '') : Math.round(m / 60)) + ' <small>ч</small>'; }
+  function ensureExtra(uid) {
+    if (!uid || !window.HSData || !HSData.profileExtra) return;
+    var e = EXTRA[uid]; if (e && (e.loading || Date.now() - e.t < 60000)) return;
+    EXTRA[uid] = Object.assign({ t: Date.now(), loading: true }, e || {}, { loading: true, t: Date.now() });
+    HSData.profileExtra(uid).then(function (r) {
+      var pin = r.pin ? { id: r.pin.id, name: r.pin.name, handle: r.pin.handle, g: (r.pin.color || 0) % 5, desc: r.pin.description || '', avatarUrl: imgUrl(r.pin.avatar_path) } : null;
+      EXTRA[uid] = { t: Date.now(), loading: false, stats: r.stats || null, pin: pin, pinOk: !!r.pinOk };
+      if (S.me && S.me.rid === uid && r.pinOk) S.me.pin = pin ? pin.id : null;
+      var onMine = S.tab === 'profile' && !S.sub && S.me && S.me.rid === uid;
+      var onPerson = S.sub && S.sub.type === 'person' && P[S.sub.id] && P[S.sub.id].id === uid;
+      var typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+      if ((onMine || onPerson) && !typing) render();
+    });
+  }
+  function statsHtml(uid, friendsFallback, chFallback) {
+    var ex = uid ? EXTRA[uid] : null, st = ex && ex.stats;
+    var f = st ? st.friends : friendsFallback, c = st ? st.channels : chFallback, m = st ? hoursTxt(st.minutes) : '—';
+    var h = '<div class="stats"><div class="stat"><b>' + (f == null ? '—' : f) + '</b><span>друзей</span></div><div class="stat"><b>' + m + '</b><span>в HopSpeak</span></div><div class="stat"><b>' + (c == null ? '—' : c) + '</b><span>каналов</span></div></div>';
+    if (st && st.since) { var d = new Date(st.since); if (!isNaN(d)) h += '<div class="since">В HopSpeak с ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div>'; }
+    return h;
+  }
+  function pinHtml(uid) {
+    var ex = uid ? EXTRA[uid] : null; if (!ex || !ex.pin) return '';
+    var p = ex.pin;
+    return '<div class="sect">Закреплённый канал</div><button class="pincard" data-act="openPin" data-h="' + esc(p.handle) + '">' + emblem(p) + '<span class="pi"><b>' + esc(p.name) + '</b><small>@' + esc(p.handle) + (p.desc ? ' · ' + esc(p.desc) : '') + '</small></span><span class="go">Открыть</span></button>';
+  }
   function realOn() { return !!(S.acc && !S.acc.guest); }
   function setSocial(d) {
     S.boot = false; clearTimeout(S.bootT);
@@ -1485,6 +1664,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(p.n) + devBadge(p.dev) + '</b><span>' + (p.nick ? '@' + esc(p.nick) : 'профиль') + '</span></div></div><div class="scroll">';
     h += '<div class="banner" style="' + bannerStyle({ b: p.b || 0, bannerImg: p.bimg }) + '"></div><div class="pf-av">' + avP(id) + '</div>';
     h += '<div class="pf-id"><h2>' + esc(p.n) + devBadge(p.dev) + '</h2><p>' + (p.nick ? '@' + esc(p.nick) : '') + '</p>' + (st ? '<span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span>' : '') + devChip(p.dev) + '</div>';
+    if (p.real && p.id) ensureExtra(p.id);
+    h += (p.real && p.id ? statsHtml(p.id, null, null) + pinHtml(p.id) : '');
     h += '<div class="sect">Описание</div><div class="about">' + (p.bio && p.bio.trim() ? esc(p.bio) : 'Пока ничего не написано.') + '</div>';
     h += '<div class="pbtns">';
     if (rel !== 'blocked') h += '<button class="save" data-fact="dm:' + id + '">Написать</button>';
@@ -1610,6 +1791,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (keep) { var sc2 = document.querySelector('#screen .scroll'); if (sc2) sc2.scrollTop = keep; }   // не прыгаем наверх при смене настройки
     $('phone').classList.toggle('calm', !!S.set.calm);
     var th = S.set.theme; if (THEME_IDS.indexOf(th) < 0) th = 'zhar';
+    var evId = applySeason(); if (evId) th = evId;
     if (th === 'zhar') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th);
     persist(); setFavicon();
     renderTabbar(); renderMini(); applySpeaking(); translateDom(); afterNewsRender();
@@ -1623,6 +1805,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     be: {"Каналы": "Каналы", "Чаты": "Чаты", "Друзья": "Сябры", "Новости": "Навіны", "Настройки": "Налады", "Профиль": "Профіль", "Назад": "Назад", "Уведомления": "Апавяшчэнні", "Загрузка…": "Загрузка…", "Загружаем…": "Загружаем…", "Не удаётся загрузить данные. Проверьте интернет или отключите VPN.": "Не ўдаецца загрузіць даныя. Праверце інтэрнэт або адключыце VPN.", "Повторить": "Паўтарыць", "Быстрый голос": "Хуткі голас", "Ссылка для гостей: зайдут без регистрации": "Спасылка для гасцей: зойдуць без рэгістрацыі", "Название или @ник канала": "Назва або @нік канала", "Поиск каналов": "Пошук каналаў", "Ваши каналы": "Вашы каналы", "Открытые каналы": "Адкрытыя каналы", "Рекомендуем": "Рэкамендуем", "У вас пока нет каналов. Создайте свой кнопкой «+» или найдите открытый через поиск.": "У вас пакуль няма каналаў. Стварыце свой кнопкай «+» або знайдзіце адкрыты праз пошук.", "Попробуйте другое название или @ник.": "Паспрабуйце іншую назву або @нік.", "Вступить в канал": "Уступіць у канал", "Вступить": "Уступіць", "Вы в канале": "Вы ў канале", "Поделиться ссылкой": "Падзяліцца спасылкай", "Закрытый канал: по ссылке не зайти. Сделайте его открытым в настройках, чтобы приглашать ссылкой.": "Закрыты канал: па спасылцы не зайсці. Зрабіце яго адкрытым у наладах, каб запрашаць спасылкай.", "Голосовые комнаты": "Галасавыя пакоі", "Только по приглашению": "Толькі па запрашэнні", "Пока никого": "Пакуль нікога", "Пока нет сообщений": "Пакуль няма паведамленняў", "Выйти из канала": "Выйсці з канала", "Точно выйти из канала? Нажмите ещё раз": "Дакладна выйсці з канала? Націсніце яшчэ раз", "В голосе пока никого": "У голасе пакуль нікога", "Войти в голос": "Увайсці ў голас", "Подключаем…": "Падключаем…", "Браузер спросит доступ к микрофону. Список участников виден, когда вы в комнате.": "Браўзер спытае доступ да мікрафона. Спіс удзельнікаў бачны, калі вы ў пакоі.", "Вы услышите всех, кто сейчас в комнате": "Вы пачуеце ўсіх, хто зараз у пакоі", "Здесь пока тихо. Напишите первое сообщение.": "Тут пакуль ціха. Напішыце першае паведамленне.", "Тут тихо. Войдите первым, остальные увидят и присоединятся.": "Тут ціха. Увайдзіце першым, астатнія ўбачаць і далучацца.", "Вход только по приглашению": "Уваход толькі па запрашэнні", "Владелец канала может пригласить вас в эту комнату.": "Уладальнік канала можа запрасіць вас у гэты пакой.", "Попросить приглашение": "Папрасіць запрашэнне", "Попросить": "Папрасіць", "Писать здесь можно только по разрешению владельца.": "Пісаць тут можна толькі з дазволу ўладальніка.", "Писать только по разрешению": "Пісаць толькі з дазволу", "Остальные увидят замок и смогут попросить доступ": "Астатнія ўбачаць замок і змогуць папрасіць доступ", "Остальные смогут читать, но не писать": "Астатнія змогуць чытаць, але не пісаць", "Приглашены": "Запрошаны", "Могут писать": "Могуць пісаць", "Новый канал": "Новы канал", "Настройки канала": "Налады канала", "Придумайте название и @ник": "Прыдумайце назву і @нік", "Название, комнаты и доступ": "Назва, пакоі і доступ", "Сменить аватарку": "Змяніць аватарку", "Убрать": "Прыбраць", "Цвет канала": "Колер канала", "Название": "Назва", "Например, Кухня": "Напрыклад, Кухня", "@название": "@назва", "Описание": "Апісанне", "Открытый канал": "Адкрыты канал", "Виден в поиске, вступить может любой. Закрытый: только по приглашению.": "Бачны ў пошуку, уступіць можа любы. Закрыты: толькі па запрашэнні.", "Голосовая комната и чат создадутся сами. Добавить свои комнаты и пригласить людей можно после создания, через значок карандаша.": "Галасавы пакой і чат стварацца самі. Дадаць свае пакоі і запрасіць людзей можна пасля стварэння, праз значок аловка.", "Комнаты": "Пакоі", "Голосовая комната": "Галасавы пакой", "Чат": "Чат", "Удалить канал навсегда? Нажмите ещё раз": "Выдаліць канал назаўсёды? Націсніце яшчэ раз", "Удалить канал": "Выдаліць канал", "Сохраняем…": "Захоўваем…", "Создать канал": "Стварыць канал", "Сохранить": "Захаваць", "Отмена": "Адмена", "Написать": "Напісаць", "Личных переписок пока нет. Откройте друга во вкладке «Друзья».": "Асабістых перапісак пакуль няма. Адкрыйце сябра ў закладцы «Сябры».", "Групповых чатов пока нет.": "Групавых чатаў пакуль няма.", "Все": "Усе", "Личные": "Асабістыя", "Групповые": "Групавыя", "Голосовые": "Галасавыя", "Голосовых комнат пока нет.": "Галасавых пакояў пакуль няма.", "Говорят сейчас": "Размаўляюць зараз", "Групповые чаты и чаты каналов появятся вместе с настоящими каналами.": "Групавыя чаты і чаты каналаў з’явяцца разам са сапраўднымі каналамі.", "Личные чаты доступны после регистрации по почте. Гость общается только в голосовой комнате, в которую его позвали.": "Асабістыя чаты даступныя пасля рэгістрацыі па пошце. Госць размаўляе толькі ў галасавым пакоі, у які яго паклікалі.", "Сообщение": "Паведамленне", "Отправить": "Адправіць", "Начните разговор: напишите первое сообщение.": "Пачніце размову: напішыце першае паведамленне.", "Прочитано": "Прачытана", "Отправлено": "Адпраўлена", "Собеседник": "Субяседнік", "Видео": "Відэа", "Фото": "Фота", "Ответить": "Адказаць", "Копировать": "Капіраваць", "Переслать": "Пераслаць", "Изменить": "Змяніць", "Удалить": "Выдаліць", "Точно удалить?": "Дакладна выдаліць?", "Скопировано": "Скапіравана", "Не удалось скопировать": "Не атрымалася скапіраваць", "Переслать сообщение": "Пераслаць паведамленне", "Личный чат": "Асабісты чат", "Пока некуда: начните личный чат или вступите в канал.": "Пакуль няма куды: пачніце асабісты чат або ўступіце ў канал.", "Редактирование сообщения": "Рэдагаванне паведамлення", "Прикрепить фото или видео": "Далучыць фота або відэа", "Можно отправлять только фото и видео": "Можна адпраўляць толькі фота і відэа", "Видео больше 8 МБ. Выберите ролик покороче": "Відэа большае за 8 МБ. Выберыце карацейшы ролік", "Фото слишком большое": "Фота занадта вялікае", "Отправляем файл…": "Адпраўляем файл…", "Не удалось загрузить файл": "Не ўдалося загрузіць файл", "Закрыть": "Закрыць", "Поделиться": "Падзяліцца", "Без имени": "Без імя", "Гость": "Госць", "друзей": "сяброў", "Добавьте пару слов о себе": "Дадайце пару слоў пра сябе", "Поделиться ссылкой на профиль": "Падзяліцца спасылкай на профіль", "Редактировать профиль": "Змяніць профіль", "Так вас увидят другие": "Так вас убачаць іншыя", "Цвет шапки": "Колер шапкі", "Загрузить фото": "Загрузіць фота", "Убрать фото": "Прыбраць фота", "Цвет аватарки": "Колер аватаркі", "Никнейм": "Імя", "Фото сохранится после нажатия «Сохранить». Картинка сжимается автоматически.": "Фота захаваецца пасля націску «Захаваць». Карцінка сціскаецца аўтаматычна.", "Свои фото доступны после регистрации по почте. Пока можно выбрать цвета.": "Свае фота даступныя пасля рэгістрацыі па пошце. Пакуль можна выбраць колеры.", "Ник": "Нік", "3–20 символов: a–z, цифры и _. По нику вас находят друзья.": "3–20 знакаў: a–z, лічбы і _. Па ніку вас знаходзяць сябры.", "Статус": "Статус", "В сети": "У сетцы", "Не беспокоить": "Не турбаваць", "Невидимка": "Нябачны", "Не в сети": "Не ў сетцы", "в сети": "у сетцы", "не в сети": "не ў сетцы", "профиль": "профіль", "Профиль недоступен.": "Профіль недаступны.", "Пока ничего не написано.": "Пакуль нічога не напісана.", "Разработчик": "Распрацоўшчык", "Добавить в друзья": "Дадаць у сябры", "Принять заявку в друзья": "Прыняць заяўку ў сябры", "Отклонить заявку": "Адхіліць заяўку", "Заявка отправлена. Отменить": "Заяўка адпраўлена. Адмяніць", "Удалить из друзей": "Выдаліць з сяброў", "Точно удалить из друзей?": "Дакладна выдаліць з сяброў?", "Разблокировать": "Разблакаваць", "Заблокировать": "Заблакаваць", "Точно? Он уйдёт и из друзей": "Дакладна? Ён пяройдзе і з сяброў", "Пожаловаться": "Паскардзіцца", "Причина жалобы": "Прычына скаргі", "Спам": "Спам", "Оскорбления": "Абразы", "Угрозы": "Пагрозы", "Несовершеннолетние": "Непаўналетнія", "Незаконное": "Незаконнае", "Другое": "Іншае", "Добавить": "Дадаць", "Добавить по нику": "Дадаць па ніку", "Поиск среди друзей": "Пошук сярод сяброў", "Принять": "Прыняць", "Отклонить": "Адхіліць", "Отменить": "Адмяніць", "Среди друзей никого не нашлось.": "Сярод сяброў нікога не знайшлося.", "Пока никого. Добавьте друга по нику выше.": "Пакуль нікога. Дадайце сябра па ніку вышэй.", "Друзья, заявки и блокировки доступны после регистрации по почте. Гостю они не нужны: он заходит по ссылке в нужную комнату.": "Сябры, заяўкі і блакіроўкі даступныя пасля рэгістрацыі па пошце. Госцю яны не патрэбны: ён заходзіць па спасылцы ў патрэбны пакой.", "Друг": "Сябар", "Наш Telegram-канал": "Наш Telegram-канал", "Открыть": "Адкрыць", "Опубликовать": "Апублікаваць", "Написать новость": "Напісаць навіну", "Правка новости": "Праўка навіны", "Заголовок": "Загаловак", "Новостей пока нет. Загляните позже или подпишитесь на Telegram-канал.": "Навін пакуль няма. Зазірніце пазней або падпішыцеся на Telegram-канал.", "Лента новостей включится после обновления базы. А пока все новости в нашем Telegram-канале.": "Стужка навін уключыцца пасля абнаўлення базы. А пакуль усе навіны ў нашым Telegram-канале.", "Всё прочитано": "Усё прачытана", "Прочитать все": "Прачытаць усё", "Пока ничего нового.": "Пакуль нічога новага.", "Здесь новые сообщения и заявки в друзья. Если приложение закрыто, уведомления не приходят.": "Тут новыя паведамленні і заяўкі ў сябры. Калі праграма закрыта, апавяшчэнні не прыходзяць.", "Аккаунт": "Акаўнт", "Имя, ник, описание, фото": "Імя, нік, апісанне, фота", "Почта и пароль": "Пошта і пароль", "Появится позже": "З’явіцца пазней", "Вход через Google": "Уваход праз Google", "Вход не выполнен": "Уваход не выкананы", "Политика и правила": "Палітыка і правілы", "Какие данные мы собираем и как их удалить": "Якія даныя мы збіраем і як іх выдаліць", "Приватность": "Прыватнасць", "Кто может присылать заявки в друзья": "Хто можа дасылаць заяўкі ў сябры", "Никто": "Ніхто", "Кто может писать вам": "Хто можа пісаць вам", "Кто может звать вас в каналы и голос": "Хто можа клікаць вас у каналы і голас", "Заблокированные": "Заблакаваныя", "Правило про заявки в друзья уже действует на сервере.": "Правіла пра заяўкі ў сябры ўжо дзейнічае на серверы.", "Голос": "Голас", "Входить без микрофона": "Уваходзіць без мікрафона", "Микрофон выключен при входе в комнату": "Мікрафон выключаны пры ўваходзе ў пакой", "Шумоподавление": "Шумапрыглушэнне", "Громкость микрофона и звука": "Гучнасць мікрафона і гуку", "Устройства ввода и вывода": "Прылады ўводу і вываду", "Сообщения": "Паведамленні", "Новые личные сообщения": "Новыя асабістыя паведамленні", "Заявки в друзья": "Заяўкі ў сябры", "Когда кто-то хочет добавить вас": "Калі нехта хоча дадаць вас", "Звук": "Гук", "Короткий сигнал о новом": "Кароткі сігнал пра новае", "Приглашения и упоминания": "Запрашэнні і згадванні", "Появятся позже": "З’явяцца пазней", "Системные уведомления": "Сістэмныя апавяшчэнні", "Включить системные уведомления": "Уключыць сістэмныя апавяшчэнні", "Всплывающие окна, когда вы в другой вкладке": "Усплывальныя вокны, калі вы ў іншай укладцы", "Включены": "Уключаны", "Этот браузер их не поддерживает": "Гэты браўзер іх не падтрымлівае", "Заблокированы: разрешите их в настройках сайта в браузере": "Заблакаваны: дазвольце іх у наладах сайта ў браўзеры", "Уведомления приходят, пока приложение открыто: в том числе в другой вкладке или свёрнутое. Если закрыть вкладку, ничего не придёт: для этого понадобится отдельный сервер, сделаем позже.": "Апавяшчэнні прыходзяць, пакуль праграма адкрыта, у тым ліку ў іншай укладцы або згорнутая. Калі закрыць укладку, нічога не прыйдзе: для гэтага спатрэбіцца асобны сервер, зробім пазней.", "Оформление": "Афармленне", "Темы": "Тэмы", "Цвета приложения": "Колеры праграмы", "Тема запоминается на этом устройстве.": "Тэма запамінаецца на гэтай прыладзе.", "Приложение": "Праграма", "Меньше анимации": "Менш анімацыі", "Спокойнее интерфейс, меньше движения": "Спакайнейшы інтэрфейс, менш руху", "Язык": "Мова", "Перевод идёт по этапам: основные экраны и настройки уже переведены, остальное постепенно.": "Пераклад ідзе па этапах: асноўныя экраны і налады ўжо перакладзены, астатняе паступова.", "Выйти из аккаунта": "Выйсці з акаўнта", "Выйти без возврата? Нажмите ещё раз": "Выйсці без вяртання? Націсніце яшчэ раз", "Нажмите ещё раз, чтобы выйти": "Націсніце яшчэ раз, каб выйсці", "Удалить аккаунт": "Выдаліць акаўнт", "Удалить аккаунт навсегда?": "Выдаліць акаўнт назаўсёды?", "УДАЛИТЬ": "ВЫДАЛІЦЬ", "Удаляем…": "Выдаляем…", "Жар": "Жар", "Лёд": "Лёд", "Лес": "Лес", "Сумерки": "Змрок", "Чёрно-белая": "Чорна-белая", "Бело-чёрная": "Бела-чорная", "скоро": "хутка", "вкл": "укл", "Русский": "Русский", "Микрофон": "Мікрафон", "Выйти": "Выйсці", "Микрофон выключен": "Мікрафон выключаны", "Вы в голосе": "Вы ў голасе", "Ссылка для гостей": "Спасылка для гасцей", "Гость открывает ссылку, вводит имя и сразу попадает в голос. Регистрация не нужна. Ссылка живёт 12 часов.": "Госць адкрывае спасылку, уводзіць імя і адразу трапляе ў голас. Рэгістрацыя не патрэбна. Спасылка жыве 12 гадзін.", "Сколько человек": "Колькі чалавек", "Создаём…": "Ствараем…", "Создать ссылку": "Стварыць спасылку", "Активных ссылок пока нет.": "Актыўных спасылак пакуль няма.", "Ваши ссылки": "Вашы спасылкі", "Ссылка скопирована. Отправьте её в Telegram или куда угодно": "Спасылка скапіравана. Адправьце яе ў Telegram або куды заўгодна", "Отправьте эту ссылку в Telegram или куда угодно": "Адпраўце гэту спасылку ў Telegram або куды заўгодна", "Чтобы открыть канал по ссылке, войдите по почте": "Каб адкрыць канал па спасылцы, увайдзіце па пошце", "Нажмите «Вступить в канал»": "Націсніце «Уступіць у канал»", "Канал не найден или он закрыт": "Канал не знойдзены або ён закрыты", "Чтобы открыть профиль по ссылке, войдите по почте": "Каб адкрыць профіль па спасылцы, увайдзіце па пошце", "Пользователь не найден": "Карыстальнік не знойдзены", "Заявка отправлена": "Заяўка адпраўлена", "Вы теперь друзья": "Цяпер вы сябры", "Заявка отклонена": "Заяўка адхілена", "Заявка отменена": "Заяўка адмененая", "Жалоба отправлена. Спасибо": "Скарга адпраўлена. Дзякуй", "Открываем чат…": "Адкрываем чат…", "Канал удалён": "Канал выдалены", "Канал создан": "Канал створаны", "Канал сохранён": "Канал захаваны", "Профиль сохранён": "Профіль захаваны", "Готово": "Гатова", "Удалено": "Выдалена", "Введите ник друга.": "Увядзіце нік сябра.", "Это ваш собственный ник.": "Гэта ваш уласны нік.", "Введите название канала": "Увядзіце назву канала", "Заполните заголовок и текст": "Запоўніце загаловак і тэкст", "Сообщение не может быть пустым. Удалите его": "Паведамленне не можа быць пустым. Выдаліце яго", "Системные уведомления включены": "Сістэмныя апавяшчэнні ўключаны", "Уведомления не разрешены": "Апавяшчэнні не дазволены", "Вы отключены от голоса": "Вы адключаны ад голасу", "Эта комната только по приглашению": "Гэты пакой толькі па запрашэнні", "Микрофон недоступен. Разрешите доступ в браузере, вы пока только слушаете": "Мікрафон недаступны. Дазвольце доступ у браўзеры, вы пакуль толькі слухаеце"},
     en: {"Каналы": "Channels", "Чаты": "Chats", "Друзья": "Friends", "Новости": "News", "Настройки": "Settings", "Профиль": "Profile", "Назад": "Back", "Уведомления": "Notifications", "Загрузка…": "Loading…", "Загружаем…": "Loading…", "Не удаётся загрузить данные. Проверьте интернет или отключите VPN.": "Can’t load data. Check your internet or turn off the VPN.", "Повторить": "Retry", "Быстрый голос": "Quick voice", "Ссылка для гостей: зайдут без регистрации": "Link for guests: they join without signing up", "Название или @ник канала": "Channel name or @handle", "Поиск каналов": "Search channels", "Ваши каналы": "Your channels", "Открытые каналы": "Open channels", "Рекомендуем": "Recommended", "У вас пока нет каналов. Создайте свой кнопкой «+» или найдите открытый через поиск.": "You have no channels yet. Create one with “+” or find an open one via search.", "Попробуйте другое название или @ник.": "Try another name or @handle.", "Вступить в канал": "Join channel", "Вступить": "Join", "Вы в канале": "You are in this channel", "Поделиться ссылкой": "Share link", "Закрытый канал: по ссылке не зайти. Сделайте его открытым в настройках, чтобы приглашать ссылкой.": "Private channel: the link won’t work. Make it open in settings to invite by link.", "Голосовые комнаты": "Voice rooms", "Только по приглашению": "Invite only", "Пока никого": "Nobody yet", "Пока нет сообщений": "No messages yet", "Выйти из канала": "Leave channel", "Точно выйти из канала? Нажмите ещё раз": "Really leave? Tap again", "В голосе пока никого": "No one in voice yet", "Войти в голос": "Join voice", "Подключаем…": "Connecting…", "Браузер спросит доступ к микрофону. Список участников виден, когда вы в комнате.": "Your browser will ask for microphone access. The member list is visible once you are in the room.", "Вы услышите всех, кто сейчас в комнате": "You will hear everyone in the room", "Здесь пока тихо. Напишите первое сообщение.": "It’s quiet here. Write the first message.", "Тут тихо. Войдите первым, остальные увидят и присоединятся.": "It’s quiet. Join first, others will see and follow.", "Вход только по приглашению": "Invite-only entry", "Владелец канала может пригласить вас в эту комнату.": "The channel owner can invite you to this room.", "Попросить приглашение": "Ask for an invite", "Попросить": "Ask", "Писать здесь можно только по разрешению владельца.": "Writing here is allowed only with the owner’s permission.", "Писать только по разрешению": "Write by permission only", "Остальные увидят замок и смогут попросить доступ": "Others will see a lock and can ask for access", "Остальные смогут читать, но не писать": "Others can read but not write", "Приглашены": "Invited", "Могут писать": "Can write", "Новый канал": "New channel", "Настройки канала": "Channel settings", "Придумайте название и @ник": "Choose a name and @handle", "Название, комнаты и доступ": "Name, rooms and access", "Сменить аватарку": "Change avatar", "Убрать": "Remove", "Цвет канала": "Channel colour", "Название": "Name", "Например, Кухня": "For example, Kitchen", "@название": "@handle", "Описание": "About", "Открытый канал": "Open channel", "Виден в поиске, вступить может любой. Закрытый: только по приглашению.": "Shown in search, anyone can join. Private: invite only.", "Голосовая комната и чат создадутся сами. Добавить свои комнаты и пригласить людей можно после создания, через значок карандаша.": "A voice room and a chat are created automatically. You can add rooms and invite people later via the pencil icon.", "Комнаты": "Rooms", "Голосовая комната": "Voice room", "Чат": "Chat", "Удалить канал навсегда? Нажмите ещё раз": "Delete the channel forever? Tap again", "Удалить канал": "Delete channel", "Сохраняем…": "Saving…", "Создать канал": "Create channel", "Сохранить": "Save", "Отмена": "Cancel", "Написать": "Message", "Личных переписок пока нет. Откройте друга во вкладке «Друзья».": "No personal chats yet. Open a friend in the “Friends” tab.", "Групповых чатов пока нет.": "No group chats yet.", "Все": "All", "Личные": "Personal", "Групповые": "Groups", "Голосовые": "Voice", "Голосовых комнат пока нет.": "No voice rooms yet.", "Говорят сейчас": "Speaking now", "Групповые чаты и чаты каналов появятся вместе с настоящими каналами.": "Group and channel chats will appear with real channels.", "Личные чаты доступны после регистрации по почте. Гость общается только в голосовой комнате, в которую его позвали.": "Personal chats are available after signing up by email. A guest talks only in the voice room they were invited to.", "Сообщение": "Message", "Отправить": "Send", "Начните разговор: напишите первое сообщение.": "Start the conversation: write the first message.", "Прочитано": "Read", "Отправлено": "Sent", "Собеседник": "Contact", "Видео": "Video", "Фото": "Photo", "Ответить": "Reply", "Копировать": "Copy", "Переслать": "Forward", "Изменить": "Edit", "Удалить": "Delete", "Точно удалить?": "Really delete?", "Скопировано": "Copied", "Не удалось скопировать": "Could not copy", "Переслать сообщение": "Forward message", "Личный чат": "Personal chat", "Пока некуда: начните личный чат или вступите в канал.": "Nowhere to forward yet: start a chat or join a channel.", "Редактирование сообщения": "Editing message", "Прикрепить фото или видео": "Attach photo or video", "Можно отправлять только фото и видео": "Only photos and videos can be sent", "Видео больше 8 МБ. Выберите ролик покороче": "Video is over 8 MB. Pick a shorter clip", "Фото слишком большое": "The photo is too large", "Отправляем файл…": "Sending file…", "Не удалось загрузить файл": "Could not load the file", "Закрыть": "Close", "Поделиться": "Share", "Без имени": "No name", "Гость": "Guest", "друзей": "friends", "Добавьте пару слов о себе": "Add a few words about yourself", "Поделиться ссылкой на профиль": "Share profile link", "Редактировать профиль": "Edit profile", "Так вас увидят другие": "This is how others see you", "Цвет шапки": "Banner colour", "Загрузить фото": "Upload photo", "Убрать фото": "Remove photo", "Цвет аватарки": "Avatar colour", "Никнейм": "Display name", "Фото сохранится после нажатия «Сохранить». Картинка сжимается автоматически.": "The photo is saved when you press “Save”. The image is compressed automatically.", "Свои фото доступны после регистрации по почте. Пока можно выбрать цвета.": "Your own photos are available after signing up by email. For now, choose colours.", "Ник": "Handle", "3–20 символов: a–z, цифры и _. По нику вас находят друзья.": "3–20 characters: a–z, digits and _. Friends find you by handle.", "Статус": "Status", "В сети": "Online", "Не беспокоить": "Do not disturb", "Невидимка": "Invisible", "Не в сети": "Offline", "в сети": "online", "не в сети": "offline", "профиль": "profile", "Профиль недоступен.": "Profile unavailable.", "Пока ничего не написано.": "Nothing written yet.", "Разработчик": "Developer", "Добавить в друзья": "Add friend", "Принять заявку в друзья": "Accept friend request", "Отклонить заявку": "Decline request", "Заявка отправлена. Отменить": "Request sent. Cancel", "Удалить из друзей": "Remove friend", "Точно удалить из друзей?": "Really remove friend?", "Разблокировать": "Unblock", "Заблокировать": "Block", "Точно? Он уйдёт и из друзей": "Sure? They will also leave your friends", "Пожаловаться": "Report", "Причина жалобы": "Report reason", "Спам": "Spam", "Оскорбления": "Insults", "Угрозы": "Threats", "Несовершеннолетние": "Minors", "Незаконное": "Illegal", "Другое": "Other", "Добавить": "Add", "Добавить по нику": "Add by handle", "Поиск среди друзей": "Search friends", "Принять": "Accept", "Отклонить": "Decline", "Отменить": "Cancel", "Среди друзей никого не нашлось.": "No friends found.", "Пока никого. Добавьте друга по нику выше.": "Nobody yet. Add a friend by handle above.", "Друзья, заявки и блокировки доступны после регистрации по почте. Гостю они не нужны: он заходит по ссылке в нужную комнату.": "Friends, requests and blocks are available after signing up by email. Guests do not need them: they join a room by link.", "Друг": "Friend", "Наш Telegram-канал": "Our Telegram channel", "Открыть": "Open", "Опубликовать": "Publish", "Написать новость": "Write news", "Правка новости": "Edit news", "Заголовок": "Title", "Новостей пока нет. Загляните позже или подпишитесь на Telegram-канал.": "No news yet. Check back later or subscribe to our Telegram channel.", "Лента новостей включится после обновления базы. А пока все новости в нашем Telegram-канале.": "The news feed turns on after the database update. Meanwhile, all news is in our Telegram channel.", "Всё прочитано": "All read", "Прочитать все": "Mark all read", "Пока ничего нового.": "Nothing new yet.", "Здесь новые сообщения и заявки в друзья. Если приложение закрыто, уведомления не приходят.": "New messages and friend requests appear here. If the app is closed, notifications are not delivered.", "Аккаунт": "Account", "Имя, ник, описание, фото": "Name, handle, bio, photo", "Почта и пароль": "Email and password", "Появится позже": "Coming later", "Вход через Google": "Sign in with Google", "Вход не выполнен": "Not signed in", "Политика и правила": "Policy and rules", "Какие данные мы собираем и как их удалить": "What data we collect and how to delete it", "Приватность": "Privacy", "Кто может присылать заявки в друзья": "Who can send friend requests", "Никто": "Nobody", "Кто может писать вам": "Who can message you", "Кто может звать вас в каналы и голос": "Who can invite you to channels and voice", "Заблокированные": "Blocked", "Правило про заявки в друзья уже действует на сервере.": "The friend request rule is already enforced on the server.", "Голос": "Voice", "Входить без микрофона": "Join with microphone off", "Микрофон выключен при входе в комнату": "Microphone is off when you enter a room", "Шумоподавление": "Noise suppression", "Громкость микрофона и звука": "Microphone and sound volume", "Устройства ввода и вывода": "Input and output devices", "Сообщения": "Messages", "Новые личные сообщения": "New personal messages", "Заявки в друзья": "Friend requests", "Когда кто-то хочет добавить вас": "When someone wants to add you", "Звук": "Sound", "Короткий сигнал о новом": "A short sound for new items", "Приглашения и упоминания": "Invites and mentions", "Появятся позже": "Coming later", "Системные уведомления": "System notifications", "Включить системные уведомления": "Enable system notifications", "Всплывающие окна, когда вы в другой вкладке": "Pop-ups when you are in another tab", "Включены": "Enabled", "Этот браузер их не поддерживает": "This browser does not support them", "Заблокированы: разрешите их в настройках сайта в браузере": "Blocked: allow them in the site settings in your browser", "Уведомления приходят, пока приложение открыто: в том числе в другой вкладке или свёрнутое. Если закрыть вкладку, ничего не придёт: для этого понадобится отдельный сервер, сделаем позже.": "Notifications arrive while the app is open, including in another tab or minimised. If you close the tab, nothing arrives: that needs a separate server, coming later.", "Оформление": "Appearance", "Темы": "Themes", "Цвета приложения": "App colours", "Тема запоминается на этом устройстве.": "The theme is remembered on this device.", "Приложение": "App", "Меньше анимации": "Reduce motion", "Спокойнее интерфейс, меньше движения": "Calmer interface, less movement", "Язык": "Language", "Перевод идёт по этапам: основные экраны и настройки уже переведены, остальное постепенно.": "Translation is in stages: the main screens and settings are done, the rest will follow.", "Выйти из аккаунта": "Log out", "Выйти без возврата? Нажмите ещё раз": "Leave for good? Tap again", "Нажмите ещё раз, чтобы выйти": "Tap again to log out", "Удалить аккаунт": "Delete account", "Удалить аккаунт навсегда?": "Delete the account forever?", "УДАЛИТЬ": "DELETE", "Удаляем…": "Deleting…", "Жар": "Ember", "Лёд": "Ice", "Лес": "Forest", "Сумерки": "Dusk", "Чёрно-белая": "Black & white", "Бело-чёрная": "White & black", "скоро": "soon", "вкл": "on", "Русский": "Русский", "Микрофон": "Microphone", "Выйти": "Leave", "Микрофон выключен": "Microphone off", "Вы в голосе": "You are in voice", "Ссылка для гостей": "Link for guests", "Гость открывает ссылку, вводит имя и сразу попадает в голос. Регистрация не нужна. Ссылка живёт 12 часов.": "A guest opens the link, enters a name and joins voice right away. No sign-up needed. The link lives 12 hours.", "Сколько человек": "How many people", "Создаём…": "Creating…", "Создать ссылку": "Create link", "Активных ссылок пока нет.": "No active links yet.", "Ваши ссылки": "Your links", "Ссылка скопирована. Отправьте её в Telegram или куда угодно": "Link copied. Send it on Telegram or anywhere", "Отправьте эту ссылку в Telegram или куда угодно": "Send this link on Telegram or anywhere", "Чтобы открыть канал по ссылке, войдите по почте": "To open a channel by link, sign in with email", "Нажмите «Вступить в канал»": "Press “Join channel”", "Канал не найден или он закрыт": "Channel not found or it is private", "Чтобы открыть профиль по ссылке, войдите по почте": "To open a profile by link, sign in with email", "Пользователь не найден": "User not found", "Заявка отправлена": "Request sent", "Вы теперь друзья": "You are now friends", "Заявка отклонена": "Request declined", "Заявка отменена": "Request cancelled", "Жалоба отправлена. Спасибо": "Report sent. Thank you", "Открываем чат…": "Opening chat…", "Канал удалён": "Channel deleted", "Канал создан": "Channel created", "Канал сохранён": "Channel saved", "Профиль сохранён": "Profile saved", "Готово": "Done", "Удалено": "Deleted", "Введите ник друга.": "Enter your friend’s handle.", "Это ваш собственный ник.": "That is your own handle.", "Введите название канала": "Enter a channel name", "Заполните заголовок и текст": "Fill in the title and text", "Сообщение не может быть пустым. Удалите его": "A message can’t be empty. Delete it instead", "Системные уведомления включены": "System notifications enabled", "Уведомления не разрешены": "Notifications not allowed", "Вы отключены от голоса": "You were disconnected from voice", "Эта комната только по приглашению": "This room is invite only", "Микрофон недоступен. Разрешите доступ в браузере, вы пока только слушаете": "Microphone unavailable. Allow access in your browser; you are only listening for now"}
   };
+
+  [[DICT.be, {"Тестер": "Тэстар", "Разработчик": "Распрацоўшчык", "друзей": "сяброў", "в HopSpeak": "у HopSpeak", "каналов": "каналаў", "мин": "хв", "ч": "г", "Закреплённый канал": "Замацаваны канал", "Открыть": "Адкрыць", "Не закреплять": "Не замацоўваць", "Голосовое": "Галасавое", "Отправить": "Адправіць", "Отмена": "Адмена", "Праздничное оформление": "Святочнае афармленне", "Новый год": "Новы год", "Слишком короткое сообщение": "Занадта кароткае паведамленне", "Нет доступа к микрофону. Разрешите его в настройках браузера": "Няма доступу да мікрафона. Дазвольце яго ў наладах браўзера", "Голосовое сообщение": "Галасавое паведамленне"}], [DICT.en, {"Тестер": "Tester", "Разработчик": "Developer", "друзей": "friends", "в HopSpeak": "in HopSpeak", "каналов": "channels", "мин": "min", "ч": "h", "Закреплённый канал": "Pinned channel", "Открыть": "Open", "Не закреплять": "Don't pin", "Голосовое": "Voice message", "Отправить": "Send", "Отмена": "Cancel", "Праздничное оформление": "Holiday theme", "Новый год": "New Year", "Слишком короткое сообщение": "Message is too short", "Нет доступа к микрофону. Разрешите его в настройках браузера": "No microphone access. Allow it in browser settings", "Голосовое сообщение": "Voice message"}]].forEach(function (x) { Object.keys(x[1]).forEach(function (k) { if (!x[0][k]) x[0][k] = x[1][k]; }); });
 
   var RULES = {
     be: [[/^Друзья · (\d+)$/, 'Сябры · $1'], [/^Входящие заявки · (\d+)$/, 'Уваходныя заяўкі · $1'], [/^Отправленные заявки · (\d+)$/, 'Адпраўленыя заяўкі · $1'], [/^Заблокированные · (\d+)$/, 'Заблакаваныя · $1'],
@@ -1687,7 +1871,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (!fresh.length || first) return;
       if (S.sub && S.sub.type === 'thread' && S.sub.id === k && seen()) return;
       if (S.set.msgs === false) return;
-      var last = fresh[fresh.length - 1], txt = last.t || (last.media ? (last.media.type === 'video' ? 'Видео' : 'Фото') : '');
+      var last = fresh[fresh.length - 1], txt = last.t || (last.media ? (last.media.type === 'video' ? 'Видео' : last.media.type === 'audio' ? 'Голосовое' : 'Фото') : '');
       var body = fresh.length > 1 ? fresh.length + ' новых сообщения: ' + txt : txt;
       pushNotif('msg', k, body); popup(P[k].n, body, k);
     });
@@ -1906,6 +2090,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'goBlocked') { S.tab = 'friends'; S.sub = null; render(); }
     else if (d.filter) { S.filter = d.filter; render(); }
     else if (d.status && S.draft) { S.draft.status = d.status; render(); }
+    else if (d.pin !== undefined && S.draft) { S.draft.pin = d.pin || null; render(); }
     else if (d.sw && S.draft) { S.draft.g = +d.sw; S.draft.avatarImg = null; render(); }
     else if (d.bn && S.draft) { S.draft.b = +d.bn; S.draft.bannerImg = null; render(); }
     else if (d.cg && S.cd) { S.cd.g = +d.cg; render(); }
@@ -1945,6 +2130,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'reqWrite') { toast('Попросите владельца канала разрешить вам писать'); }
     else if (a === 'editProfile') { S.draft = Object.assign({}, S.me); S.err = ''; S.sub = { type: 'edit' }; render(); }
     else if (a === 'attach') { var mi = $('mediaIn'); if (mi) mi.click(); }
+    else if (a === 'micRec') { recStart(); }
+    else if (a === 'recCancel') { recFinish(false); }
+    else if (a === 'recSend') { recFinish(true); }
     else if (a === 'mEdit') {
       var ec = curChat(), em = ec && ec.list.filter(function (x) { return x.id === +d.mid; })[0]; if (!em) return;
       S.editId = em.id; S.replyTo = null; S.msgSel = null; S.delMsg = null; render();
@@ -1988,6 +2176,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'askNotif') {
       try { Notification.requestPermission().then(function (pm) { toast(pm === 'granted' ? 'Системные уведомления включены' : 'Уведомления не разрешены'); render(); }); } catch (e) { toast('Браузер не поддерживает уведомления'); }
     }
+    else if (a === 'openPin') { var ph = d.h; if (!ph) return; S.pendC = ph; if (CH.some(function (x) { return x.handle === ph; })) processLink(); else if (window.HSData) HSData.refresh(); }
     else if (a === 'goThemes') { S.sub = { type: 'themes' }; render(); }
     else if (a === 'rmBanner') { S.draft.bannerImg = null; render(); }
     else if (a === 'rmAvatar') { S.draft.avatarImg = null; render(); }
@@ -1999,7 +2188,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       S.saving = true; S.err = ''; render();
       HSData.saveProfile(dr, realOn(), S.me).then(function (r) {
         S.saving = false;
-        if (r.ok) { Object.assign(S.me, dr); S.draft = null; S.sub = null; S.err = ''; render(); toast('Профиль сохранён'); if (realOn()) HSData.refresh(); }
+        if (r.ok) { Object.assign(S.me, dr); if (S.me.rid) delete EXTRA[S.me.rid]; S.draft = null; S.sub = null; S.err = ''; render(); toast('Профиль сохранён'); if (realOn()) HSData.refresh(); }
         else { S.err = r.msg; render(); }
       });
     }
@@ -2112,11 +2301,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       render();
     },
     pendingHandle: function () { return S.pendC || null; },
+    isReal: function () { return realOn(); },
     watching: function () { var s2 = S.sub; if (s2 && s2.type === 'chatroom') { var f2 = findRoom(s2.id); return (f2 && f2.r.chatId) || null; } return null; },
     setDevs: function (ids) {
-      REAL.devs = ids || [];
-      if (S.me && S.me.rid) S.me.dev = REAL.devs.indexOf(S.me.rid) > -1;
-      Object.keys(P).forEach(function (k) { if (P[k].real && P[k].id) P[k].dev = REAL.devs.indexOf(P[k].id) > -1; });
+      var mp = {}; if (Array.isArray(ids)) ids.forEach(function (i) { mp[i] = 'developer'; }); else mp = ids || {};
+      REAL.devs = mp;
+      if (S.me && S.me.rid) S.me.dev = mp[S.me.rid] || false;
+      Object.keys(P).forEach(function (k) { if (P[k].real && P[k].id) P[k].dev = mp[P[k].id] || false; });
     },
     setNews: function (n) {
       var sig = JSON.stringify(n); if (S.news.sig === sig) return;
@@ -2324,7 +2515,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         try { var chn = await loadChannels(u.id, out.people, (window.HSApp && HSApp.pendingHandle) ? HSApp.pendingHandle() : null); if (chn) out.channels = chn; } catch (e) {}
         try { var w = (window.HSApp && HSApp.watching) ? HSApp.watching() : null; if (w) { var rmx = await loadRoom(w, u.id, out.people); if (rmx) out.room = rmx; } } catch (e) {}
       }
-      try { var dv = await db.from('profiles').select('id').eq('is_dev', true); if (!dv.error) { if (window.HSApp) HSApp.setDevs((dv.data || []).map(function (x) { return x.id; })); } } catch (e) {}
+      try {
+        var bm = {}, dv = await db.from('profiles').select('id,badge').not('badge', 'is', null);
+        if (!dv.error) { (dv.data || []).forEach(function (x) { bm[x.id] = x.badge; }); if (window.HSApp) HSApp.setDevs(bm); }
+        else { var dv2 = await db.from('profiles').select('id').eq('is_dev', true); if (!dv2.error && window.HSApp) HSApp.setDevs((dv2.data || []).map(function (x) { return x.id; })); }
+      } catch (e) {}
       if (window.HSApp) HSApp.setSocial(out, auto);
       newsTick++;
       if (!auto || newsTick % 4 === 1) { try { var nw = await loadNews(u.id); if (window.HSApp && HSApp.setNews) HSApp.setNews(nw); } catch (e) {} }
@@ -2515,6 +2710,12 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     pollT = setInterval(function () { if (gateEl().classList.contains('on')) return; pollN++; if (document.hidden && pollN % 3) return; refresh(true); }, 8000);   // в свёрнутой вкладке реже: для уведомлений
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !gateEl().classList.contains('on')) refresh(true); });
   }
+  var minAcc = 0;
+  setInterval(function () {
+    if (document.hidden || gateEl().classList.contains('on') || !(window.HSApp && HSApp.isReal && HSApp.isReal())) return;
+    minAcc++;
+    if (minAcc >= 5) { var n = minAcc; minAcc = 0; HSData.addMinutes(n); }
+  }, 60000);
   async function myId() { var s = await db.auth.getSession(); return s.data.session.user.id; }
   window.HSData = {
     refresh: function () { return refresh(false); },
@@ -2545,6 +2746,23 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       } catch (e) { return chErr(e); }
     },
     profileByNick: function (nick) { return wrap(function () { return db.from('profiles').select('id,nick,name,status,avatar_color,bio,banner_color,avatar_path,banner_path,is_guest').eq('nick', nick).maybeSingle(); }).then(function (r) { if (r.ok && r.data && r.data.is_guest) r.data = null; return r; }); },
+    profileExtra: async function (uid) {
+      var out = { ok: true, stats: null, pin: null, pinOk: false };
+      try { var r = await db.rpc('profile_stats', { p_user: uid }); if (!r.error && r.data) { var x = Array.isArray(r.data) ? r.data[0] : r.data; if (x) out.stats = { friends: x.friends, channels: x.channels, minutes: x.minutes, since: x.since }; } } catch (e) {}
+      try {
+        var pr = await db.from('profiles').select('pinned_channel').eq('id', uid).maybeSingle();
+        if (!pr.error) {
+          out.pinOk = true; var pc = pr.data && pr.data.pinned_channel;
+          if (pc) {
+            var c = await db.from('channels').select('id,name,handle,color,description,avatar_path').eq('id', pc).maybeSingle();
+            if (c.error) c = await db.from('channels').select('id,name,handle,color,description').eq('id', pc).maybeSingle();
+            if (!c.error && c.data) out.pin = c.data;
+          }
+        }
+      } catch (e) {}
+      return out;
+    },
+    addMinutes: async function (n) { try { await db.rpc('add_minutes', { p_min: n }); } catch (e) {} },
     postNews: function (title, body) { return wrap(function () { return db.from('news').insert({ title: title.slice(0, 120), body: body.slice(0, 4000) }); }); },
     editNews: function (id, title, body) { return wrap(function () { return db.from('news').update({ title: title.slice(0, 120), body: body.slice(0, 4000) }).eq('id', id); }); },
     deleteNews: function (id) { return wrap(function () { return db.from('news').delete().eq('id', id); }); },
@@ -2558,11 +2776,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     sendMedia: async function (chatId, blob, kind, ext) {
       var me = await myId(), path = chatId + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
       try {
-        var up = await db.storage.from('chat-media').upload(path, blob, { contentType: blob.type || (kind === 'image' ? 'image/jpeg' : 'video/mp4'), upsert: false });
-        if (up.error) return { ok: false, msg: /bucket|not found/i.test(up.error.message || '') ? 'Для фото и видео нужно выполнить schema-addon-3.sql в Supabase' : 'Не удалось загрузить файл: ' + up.error.message };
+        var up = await db.storage.from('chat-media').upload(path, blob, { contentType: blob.type || (kind === 'image' ? 'image/jpeg' : kind === 'audio' ? 'audio/webm' : 'video/mp4'), upsert: false });
+        if (up.error) return { ok: false, msg: /bucket|not found|mime|not supported/i.test(up.error.message || '') ? (kind === 'audio' ? 'Для голосовых нужно выполнить schema-addon-7.sql в Supabase' : 'Для фото и видео нужно выполнить schema-addon-3.sql в Supabase') : 'Не удалось загрузить файл: ' + up.error.message };
       } catch (e) { return { ok: false, msg: dbErr(e) }; }
       var r = await wrap(function () { return db.from('messages').insert({ chat_id: chatId, author_id: me, body: '', media_path: path, media_type: kind }); });
-      if (!r.ok) { try { await db.storage.from('chat-media').remove([path]); } catch (e) {} if (/media_|permission|column/i.test(r.msg || '')) r.msg = 'Для фото и видео нужно выполнить schema-addon-3.sql в Supabase'; }
+      if (!r.ok) { try { await db.storage.from('chat-media').remove([path]); } catch (e) {} if (/media_|permission|column/i.test(r.msg || '')) r.msg = kind === 'audio' ? 'Для голосовых нужно выполнить schema-addon-7.sql в Supabase' : 'Для фото и видео нужно выполнить schema-addon-3.sql в Supabase'; }
       return r;
     },
     signedUrls: async function (paths) {
@@ -2643,7 +2861,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
           } else if (!cur) { row[kd[0] + '_path'] = null; if (old[kd[2]]) drop.push(old[kd[2]]); }
         }
       }
+      if (registered && old && d.pin !== undefined && d.pin !== old.pin) row.pinned_channel = d.pin || null;
       var wr = await wrap(function () { return db.from('profiles').update(row).eq('id', me); });
+      if (!wr.ok && row.pinned_channel !== undefined && /pinned_channel|public|канал/i.test(wr.msg || '')) wr.msg = 'Закрепить можно только свой публичный канал. Если ошибка повторяется, выполните schema-addon-7.sql в Supabase';
       if (wr.ok && drop.length) { try { await db.storage.from('avatars').remove(drop); } catch (e) {} }
       return wr;
     },
