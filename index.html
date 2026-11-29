@@ -111,6 +111,8 @@ svg { display: block; flex: none; }
 .gear { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
 .gear:hover { color: var(--fg); background: var(--card2); }
 .gear.on { color: var(--hi); }
+.devb { display: inline-flex; vertical-align: middle; margin-left: 5px; width: 17px; height: 17px; border-radius: 50%; background: var(--hi); color: var(--on-hi); align-items: center; justify-content: center; flex: none; }
+.devb svg { width: 11px; height: 11px; }
 .tabbar .tb[data-tab="settings"] { display: none; }
 .g-set { top: 10px; right: 10px; }
 .g-gear { right: 56px !important; }
@@ -723,6 +725,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var unreadTotal = function () { var n = 0; for (var k in TH) n += TH[k].unread; GROUPS.forEach(function (g) { n += g.unread; }); return n; };
   var anyLive = function () { return CH.some(function (c) { return c.mine && callTotal(c) > 0; }); };
   var STATUS = { on: ['В сети', ''], dnd: ['Не беспокоить', 'dnd'], inv: ['Невидимка', 'inv'] };
+  var devBadge = function (on) { return on ? '<span class="devb" title="Разработчик HopSpeak" aria-label="Разработчик"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : ''; };
+  var devChip = function (on) { return on ? '<span class="stchip" style="margin-left:6px">Разработчик</span>' : ''; };
   I.news = svg('<path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM19 9h2v8a2 2 0 0 1-2 2M8 9h7M8 13h7M8 17h4"/>');
   var bellBtn = function () { var n = notifUnread(); return '<button class="gear bell" data-act="bell" aria-label="Уведомления">' + I.bell + (n ? '<span class="bdot">' + n + '</span>' : '') + '</button><button class="gear sgear' + (S.tab === 'settings' ? ' on' : '') + '" data-act="goSettings" aria-label="Настройки">' + I.gear + '</button>'; };
   var DEMO_VOICE = '<div class="hintbox" style="text-align:center">Демо: звук пока не подключён, кнопки меняют только вид. Настоящий голос появится на этапе голоса.</div>';
@@ -841,7 +845,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return r.msgs.map(function (m) {
       if (m.u === 'me') return '<div class="b me' + (m.pending ? ' pend' : '') + '"' + (m.id && !m.pending ? ' data-mid="' + m.id + '"' : '') + '>' + bodyHtml(m, lk) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + '</time>' + actsHtml(m, true) + '</div>';
       var p = P[m.u] || { n: 'Неизвестный', c: 'var(--muted)' }; if (!P[m.u]) P[m.u] = p;
-      return '<div class="gm"><button class="avlink" data-prof="' + m.u + '" aria-label="Профиль">' + avP(m.u, 'sm') + '</button><div class="gb"><div class="b them"' + (m.id ? ' data-mid="' + m.id + '"' : '') + '><span class="gn" style="color:' + p.c + '">' + esc(p.n) + '</span>' + bodyHtml(m, lk) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + '</time>' + actsHtml(m, false) + '</div></div></div>';
+      return '<div class="gm"><button class="avlink" data-prof="' + m.u + '" aria-label="Профиль">' + avP(m.u, 'sm') + '</button><div class="gb"><div class="b them"' + (m.id ? ' data-mid="' + m.id + '"' : '') + '><span class="gn" style="color:' + p.c + '">' + esc(p.n) + devBadge(p.dev) + '</span>' + bodyHtml(m, lk) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + '</time>' + actsHtml(m, false) + '</div></div></div>';
     }).join('');
   }
   function screenChatRoom(rid) {
@@ -946,7 +950,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function screenThread(id) {
     var p = P[id], t = TH[id];
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><button class="profbtn" data-prof="' + id + '" aria-label="Открыть профиль"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><div class="t"><b>' + esc(p.n) + '</b><span>' + (p.real ? '@' + esc(p.nick) + (p.on ? ' · в сети' : '') : (p.on ? 'в сети' : 'не в сети')) + (p.friend ? ' · друг' : '') + '</span></div></button></div>';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><button class="profbtn" data-prof="' + id + '" aria-label="Открыть профиль"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><div class="t"><b>' + esc(p.n) + devBadge(p.dev) + '</b><span>' + (p.real ? '@' + esc(p.nick) + (p.on ? ' · в сети' : '') : (p.on ? 'в сети' : 'не в сети')) + (p.friend ? ' · друг' : '') + '</span></div></button></div>';
     h += '<div class="msgs" id="msgs">' + msgsHtml(t) + '</div>';
     h += editBar() + '<form class="compose" id="compose">' + (t && t.chatId && p.real ? attachHtml() : '') + '<input id="msgInput" type="text" maxlength="2000" autocomplete="off" placeholder="Сообщение" aria-label="Сообщение"><button type="submit" aria-label="Отправить">' + I.send + '</button></form>';
     return h;
@@ -1051,7 +1055,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var h = '<div class="scroll">';
     h += '<div class="banner" style="' + bannerStyle(m) + '"><button class="glass g-set" data-act="goSettings" aria-label="Настройки">' + I.gear + '</button><button class="glass g-gear" data-act="bell" aria-label="Уведомления">' + I.bell + '</button><button class="glass g-edit" data-act="editProfile" aria-label="Редактировать профиль">' + I.pencil + '</button></div>';
     h += '<div class="pf-av">' + avMe() + '</div>';
-    h += '<div class="pf-id"><h2>' + esc(m.name || 'Без имени') + '</h2><p>' + (m.nick ? '@' + esc(m.nick) : 'Гость') + '</p><span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span></div>';
+    h += '<div class="pf-id"><h2>' + esc(m.name || 'Без имени') + devBadge(m.dev) + '</h2><p>' + (m.nick ? '@' + esc(m.nick) : 'Гость') + '</p><span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span>' + devChip(m.dev) + '</div>';
     h += '<div class="stats"><div class="stat"><b>' + FRIENDS.length + '</b><span>друзей</span></div></div>';
     h += '<div class="sect">Описание</div><div class="about">' + (m.bio.trim() ? esc(m.bio) : '<button class="add-bio" data-act="editProfile">Добавьте пару слов о себе</button>') + '</div>';
     if (m.nick) h += '<div class="about-actions"><button class="tiny-btn" data-act="shareMe">Поделиться ссылкой на профиль</button></div>';
@@ -1177,7 +1181,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function friendsHtml() {
     var q = S.fq.trim().toLowerCase().replace(/^@/, ''), h = '';
     var match = function (id) { return !q || P[id].n.toLowerCase().indexOf(q) > -1 || P[id].nick.indexOf(q) > -1; };
-    var person = function (id) { return '<span class="mid"><span class="nm">' + esc(P[id].n) + '</span><span class="pv" style="display:block">@' + esc(P[id].nick) + '</span></span>'; };
+    var person = function (id) { return '<span class="mid"><span class="nm">' + esc(P[id].n) + devBadge(P[id].dev) + '</span><span class="pv" style="display:block">@' + esc(P[id].nick) + '</span></span>'; };
     if (!q && S.req.in.length) {
       h += '<div class="sect">Входящие заявки · ' + S.req.in.length + '</div>';
       S.req.in.forEach(function (id) { h += '<div class="rq">' + avP(id) + person(id) + '<span class="btns"><button class="mini-y" data-req="acc:' + id + '">Принять</button><button class="mini-g" data-req="dec:' + id + '">Отклонить</button></span></div>'; });
@@ -1236,7 +1240,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     S.req.out = (d.reqOut || []).map(key).filter(ok);
     S.blocked = (d.blocked || []).map(key).filter(ok);
     if (d.me) {
-      Object.assign(S.me, { name: d.me.name, nick: d.me.nick || '', bio: d.me.bio || '', status: d.me.status || 'on', g: d.me.g || 0, b: d.me.b || 0, avatarImg: d.me.avatarUrl || null, bannerImg: d.me.bannerUrl || null, avatarPath: d.me.avatarPath || null, bannerPath: d.me.bannerPath || null });
+      Object.assign(S.me, { rid: d.me.id || null, name: d.me.name, nick: d.me.nick || '', bio: d.me.bio || '', status: d.me.status || 'on', g: d.me.g || 0, b: d.me.b || 0, avatarImg: d.me.avatarUrl || null, bannerImg: d.me.bannerUrl || null, avatarPath: d.me.avatarPath || null, bannerPath: d.me.bannerPath || null });
       if (d.me.privacy) Object.assign(S.set, d.me.privacy);
     }
     applyDms(d.dms);
@@ -1475,9 +1479,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var p = P[id];
     if (!p) return '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button></div><div class="empty">Профиль недоступен.</div>';
     var rel = relOf(id), ck = S.confirmKey, st = p.on ? (p.st === 'dnd' ? STATUS.dnd : STATUS.on) : ['Не в сети', 'inv'];
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(p.n) + '</b><span>' + (p.nick ? '@' + esc(p.nick) : 'профиль') + '</span></div></div><div class="scroll">';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(p.n) + devBadge(p.dev) + '</b><span>' + (p.nick ? '@' + esc(p.nick) : 'профиль') + '</span></div></div><div class="scroll">';
     h += '<div class="banner" style="' + bannerStyle({ b: p.b || 0, bannerImg: p.bimg }) + '"></div><div class="pf-av">' + avP(id) + '</div>';
-    h += '<div class="pf-id"><h2>' + esc(p.n) + '</h2><p>' + (p.nick ? '@' + esc(p.nick) : '') + '</p>' + (st ? '<span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span>' : '') + '</div>';
+    h += '<div class="pf-id"><h2>' + esc(p.n) + devBadge(p.dev) + '</h2><p>' + (p.nick ? '@' + esc(p.nick) : '') + '</p>' + (st ? '<span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span>' : '') + devChip(p.dev) + '</div>';
     h += '<div class="sect">Описание</div><div class="about">' + (p.bio && p.bio.trim() ? esc(p.bio) : 'Пока ничего не написано.') + '</div>';
     h += '<div class="pbtns">';
     if (rel !== 'blocked') h += '<button class="save" data-fact="dm:' + id + '">Написать</button>';
@@ -2120,6 +2124,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     },
     pendingHandle: function () { return S.pendC || null; },
     watching: function () { var s2 = S.sub; if (s2 && s2.type === 'chatroom') { var f2 = findRoom(s2.id); return (f2 && f2.r.chatId) || null; } return null; },
+    setDevs: function (ids) {
+      REAL.devs = ids || [];
+      if (S.me && S.me.rid) S.me.dev = REAL.devs.indexOf(S.me.rid) > -1;
+      Object.keys(P).forEach(function (k) { if (P[k].real && P[k].id) P[k].dev = REAL.devs.indexOf(P[k].id) > -1; });
+    },
     setNews: function (n) {
       var sig = JSON.stringify(n); if (S.news.sig === sig) return;
       S.news = { items: n.items || [], admin: !!n.admin, ok: n.ok !== false, loaded: true, sig: sig };
@@ -2139,7 +2148,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var fr0 = (S.sub && S.sub.type === 'chatroom') ? findRoom(S.sub.id) : null, inR = !!(fr0 && fr0.r.chatId), rid = inR ? S.sub.id : null;
       if (auto && !inT && !inR && ((ae && /INPUT|TEXTAREA/.test(ae.tagName)) || (S.sub && S.sub.type === 'edit'))) return;   // не мешаем вводу
       var cur = inT ? S.sub.id : null;
-      REAL.sig = sig; setSocial(d); detectNew();
+      REAL.sig = sig; setSocial(d); detectNew(); HSApp.setDevs(REAL.devs);
       if (cur && TH[cur]) threadRefresh(); else if (rid && findRoom(rid)) roomRefresh(); else render();
       if ((S.pendC && d.channels) || S.pendU) processLink();
     }
@@ -2299,7 +2308,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var ss = await db.auth.getSession(), u = ss.data && ss.data.session && ss.data.session.user; if (!u) return;
       var pr = await db.from('profiles').select('id,nick,name,bio,status,avatar_color,banner_color,avatar_path,banner_path,is_guest,privacy_requests,privacy_dm,privacy_invites').eq('id', u.id).maybeSingle();
       var m = pr.data; if (pr.error || !m) return;
-      var out = { me: { name: m.name, nick: m.nick, bio: m.bio, status: m.status, g: m.avatar_color, b: m.banner_color, avatarPath: m.avatar_path || null, bannerPath: m.banner_path || null, avatarUrl: m.avatar_path ? HSData.pubUrl(m.avatar_path) : null, bannerUrl: m.banner_path ? HSData.pubUrl(m.banner_path) : null, privacy: { reqFrom: m.privacy_requests, writes: m.privacy_dm, invites: m.privacy_invites } }, people: [], friends: [], reqIn: [], reqOut: [], blocked: [] };
+      var out = { me: { id: m.id, name: m.name, nick: m.nick, bio: m.bio, status: m.status, g: m.avatar_color, b: m.banner_color, avatarPath: m.avatar_path || null, bannerPath: m.banner_path || null, avatarUrl: m.avatar_path ? HSData.pubUrl(m.avatar_path) : null, bannerUrl: m.banner_path ? HSData.pubUrl(m.banner_path) : null, privacy: { reqFrom: m.privacy_requests, writes: m.privacy_dm, invites: m.privacy_invites } }, people: [], friends: [], reqIn: [], reqOut: [], blocked: [] };
       if (!m.is_guest) {
         var fr = await db.from('friendships').select('user_low,user_high,requested_by,status'), bl = await db.from('blocks').select('blocked');
         if (fr.error || bl.error) return;
@@ -2321,6 +2330,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         try { var chn = await loadChannels(u.id, out.people, (window.HSApp && HSApp.pendingHandle) ? HSApp.pendingHandle() : null); if (chn) out.channels = chn; } catch (e) {}
         try { var w = (window.HSApp && HSApp.watching) ? HSApp.watching() : null; if (w) { var rmx = await loadRoom(w, u.id, out.people); if (rmx) out.room = rmx; } } catch (e) {}
       }
+      try { var dv = await db.from('profiles').select('id').eq('is_dev', true); if (!dv.error) { if (window.HSApp) HSApp.setDevs((dv.data || []).map(function (x) { return x.id; })); } } catch (e) {}
       if (window.HSApp) HSApp.setSocial(out, auto);
       newsTick++;
       if (!auto || newsTick % 4 === 1) { try { var nw = await loadNews(u.id); if (window.HSApp && HSApp.setNews) HSApp.setNews(nw); } catch (e) {} }
