@@ -110,6 +110,26 @@ svg { display: block; flex: none; }
 .hbtns { display: flex; align-items: center; gap: 4px; flex: none; }
 .gear { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); flex: none; }
 .gear:hover { color: var(--fg); background: var(--card2); }
+.gear.on { color: var(--hi); }
+.tabbar .tb[data-tab="settings"] { display: none; }
+.g-set { top: 10px; right: 10px; }
+.g-gear { right: 56px !important; }
+.tgcard { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 4px 0 14px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--hi) 22%, var(--card)), var(--card)); border: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+.tgcard .ti { width: 44px; height: 44px; border-radius: 50%; background: var(--main); color: var(--on-main); display: grid; place-items: center; flex: none; }
+.tgcard b { display: block; font-size: 16px; } .tgcard span { font-size: 13px; color: var(--muted); }
+.tgcard .go { margin-left: auto; font-weight: 700; color: var(--hi); font-size: 14px; }
+.npost { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.npost h3 { margin: 0 0 2px; font-size: 18px; letter-spacing: -.01em; }
+.npost .nd { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.npost .nb { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; font-size: 15px; }
+.npost .nb a { color: var(--hi); }
+.nform { display: grid; gap: 8px; margin: 6px 0 14px; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.nform input, .nform textarea { width: 100%; border-radius: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); color: var(--fg); font: inherit; font-size: 15px; }
+.nform textarea { min-height: 110px; resize: vertical; }
+.nform .nrow2 { display: flex; gap: 8px; }
+.nform .nrow2 button { flex: 1; height: 44px; border-radius: 10px; font-weight: 700; background: var(--card2); color: var(--fg); }
+.nform .nrow2 button.pri { background: var(--main); color: var(--on-main); }
+.nacts { display: flex; gap: 8px; margin-top: 8px; }
 .srow { display: flex; gap: 10px; align-items: center; padding: 0 0 8px; }
 .sbar { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-weight: 500; text-align: left; }
 .sbar:hover { color: var(--fg); }
@@ -508,6 +528,9 @@ input[type="range"] { width: 100%; accent-color: var(--main); }
   .screen { grid-column: 2; grid-row: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 28px; }
   #miniWrap { grid-column: 2; grid-row: 2; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 28px; }
   .demo-tag { left: calc(50% + 116px); }
+  .tabbar .tb[data-tab="settings"] { display: flex; }
+  .sgear, .g-set { display: none !important; }
+  .g-gear { right: 10px !important; }
   .gate { padding-top: 56px; }
 }
 </style>
@@ -700,7 +723,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var unreadTotal = function () { var n = 0; for (var k in TH) n += TH[k].unread; GROUPS.forEach(function (g) { n += g.unread; }); return n; };
   var anyLive = function () { return CH.some(function (c) { return c.mine && callTotal(c) > 0; }); };
   var STATUS = { on: ['В сети', ''], dnd: ['Не беспокоить', 'dnd'], inv: ['Невидимка', 'inv'] };
-  var bellBtn = function () { var n = notifUnread(); return '<button class="gear bell" data-act="bell" aria-label="Уведомления">' + I.bell + (n ? '<span class="bdot">' + n + '</span>' : '') + '</button>'; };
+  I.news = svg('<path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM19 9h2v8a2 2 0 0 1-2 2M8 9h7M8 13h7M8 17h4"/>');
+  var bellBtn = function () { var n = notifUnread(); return '<button class="gear bell" data-act="bell" aria-label="Уведомления">' + I.bell + (n ? '<span class="bdot">' + n + '</span>' : '') + '</button><button class="gear sgear' + (S.tab === 'settings' ? ' on' : '') + '" data-act="goSettings" aria-label="Настройки">' + I.gear + '</button>'; };
   var DEMO_VOICE = '<div class="hintbox" style="text-align:center">Демо: звук пока не подключён, кнопки меняют только вид. Настоящий голос появится на этапе голоса.</div>';
   var eqHtml = function (rooms) { return '<span class="eq" data-eqrooms="' + rooms.map(function (r) { return r.id; }).join(',') + '"><i></i><i></i><i></i></span>'; };
   var stackHtml = function (users) {
@@ -1025,7 +1049,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function screenProfile() {
     var m = S.me, mineN = CH.filter(function (c) { return c.mine; }).length, st = STATUS[m.status];
     var h = '<div class="scroll">';
-    h += '<div class="banner" style="' + bannerStyle(m) + '"><button class="glass g-gear" data-act="bell" aria-label="Уведомления">' + I.bell + '</button><button class="glass g-edit" data-act="editProfile" aria-label="Редактировать профиль">' + I.pencil + '</button></div>';
+    h += '<div class="banner" style="' + bannerStyle(m) + '"><button class="glass g-set" data-act="goSettings" aria-label="Настройки">' + I.gear + '</button><button class="glass g-gear" data-act="bell" aria-label="Уведомления">' + I.bell + '</button><button class="glass g-edit" data-act="editProfile" aria-label="Редактировать профиль">' + I.pencil + '</button></div>';
     h += '<div class="pf-av">' + avMe() + '</div>';
     h += '<div class="pf-id"><h2>' + esc(m.name || 'Без имени') + '</h2><p>' + (m.nick ? '@' + esc(m.nick) : 'Гость') + '</p><span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span></div>';
     h += '<div class="stats"><div class="stat"><b>' + FRIENDS.length + '</b><span>друзей</span></div></div>';
@@ -1543,6 +1567,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       tb('chats', I.bubble, 'Чаты', u ? '<span class="badge bdg">' + u + '</span>' : '') +
       '<div class="center"><button data-tab="profile" aria-selected="' + (S.tab === 'profile') + '" aria-label="Профиль">' + avMe() + '</button></div>' +
       tb('friends', I.users, 'Друзья', fr ? '<span class="badge bdg">' + fr + '</span>' : '') +
+      tb('news', I.news, 'Новости', newsUnread() ? '<span class="badge bdg">' + newsUnread() + '</span>' : '') +
       tb('settings', I.gear, 'Настройки');
   }
   function renderMini() {
@@ -1568,6 +1593,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (S.tab === 'channels') h = screenChannels();
     else if (S.tab === 'chats') h = screenChats();
     else if (S.tab === 'friends') h = screenFriends();
+    else if (S.tab === 'news') h = screenNews();
     else if (S.tab === 'settings') h = screenSettings();
     else h = screenProfile();
     var sc = document.querySelector('#screen .scroll'), sig = S.tab + '|' + (S.sub ? S.sub.type + ':' + S.sub.id : ''), keep = (sc && render.sig === sig) ? sc.scrollTop : 0;
@@ -1578,7 +1604,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var th = S.set.theme; if (THEME_IDS.indexOf(th) < 0) th = 'zhar';
     if (th === 'zhar') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th);
     persist(); setFavicon();
-    renderTabbar(); renderMini(); applySpeaking(); translateDom();
+    renderTabbar(); renderMini(); applySpeaking(); translateDom(); afterNewsRender();
     var m = $('msgs'); if (m) m.scrollTop = m.scrollHeight;
     var q = $('qInput'); if (q && !q.dataset.f) { q.dataset.f = 1; q.focus(); var l = q.value.length; q.setSelectionRange(l, l); }
   }
@@ -1599,7 +1625,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       'Описание': 'Апісанне', 'Написать': 'Напісаць', 'Добавить в друзья': 'Дадаць у сябры', 'Удалить из друзей': 'Выдаліць з сяброў', 'Пожаловаться': 'Паскардзіцца', 'Заблокировать': 'Заблакаваць', 'Разблокировать': 'Разблакаваць', 'Принять заявку в друзья': 'Прыняць заяўку ў сябры', 'Отклонить заявку': 'Адхіліць заяўку',
       'Поделиться ссылкой': 'Падзяліцца спасылкай', 'Поделиться ссылкой на профиль': 'Падзяліцца спасылкай на профіль', 'Вступить в канал': 'Уступіць у канал', 'Копировать': 'Капіраваць', 'Закрыть': 'Закрыць', 'Отмена': 'Адмена', 'Сохранить': 'Захаваць',
       'Сообщение': 'Паведамленне', 'Отправить': 'Адправіць', 'Добавить': 'Дадаць', 'Поиск среди друзей': 'Пошук сярод сяброў', 'Поиск каналов': 'Пошук каналаў', 'Быстрый голос': 'Хуткі голас', 'Ваши каналы': 'Вашы каналы', 'Друг': 'Сябар', 'Не в сети': 'Не ў сетцы', 'В сети': 'У сетцы', 'Не беспокоить': 'Не турбаваць', 'Невидимка': 'Нябачны',
-      'Начните разговор: напишите первое сообщение.': 'Пачніце размову: напішыце першае паведамленне.', 'Прикрепить фото или видео': 'Далучыць фота або відэа', 'Изменить': 'Змяніць', 'Удалить': 'Выдаліць', 'Сообщения': 'Паведамленні', 'Заявки в друзья': 'Заяўкі ў сябры', 'Звук': 'Гук', 'Включить системные уведомления': 'Уключыць сістэмныя апавяшчэнні', 'Системные уведомления': 'Сістэмныя апавяшчэнні', 'Ответить': 'Адказаць', 'Переслать': 'Пераслаць', 'Переслать сообщение': 'Пераслаць паведамленне', 'Редактирование сообщения': 'Рэдагаванне паведамлення' },
+      'Начните разговор: напишите первое сообщение.': 'Пачніце размову: напішыце першае паведамленне.', 'Прикрепить фото или видео': 'Далучыць фота або відэа', 'Изменить': 'Змяніць', 'Удалить': 'Выдаліць', 'Новости': 'Навіны', 'Наш Telegram-канал': 'Наш Telegram-канал', 'Открыть': 'Адкрыць', 'Опубликовать': 'Апублікаваць', 'Сообщения': 'Паведамленні', 'Заявки в друзья': 'Заяўкі ў сябры', 'Звук': 'Гук', 'Включить системные уведомления': 'Уключыць сістэмныя апавяшчэнні', 'Системные уведомления': 'Сістэмныя апавяшчэнні', 'Ответить': 'Адказаць', 'Переслать': 'Пераслаць', 'Переслать сообщение': 'Пераслаць паведамленне', 'Редактирование сообщения': 'Рэдагаванне паведамлення' },
     en: { 'Каналы': 'Channels', 'Чаты': 'Chats', 'Друзья': 'Friends', 'Настройки': 'Settings', 'Профиль': 'Profile', 'Назад': 'Back',
       'Аккаунт': 'Account', 'Редактировать профиль': 'Edit profile', 'Имя, ник, описание, фото': 'Name, nickname, bio, photo', 'Почта и пароль': 'Email and password', 'Вход через Google': 'Sign in with Google', 'Появится позже': 'Coming later', 'скоро': 'soon',
       'Политика и правила': 'Policy and rules', 'Какие данные мы собираем и как их удалить': 'What data we collect and how to delete it',
@@ -1613,7 +1639,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       'Описание': 'About', 'Написать': 'Message', 'Добавить в друзья': 'Add friend', 'Удалить из друзей': 'Remove friend', 'Пожаловаться': 'Report', 'Заблокировать': 'Block', 'Разблокировать': 'Unblock', 'Принять заявку в друзья': 'Accept friend request', 'Отклонить заявку': 'Decline request',
       'Поделиться ссылкой': 'Share link', 'Поделиться ссылкой на профиль': 'Share profile link', 'Вступить в канал': 'Join channel', 'Копировать': 'Copy', 'Закрыть': 'Close', 'Отмена': 'Cancel', 'Сохранить': 'Save',
       'Сообщение': 'Message', 'Отправить': 'Send', 'Добавить': 'Add', 'Поиск среди друзей': 'Search friends', 'Поиск каналов': 'Search channels', 'Быстрый голос': 'Quick voice', 'Ваши каналы': 'Your channels', 'Друг': 'Friend', 'Не в сети': 'Offline', 'В сети': 'Online', 'Не беспокоить': 'Do not disturb', 'Невидимка': 'Invisible',
-      'Начните разговор: напишите первое сообщение.': 'Start the conversation: write the first message.', 'Прикрепить фото или видео': 'Attach photo or video', 'Изменить': 'Edit', 'Удалить': 'Delete', 'Сообщения': 'Messages', 'Заявки в друзья': 'Friend requests', 'Звук': 'Sound', 'Включить системные уведомления': 'Enable system notifications', 'Системные уведомления': 'System notifications', 'Ответить': 'Reply', 'Переслать': 'Forward', 'Переслать сообщение': 'Forward message', 'Редактирование сообщения': 'Editing message' }
+      'Начните разговор: напишите первое сообщение.': 'Start the conversation: write the first message.', 'Прикрепить фото или видео': 'Attach photo or video', 'Изменить': 'Edit', 'Удалить': 'Delete', 'Новости': 'News', 'Наш Telegram-канал': 'Our Telegram channel', 'Открыть': 'Open', 'Опубликовать': 'Publish', 'Сообщения': 'Messages', 'Заявки в друзья': 'Friend requests', 'Звук': 'Sound', 'Включить системные уведомления': 'Enable system notifications', 'Системные уведомления': 'System notifications', 'Ответить': 'Reply', 'Переслать': 'Forward', 'Переслать сообщение': 'Forward message', 'Редактирование сообщения': 'Editing message' }
   };
   function tr(str) { var l = S.set.lang, d = DICT[l]; if (!d || !str) return str; var k = String(str).trim(); return d[k] ? String(str).replace(k, d[k]) : str; }
   function translateDom() {
@@ -1681,6 +1707,36 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       pushNotif('friend', k, 'хочет добавить вас в друзья'); popup(P[k].n, 'хочет добавить вас в друзья', k);
     });
     Object.keys(NF.reqIn).forEach(function (k) { if (S.req.in.indexOf(k) < 0) delete NF.reqIn[k]; });
+  }
+
+
+  /* ---------- новости ---------- */
+  var TG_URL = 'https://t.me/HopSpeak';
+  S.news = { items: [], admin: false, ok: true, loaded: false };
+  function newsSeen() { try { return +localStorage.getItem('hs.news.seen') || 0; } catch (e) { return 0; } }
+  function newsMax() { return S.news.items.reduce(function (m, x) { return Math.max(m, x.id); }, 0); }
+  function newsUnread() { if (S.tab === 'news' && !S.sub) return 0; var sn = newsSeen(); return S.news.items.filter(function (x) { return x.id > sn; }).length; }
+  function linkify(t) { return esc(t).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); }
+  function fmtDate(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function screenNews() {
+    var n = S.news, h = '<div class="top"><h1>' + hmark() + 'Новости</h1><div class="hbtns">' + bellBtn() + '</div></div><div class="scroll">';
+    h += '<a class="tgcard" href="' + TG_URL + '" target="_blank" rel="noopener noreferrer"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5L2.5 11l6 2.2 2 6.3 3.2-4 5 3.7z"/><path d="M8.5 13.2l9-6.2"/></svg></span><span><b>Наш Telegram-канал</b><span>t.me/HopSpeak</span></span><span class="go">Открыть</span></a>';
+    if (n.admin) {
+      var ed = S.newsEdit ? n.items.filter(function (x) { return x.id === S.newsEdit; })[0] : null;
+      h += '<div class="nform"><b>' + (ed ? 'Правка новости' : 'Написать новость') + '</b><input id="newsTitle" type="text" maxlength="120" placeholder="Заголовок" aria-label="Заголовок"><textarea id="newsBody" maxlength="4000" placeholder="Что нового в проекте" aria-label="Текст новости"></textarea><div class="nrow2"><button class="pri" data-act="newsPost">' + (ed ? 'Сохранить' : 'Опубликовать') + '</button>' + (ed ? '<button data-act="newsCancel">Отмена</button>' : '') + '</div></div>';
+    }
+    if (!n.ok) h += '<div class="hintbox">Лента новостей включится после обновления базы. А пока все новости в нашем Telegram-канале.</div>';
+    else if (!n.items.length) h += '<div class="empty">Новостей пока нет. Загляните позже или подпишитесь на Telegram-канал.</div>';
+    n.items.forEach(function (x) {
+      h += '<div class="npost"><h3>' + esc(x.title) + '</h3><div class="nd">' + esc(fmtDate(x.created_at)) + '</div><div class="nb">' + linkify(x.body) + '</div>' +
+        (n.admin ? '<div class="nacts"><button class="tiny-btn" data-act="newsEdit" data-nid="' + x.id + '">Изменить</button><button class="tiny-btn" data-act="newsDel" data-nid="' + x.id + '">' + (S.newsDelAsk === x.id ? 'Точно удалить?' : 'Удалить') + '</button></div>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function afterNewsRender() {
+    if (S.tab !== 'news' || S.sub) return;
+    var m = newsMax(); if (m > newsSeen()) { try { localStorage.setItem('hs.news.seen', String(m)); } catch (e) {} setTimeout(renderTabbar, 0); }
+    if (S.newsEdit) { var ed = S.news.items.filter(function (x) { return x.id === S.newsEdit; })[0], ti = $('newsTitle'), bo = $('newsBody'); if (ed && ti && !ti.value && bo && !bo.value) { ti.value = ed.title; bo.value = ed.body; } }
   }
 
   function applySpeaking() {
@@ -1925,6 +1981,19 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       dc.list.splice(dc.list.indexOf(dm), 1); S.delMsg = null; S.msgSel = null; refreshMsgs();
       HSData.deleteMessage(id0, dm && dm.media && dm.media.path).then(function (r) { if (!r.ok) toast(r.msg); return HSData.refresh(); });
     }
+    else if (a === 'goSettings') { S.tab = 'settings'; S.sub = null; render(); }
+    else if (a === 'newsPost') {
+      var nt0 = ($('newsTitle').value || '').trim(), nb0 = ($('newsBody').value || '').trim();
+      if (!nt0 || !nb0) { toast('Заполните заголовок и текст'); return; }
+      var pr = S.newsEdit ? HSData.editNews(S.newsEdit, nt0, nb0) : HSData.postNews(nt0, nb0);
+      pr.then(function (r) { if (!r.ok) { toast(r.msg); return; } S.newsEdit = null; toast('Готово'); return HSData.refreshNews(); });
+    }
+    else if (a === 'newsEdit') { S.newsEdit = +d.nid; render(); var nbx = $('newsBody'); if (nbx) nbx.focus(); }
+    else if (a === 'newsCancel') { S.newsEdit = null; render(); }
+    else if (a === 'newsDel') {
+      var nid = +d.nid; if (S.newsDelAsk !== nid) { S.newsDelAsk = nid; render(); return; }
+      S.newsDelAsk = null; HSData.deleteNews(nid).then(function (r) { toast(r.ok ? 'Удалено' : r.msg); return HSData.refreshNews(); });
+    }
     else if (a === 'askNotif') {
       try { Notification.requestPermission().then(function (pm) { toast(pm === 'granted' ? 'Системные уведомления включены' : 'Уведомления не разрешены'); render(); }); } catch (e) { toast('Браузер не поддерживает уведомления'); }
     }
@@ -2051,6 +2120,12 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     },
     pendingHandle: function () { return S.pendC || null; },
     watching: function () { var s2 = S.sub; if (s2 && s2.type === 'chatroom') { var f2 = findRoom(s2.id); return (f2 && f2.r.chatId) || null; } return null; },
+    setNews: function (n) {
+      var sig = JSON.stringify(n); if (S.news.sig === sig) return;
+      S.news = { items: n.items || [], admin: !!n.admin, ok: n.ok !== false, loaded: true, sig: sig };
+      var ae = document.activeElement;
+      if (S.tab === 'news' && !S.sub && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); else renderTabbar();
+    },
     setOnline: function (set) {
       var ch = false; REAL.online = set || {};
       Object.keys(P).forEach(function (k) { var q = P[k]; if (!q.real || !q.id) return; var on = !!REAL.online[q.id] && q.st !== 'inv'; if (on !== q.on) { q.on = on; ch = true; } });
@@ -2247,9 +2322,20 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         try { var w = (window.HSApp && HSApp.watching) ? HSApp.watching() : null; if (w) { var rmx = await loadRoom(w, u.id, out.people); if (rmx) out.room = rmx; } } catch (e) {}
       }
       if (window.HSApp) HSApp.setSocial(out, auto);
+      newsTick++;
+      if (!auto || newsTick % 4 === 1) { try { var nw = await loadNews(u.id); if (window.HSApp && HSApp.setNews) HSApp.setNews(nw); } catch (e) {} }
       if (!m.is_guest) { myStatus = m.status || 'on'; startPresence(u.id); syncPresence(); }
     } catch (e) {}
   }
+  async function loadNews(uid) {
+    try {
+      var r = await db.from('news').select('id,title,body,created_at').order('id', { ascending: false }).limit(30);
+      if (r.error) return { ok: false, items: [], admin: false };
+      var a = await db.from('app_admins').select('user_id').eq('user_id', uid).maybeSingle();
+      return { ok: true, items: r.data || [], admin: !!(a && a.data) };
+    } catch (e) { return { ok: false, items: [], admin: false }; }
+  }
+  var newsTick = 0;
   async function selMsgs(base, build) {
     var r = await build(base + ',edited_at,media_path,media_type,reply_to');
     if (r.error) r = await build(base + ',edited_at,media_path,media_type');
@@ -2455,6 +2541,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       } catch (e) { return chErr(e); }
     },
     profileByNick: function (nick) { return wrap(function () { return db.from('profiles').select('id,nick,name,status,avatar_color,bio,banner_color,avatar_path,banner_path,is_guest').eq('nick', nick).maybeSingle(); }).then(function (r) { if (r.ok && r.data && r.data.is_guest) r.data = null; return r; }); },
+    postNews: function (title, body) { return wrap(function () { return db.from('news').insert({ title: title.slice(0, 120), body: body.slice(0, 4000) }); }); },
+    editNews: function (id, title, body) { return wrap(function () { return db.from('news').update({ title: title.slice(0, 120), body: body.slice(0, 4000) }).eq('id', id); }); },
+    deleteNews: function (id) { return wrap(function () { return db.from('news').delete().eq('id', id); }); },
+    refreshNews: async function () { var me = await myId(); var n = await loadNews(me); if (window.HSApp) HSApp.setNews(n); return n; },
     editMessage: function (id, body) { return wrap(function () { return db.from('messages').update({ body: body.slice(0, 4000), edited_at: new Date().toISOString() }).eq('id', id); }); },
     deleteMessage: async function (id, mediaPath) {
       var r = await wrap(function () { return db.from('messages').delete().eq('id', id); });
