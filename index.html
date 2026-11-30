@@ -247,7 +247,7 @@ label.tiny-btn, .tiny-btn { display: inline-flex !important; align-items: center
 .back:hover { background: var(--card2); }
 .subtop .t { flex: 1; min-width: 0; }
 .subtop .t b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.subtop .t span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subtop .t > span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* channel page */
 .chan-hero { text-align: center; padding: 6px 0 4px; }
@@ -578,6 +578,72 @@ input[type="range"] { width: 100%; accent-color: var(--main); }
   .g-gear { right: 10px !important; }
   .gate { padding-top: 56px; }
 }
+
+/* ===== полировка оформления (только вид, без смены палитр и расположения) ===== */
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+::selection { background: var(--main); color: var(--on-main); }
+h1, h2, h3, .empty, .hintbox { text-wrap: balance; }
+button, .row, .frow, .setrow, .chip, .seg button, .tiny-btn, .save, .ghost, .stat, .pincard { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .12s ease, opacity .15s ease; }
+button:active:not(:disabled), .save:active, .ghost:active { transform: scale(.97); }
+.row:active, .setrow:active, .frow:active { background: color-mix(in srgb, var(--card) 85%, var(--fg)); }
+@media (hover: hover) {
+  .row:hover, .setrow:hover, .frow:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
+  .chip:hover, .seg button:hover, .tiny-btn:hover, .ghost:hover { border-color: color-mix(in srgb, var(--hi) 55%, var(--line)); }
+}
+/* единая шкала скруглений: 8 мелкое, 12 поля и кнопки, 16 карточки и пузыри */
+.chip, .seg button, .tiny-btn { border-radius: 10px; }
+.compose input, .compose button, .save, .ghost, textarea, .nform input, .nform textarea, .nform .nrow2 button { border-radius: 12px; }
+.stat, .about, .pincard, .nform { border-radius: 14px; }
+/* карточки и поля */
+.stat { border: 1px solid var(--line); padding: 14px 6px 12px; }
+.stat b { font-size: 22px; line-height: 1.15; letter-spacing: -.01em; }
+.stat span { display: block; margin-top: 2px; }
+.about { border: 1px solid var(--line); line-height: 1.5; }
+.compose input:focus, textarea:focus, .nform input:focus, .nform textarea:focus, .search input:focus { outline: none; border-color: var(--hi); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hi) 22%, transparent); }
+.compose input:focus-visible, textarea:focus-visible { outline: none; }
+/* пустые состояния: приглашение, а не просто текст */
+.empty { margin: 18px 0; padding: 28px 20px; border: 1px dashed var(--line); border-radius: 16px; line-height: 1.5; font-size: 14px; background: color-mix(in srgb, var(--card) 45%, transparent); }
+/* ссылки */
+a.setrow, .acc a { color: inherit; text-decoration: none; }
+a.setrow { position: relative; padding-right: 22px; }
+a.setrow::after { content: "›"; position: absolute; right: 4px; top: 50%; transform: translateY(-52%); font-size: 22px; color: var(--muted); }
+a.setrow u, a.setrow span { text-decoration: none; }
+a.setrow small { text-decoration: none; display: block; }
+.setrow small { font-size: 12.5px; line-height: 1.35; margin-top: 1px; }
+.tag { border-radius: 999px; padding: 2px 8px; }
+.sect { letter-spacing: .01em; padding-top: 20px; }
+/* строки списков */
+.row, .frow { padding: 11px 6px; margin: 0 -6px; width: calc(100% + 12px); border-radius: 12px; }
+.row { border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent); }
+.row .pv, .frow .pv { margin-top: 1px; }
+.av { box-shadow: 0 0 0 2px var(--bg); }
+/* чат */
+.b { padding: 9px 13px 7px; border-radius: 18px; line-height: 1.38; font-size: 15px; box-shadow: none; }
+.b.them { border-bottom-left-radius: 5px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+.b.me { border-bottom-right-radius: 5px; }
+.b time { margin-top: 3px; }
+.b .mm { border-radius: 12px; }
+.compose { padding: 10px 0 14px; gap: 8px; }
+/* кнопка закрепа и значок «в сети» в шапке */
+.pincard:active { background: var(--card2); }
+.pincard .go { padding-left: 4px; }
+/* нижняя панель: тонкий акцент у выбранной вкладки (положение кнопок не меняется) */
+.tabbar { border-top: 1px solid var(--line); }
+.tabbar .tb { transition: color .15s ease; }
+.tabbar .tb[aria-selected="true"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 26px; height: 3px; margin-left: -13px; border-radius: 0 0 3px 3px; background: var(--hi); }
+.tabbar .tb svg { transition: transform .15s ease; }
+.tabbar .tb[aria-selected="true"] svg { transform: translateY(-1px); }
+/* заголовки экранов */
+.top h1 { font-size: 26px; letter-spacing: -.02em; }
+.tgcard { box-shadow: none; }
+.npost { padding: 16px 0; }
+.npost h3 { font-size: 19px; line-height: 1.25; }
+.npost .nb { line-height: 1.55; }
+/* переключатели */
+.sw-t { transition: background-color .18s ease, border-color .18s ease; }
+.sw-t::after { transition: transform .18s cubic-bezier(.3,.7,.3,1), background-color .18s ease; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } button:active { transform: none !important; } }
 </style>
 </head>
 <body>
