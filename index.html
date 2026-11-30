@@ -683,6 +683,23 @@ a.setrow small { text-decoration: none; display: block; }
 .b.me .vm .vwv b.f { background: var(--on-main); }
 .vm { min-width: 240px; gap: 11px; }
 .vm .vp { width: 42px; height: 42px; }
+
+/* реакции, «печатает», «был(а) в сети» */
+.rxs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.rxs .rx { height: 26px; padding: 0 9px; border-radius: 999px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.rxs .rx.on { background: var(--hi); color: var(--on-hi); }
+.b.me .rxs .rx { background: color-mix(in srgb, var(--on-main) 22%, transparent); color: var(--on-main); }
+.b.me .rxs .rx.on { background: var(--on-main); color: var(--main); }
+.rxpick { display: flex; gap: 2px; margin-top: 6px; }
+.rxpick .re { width: 34px; height: 34px; padding: 0; border-radius: 10px; font-size: 19px; line-height: 1; background: transparent; }
+.rxpick .re.on { background: color-mix(in srgb, currentColor 20%, transparent); }
+.typing { height: 20px; padding: 0 var(--gx-l); font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex: none; }
+.typing .tdots { display: inline-flex; gap: 3px; }
+.typing .tdots i { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); animation: tdot 1.1s infinite; }
+.typing .tdots i:nth-child(2) { animation-delay: .15s; }
+.typing .tdots i:nth-child(3) { animation-delay: .3s; }
+@keyframes tdot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .typing .tdots i { animation: none; } }
 </style>
 </head>
 <body>
@@ -840,7 +857,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       { id: 'n4', kind: 'mention', u: 'lena', t: 'упомянула вас в «Общий чат» · Кухня', time: '21:07', read: true, room: 'r3' }
     ],
     me: { name: 'Алекс', nick: 'alex', bio: 'Люблю поговорить по ночам. Чаще всего сижу на «Кухне» или в «Гараже».', status: 'on', g: 0, b: 0, avatarImg: null, bannerImg: null },
-    set: { calls: true, msgs: true, friendReq: true, noise: true, joinMuted: false, mic: 80, vol: 100, writes: 'all', invites: 'friends', calm: false, mentions: true, reqFrom: 'all', theme: 'zhar', lang: 'ru', sound: true, event: true }
+    set: { calls: true, msgs: true, friendReq: true, noise: true, joinMuted: false, mic: 80, vol: 100, writes: 'all', invites: 'friends', calm: false, mentions: true, reqFrom: 'all', theme: 'zhar', lang: 'ru', sound: true, event: true, seen: 'all' }
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -869,6 +886,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   };
   var emblem = function (c) { var g = COLORS[c.g]; if (c.avatarUrl) return '<span class="emblem img" style="background-image:url(' + esc(c.avatarUrl) + ')"></span>'; return '<span class="emblem" style="--c1:' + g[0] + ';--c2:' + g[1] + '">' + esc((c.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span>'; };
   var nowT = function () { return new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
+  var chTotal = function () { var n = 0; if (S.boot) return 0; CH.forEach(function (c) { if (c.real && c.mine) n += chanUnread(c); }); return n; };
   var unreadTotal = function () { var n = 0; for (var k in TH) n += TH[k].unread; GROUPS.forEach(function (g) { n += g.unread; }); return n; };
   var anyLive = function () { return CH.some(function (c) { return c.mine && callTotal(c) > 0; }); };
   var STATUS = { on: ['В сети', ''], dnd: ['Не беспокоить', 'dnd'], inv: ['Невидимка', 'inv'] };
@@ -991,15 +1009,15 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (!r.msgs.length) return '<div class="empty">Здесь пока тихо. Напишите первое сообщение.</div>';
     var lk = function (id) { var x = r.msgs.filter(function (y) { return y.id === id; })[0]; return x ? { name: x.u === 'me' ? 'Вы' : ((P[x.u] && P[x.u].n) || 'Участник'), snip: snip(x) } : null; };
     return r.msgs.map(function (m) {
-      if (m.u === 'me') return '<div class="b me' + (m.pending ? ' pend' : '') + '"' + (m.id && !m.pending ? ' data-mid="' + m.id + '"' : '') + '>' + bodyHtml(m, lk) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + '</time>' + actsHtml(m, true) + '</div>';
+      if (m.u === 'me') return '<div class="b me' + (m.pending ? ' pend' : '') + '"' + (m.id && !m.pending ? ' data-mid="' + m.id + '"' : '') + '>' + bodyHtml(m, lk) + rxHtml(m) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + '</time>' + actsHtml(m, true) + '</div>';
       var p = P[m.u] || { n: 'Неизвестный', c: 'var(--muted)' }; if (!P[m.u]) P[m.u] = p;
-      return '<div class="gm"><button class="avlink" data-prof="' + m.u + '" aria-label="Профиль">' + avP(m.u, 'sm') + '</button><div class="gb"><div class="b them"' + (m.id ? ' data-mid="' + m.id + '"' : '') + '><span class="gn" style="color:' + p.c + '">' + esc(p.n) + devBadge(p.dev) + '</span>' + bodyHtml(m, lk) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + '</time>' + actsHtml(m, false) + '</div></div></div>';
+      return '<div class="gm"><button class="avlink" data-prof="' + m.u + '" aria-label="Профиль">' + avP(m.u, 'sm') + '</button><div class="gb"><div class="b them"' + (m.id ? ' data-mid="' + m.id + '"' : '') + '><span class="gn" style="color:' + p.c + '">' + esc(p.n) + devBadge(p.dev) + '</span>' + bodyHtml(m, lk) + rxHtml(m) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + '</time>' + actsHtml(m, false) + '</div></div></div>';
     }).join('');
   }
   function screenChatRoom(rid) {
     var f = findRoom(rid), c = f.c, r = f.r;
     var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(r.name) + '</b><span>' + esc(c.name) + (r.locked ? ' · писать по разрешению' : '') + '</span></div></div>';
-    h += '<div class="msgs" id="msgs">' + groupMsgsHtml(r) + '</div>';
+    h += '<div class="msgs" id="msgs">' + groupMsgsHtml(r) + '</div>' + typingRow();
     if (canEnter(c, r)) h += editBar() + '<form class="compose" id="cchat">' + (r.chatId ? attachHtml() : '') + '<input id="msgInput" type="text" maxlength="2000" autocomplete="off" placeholder="Сообщение в «' + esc(r.name) + '»" aria-label="Сообщение"><button type="submit" aria-label="Отправить">' + I.send + '</button></form>';
     else h += '<div class="lockbar">' + I.lock.replace('width="14" height="14"', 'width="22" height="22"') + '<span>Писать здесь можно только по разрешению владельца.</span><button class="tiny-btn" data-act="reqWrite">Попросить</button></div>';
     return h;
@@ -1098,8 +1116,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function screenThread(id) {
     var p = P[id], t = TH[id];
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><button class="profbtn" data-prof="' + id + '" aria-label="Открыть профиль"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><div class="t"><b>' + esc(p.n) + devBadge(p.dev) + '</b><span>' + (p.real ? '@' + esc(p.nick) + (p.on ? ' · в сети' : '') : (p.on ? 'в сети' : 'не в сети')) + (p.friend ? ' · друг' : '') + '</span></div></button></div>';
-    h += '<div class="msgs" id="msgs">' + msgsHtml(t) + '</div>';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><button class="profbtn" data-prof="' + id + '" aria-label="Открыть профиль"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><div class="t"><b>' + esc(p.n) + devBadge(p.dev) + '</b><span>' + (p.real ? '@' + esc(p.nick) + (p.on ? ' · в сети' : (seenTxt(p) ? ' · ' + esc(seenTxt(p)) : '')) : (p.on ? 'в сети' : 'не в сети')) + (p.friend ? ' · друг' : '') + '</span></div></button></div>';
+    h += '<div class="msgs" id="msgs">' + msgsHtml(t) + '</div>' + typingRow();
     h += editBar() + '<form class="compose" id="compose">' + (t && t.chatId && p.real ? attachHtml() : '') + '<input id="msgInput" type="text" maxlength="2000" autocomplete="off" placeholder="Сообщение" aria-label="Сообщение"><button type="submit" aria-label="Отправить">' + I.send + '</button></form>';
     return h;
   }
@@ -1112,7 +1130,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       return '<span class="tk' + (rd ? ' rd' : '') + '" title="' + (rd ? 'Прочитано' : 'Отправлено') + '"><svg viewBox="0 0 17 11">' + (rd ? '<path d="M1 6l3 3L10 2M6.5 8.5L7.5 9.5 14 2"/>' : '<path d="M3.5 6l3 3L13 2"/>') + '</svg></span>';
     };
     var lk = function (id) { var x = t.msgs.filter(function (y) { return y.id === id; })[0]; return x ? { name: x.f === 'me' ? 'Вы' : (t.peerName || 'Собеседник'), snip: snip(x) } : null; };
-    return t.msgs.map(function (m) { var mine = m.f === 'me'; return '<div class="b ' + m.f + (m.pending ? ' pend' : '') + '"' + (m.id && !m.pending ? ' data-mid="' + m.id + '"' : '') + '>' + bodyHtml(m, lk) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + tick(m) + '</time>' + actsHtml(m, mine) + '</div>'; }).join('');
+    return t.msgs.map(function (m) { var mine = m.f === 'me'; return '<div class="b ' + m.f + (m.pending ? ' pend' : '') + '"' + (m.id && !m.pending ? ' data-mid="' + m.id + '"' : '') + '>' + bodyHtml(m, lk) + rxHtml(m) + '<time>' + esc(m.time) + (m.edited ? ' · изм.' : '') + tick(m) + '</time>' + actsHtml(m, mine) + '</div>'; }).join('');
   }
   var MEDIA = {}, MQ = {}, mqT = null;
   function queueMedia(path) {
@@ -1194,11 +1212,24 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       ok: w('<path d="M5 12.5l4.5 4.5L19 7.5"/>')
     };
   })();
+  var RX = ['👍', '❤️', '😂', '🔥', '😮', '😢'];
+  function myRx(m) { var me = S.me && S.me.rid, x = (m.rx || []).filter(function (r) { return r.u === me; })[0]; return x ? x.e : null; }
+  function rxHtml(m) {
+    if (!m.id || m.pending || !m.rx || !m.rx.length) return '';
+    var cnt = {}, order = [], mine = myRx(m);
+    m.rx.forEach(function (r) { if (!cnt[r.e]) { cnt[r.e] = 0; order.push(r.e); } cnt[r.e]++; });
+    return '<div class="rxs">' + order.map(function (e) { return '<button type="button" class="rx' + (mine === e ? ' on' : '') + '" data-act="rx" data-mid="' + m.id + '" data-e="' + e + '" aria-label="Реакция ' + e + '">' + e + ' ' + cnt[e] + '</button>'; }).join('') + '</div>';
+  }
+  function rxPick(m) {
+    if (!realOn()) return '';
+    var mine = myRx(m);
+    return '<div class="rxpick">' + RX.map(function (e) { return '<button type="button" class="re' + (mine === e ? ' on' : '') + '" data-act="rx" data-mid="' + m.id + '" data-e="' + e + '" aria-label="Реакция ' + e + '">' + e + '</button>'; }).join('') + '</div>';
+  }
   function actsHtml(m, mine) {
     if (!m.id || S.msgSel !== m.id) return '';
     var i = ' data-mid="' + m.id + '"', bt = function (act, key, label, cls) { return '<button type="button" class="ma' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + i + ' aria-label="' + label + '" title="' + label + '">' + MI[key] + '</button>'; };
     var conf = S.delMsg === m.id;
-    return '<div class="macts">' + bt('mReply', 'reply', 'Ответить') + (m.t ? bt('mCopy', 'copy', 'Копировать') + bt('mFwd', 'fwd', 'Переслать') : '') +
+    return rxPick(m) + '<div class="macts">' + bt('mReply', 'reply', 'Ответить') + (m.t ? bt('mCopy', 'copy', 'Копировать') + bt('mFwd', 'fwd', 'Переслать') : '') +
       (mine ? bt('mEdit', 'edit', 'Изменить') + (conf ? '<button type="button" class="ma danger conf"' + i + ' data-act="mDel" aria-label="Точно удалить?">' + MI.ok + '<span>Удалить?</span></button>' : bt('mDel', 'del', 'Удалить')) : '') + '</div>';
   }
   function curChat() {
@@ -1452,6 +1483,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       '<a class="setrow" href="policy.html" target="_blank" rel="noopener"><span>Политика и правила<small>Какие данные мы собираем и как их удалить</small></span></a>';
     h += '<div class="sect">Приватность</div>' +
       '<p class="set-q">Кто может присылать заявки в друзья</p>' + seg('reqFrom', [['all', 'Все'], ['none', 'Никто']]) +
+      '<p class="set-q">Показывать, когда вы были в сети</p>' + seg('seen', [['all', 'Точно'], ['recent', 'Примерно'], ['nobody', 'Никому']]) +
+      '<div class="hintbox" style="margin-top:6px">«Примерно» показывает только «был(а) недавно». Невидимки время не обновляют.</div>' +
       soon('Кто может писать вам', 'Появится позже') +
       soon('Кто может звать вас в каналы и голос', 'Появится позже') +
       '<button class="setrow" data-act="goBlocked"><span>Заблокированные<small>' + S.blocked.length + ' в списке</small></span></button>' +
@@ -1525,7 +1558,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (!fr.length) h += '<div class="empty">' + (q ? 'Среди друзей никого не нашлось.' : 'Пока никого. Добавьте друга по нику выше.') + '</div>';
     fr.forEach(function (id) {
       var p = P[id], open = S.open === id;
-      h += '<button class="frow" data-frow="' + id + '" aria-expanded="' + open + '"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><span class="mid"><span class="nm">' + esc(p.n) + '</span><span class="pv" style="display:block">@' + esc(p.nick) + (p.real ? (p.st === 'dnd' ? ' · не беспокоить' : '') : ' · ' + (p.on ? 'в сети' : 'не в сети')) + '</span></span></button>';
+      h += '<button class="frow" data-frow="' + id + '" aria-expanded="' + open + '"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><span class="mid"><span class="nm">' + esc(p.n) + '</span><span class="pv" style="display:block">@' + esc(p.nick) + (p.real ? (p.st === 'dnd' ? ' · не беспокоить' : '') + (p.on || !seenTxt(p) ? '' : ' · ' + esc(seenTxt(p))) : ' · ' + (p.on ? 'в сети' : 'не в сети')) + '</span></span></button>';
       if (open) {
         var ck = S.confirmKey;
         h += '<div class="facts"><button data-prof="' + id + '">Профиль</button><button data-fact="dm:' + id + '">Написать</button>' +
@@ -1552,7 +1585,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   /* ---------- настоящие друзья (Supabase) ---------- */
   var REAL = { byId: {}, sig: '' };
-  var EXTRA = {};
+  var EXTRA = {}, RU = {}, RSENT = {};
   function hoursTxt(m) { m = +m || 0; return m < 60 ? m + ' <small>мин</small>' : (m < 6000 ? (Math.round(m / 6) / 10).toString().replace(/\.0$/, '') : Math.round(m / 60)) + ' <small>ч</small>'; }
   function ensureExtra(uid) {
     if (!uid || !window.HSData || !HSData.profileExtra) return;
@@ -1581,6 +1614,35 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return '<div class="sect">Закреплённый канал</div><button class="pincard" data-act="openPin" data-h="' + esc(p.handle) + '">' + emblem(p) + '<span class="pi"><b>' + esc(p.name) + '</b><small>@' + esc(p.handle) + (p.desc ? ' · ' + esc(p.desc) : '') + '</small></span><span class="go">Открыть</span></button>';
   }
   function realOn() { return !!(S.acc && !S.acc.guest); }
+  function seenTxt(p) {
+    var s = p && p.seen; if (!p || !p.real || !s || s.mode === 'nobody') return '';
+    if (s.mode === 'recent') return { recently: 'был(а) недавно', week: 'был(а) на этой неделе', month: 'был(а) в этом месяце', long: 'был(а) давно' }[s.bucket] || '';
+    if (!s.seen) return '';
+    var d = new Date(s.seen); if (isNaN(d)) return '';
+    var now = new Date(), min = (now - d) / 60000, hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    if (min < 1) return 'был(а) только что';
+    if (min < 60) return 'был(а) ' + Math.floor(min) + ' мин назад';
+    var sd = function (x) { return x.getFullYear() * 400 + x.getMonth() * 32 + x.getDate(); }, y = new Date(now.getTime() - 86400000);
+    if (sd(d) === sd(now)) return 'был(а) сегодня в ' + hm;
+    if (sd(d) === sd(y)) return 'был(а) вчера в ' + hm;
+    return 'был(а) ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '') + ' в ' + hm;
+  }
+  var TY = { chatId: null, users: {} };
+  function typingTxt() {
+    var now = Date.now(), ks = Object.keys(TY.users).filter(function (k) { return now - TY.users[k] < 4000 && P[k]; });
+    if (!ks.length) return '';
+    if (S.sub && S.sub.type === 'thread') return 'печатает';
+    var nm = ks.map(function (k) { return String(P[k].n || '').split(' ')[0]; });
+    return nm.length === 1 ? nm[0] + ' печатает' : nm.length === 2 ? nm.join(' и ') + ' печатают' : nm[0] + ' и ещё ' + (nm.length - 1) + ' печатают';
+  }
+  function typingInner() { var t = typingTxt(); return t ? '<span class="tdots"><i></i><i></i><i></i></span>' + esc(t) : ''; }
+  function typingRow() { return '<div class="typing" id="typ" aria-live="polite">' + typingInner() + '</div>'; }
+  function updateTyping() { var el = $('typ'); if (el) el.innerHTML = typingInner(); }
+  function typingSync() {
+    var cc = curChat(), id = cc && realOn() ? cc.chatId : null;
+    if (id !== TY.chatId) { TY.chatId = id; TY.users = {}; if (window.HSData && HSData.typingSub) HSData.typingSub(id); }
+  }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'msgInput' && TY.chatId && realOn() && S.me.rid) HSData.typingSend(S.me.rid); });
   function setSocial(d) {
     S.boot = false; clearTimeout(S.bootT);
     REAL.cache = REAL.cache || {};
@@ -1591,7 +1653,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       REAL.byId[pp.id] = k;
       P[k] = { n: pp.name, c: COLORS[(pp.g || 0) % 5][0], nick: pp.nick || '', id: pp.id, real: true, on: !!(REAL.online && REAL.online[pp.id]) && pp.status !== 'inv', st: pp.status, friend: false, bio: pp.bio || '', b: pp.b || 0, img: imgUrl(pp.ap), bimg: imgUrl(pp.bp) };
     });
-    Object.keys(REAL.cache).forEach(function (k) { if (!P[k]) { P[k] = REAL.cache[k]; P[k].friend = false; P[k].on = !!(REAL.online && REAL.online[P[k].id]) && P[k].st !== 'inv'; REAL.byId[P[k].id] = k; } });   // чтобы открытый профиль не пропадал после удаления из друзей
+    Object.keys(REAL.cache).forEach(function (k) { if (!P[k]) { P[k] = REAL.cache[k]; P[k].friend = false; P[k].on = !!(REAL.online && REAL.online[P[k].id]) && P[k].st !== 'inv'; REAL.byId[P[k].id] = k; } });
+    Object.keys(P).forEach(function (k) { if (P[k].real && P[k].id && d.seen && d.seen[P[k].id]) P[k].seen = d.seen[P[k].id]; });   // чтобы открытый профиль не пропадал после удаления из друзей
     var key = function (id) { return REAL.byId[id]; }, ok = function (k) { return !!k; };
     FRIENDS.length = 0;
     (d.friends || []).map(key).filter(ok).forEach(function (k) { FRIENDS.push(k); P[k].friend = true; });
@@ -1603,6 +1666,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (d.me.privacy) Object.assign(S.set, d.me.privacy);
     }
     applyDms(d.dms);
+    if (d.roomUnread) RU = d.roomUnread;
     if (d.channels) applyChannels(d.channels);
     if (d.room) applyRoom(d.room);
   }
@@ -1665,7 +1729,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var rows = [];
     (list || []).forEach(function (c) {
       var k = REAL.byId[c.peer]; if (!k) return;
-      TH[k] = { peerName: P[k].n, chatId: c.chatId, lastId: c.lastId, unread: c.unread, peerRead: c.peerRead || 0, msgs: c.msgs.map(function (m) { return { id: m.id, f: m.mine ? 'me' : 'them', t: m.body, time: fmtTime(m.at), ts: m.at, media: m.media || null, edited: !!m.edited, rt: m.rt || null }; }) };
+      TH[k] = { peerName: P[k].n, chatId: c.chatId, lastId: c.lastId, unread: c.unread, peerRead: c.peerRead || 0, msgs: c.msgs.map(function (m) { return { id: m.id, f: m.mine ? 'me' : 'them', t: m.body, time: fmtTime(m.at), ts: m.at, media: m.media || null, edited: !!m.edited, rt: m.rt || null, rx: m.rx || [] }; }) };
       rows.push([k, c.lastId || c.sort || 0]);
     });
     rows.sort(function (a, b) { return b[1] - a[1]; });
@@ -1721,7 +1785,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       (c.memberIds || []).forEach(function (u) { var k = keyOf(u); if (k && k !== 'me') mk.push(k); });
       var rooms = c.rooms.map(function (r) {
         var or = o && o.rooms.filter(function (x) { return x.id === r.id; })[0];
-        return { id: r.id, kind: r.kind === 'voice' ? 'voice' : 'chat', name: r.name, locked: !!r.restricted, allowed: (r.allowed || []).map(keyOf).filter(Boolean), call: or ? or.call : [], msgs: or ? or.msgs : [], unread: 0, chatId: r.chatId || null };
+        return { id: r.id, kind: r.kind === 'voice' ? 'voice' : 'chat', name: r.name, locked: !!r.restricted, allowed: (r.allowed || []).map(keyOf).filter(Boolean), call: or ? or.call : [], msgs: or ? or.msgs : [], unread: (S.sub && S.sub.type === 'chatroom' && S.sub.id === r.id) ? 0 : (RU[r.chatId] || 0), chatId: r.chatId || null };
       });
       CH.push({ id: c.id, name: c.name, handle: c.handle, desc: c.desc || '', g: (c.color || 0) % 5, mine: !!c.mine, owner: c.role === 'owner', isAdmin: c.role === 'owner' || c.role === 'admin', members: c.mine ? c.members : null, isPublic: c.isPublic, avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, memberKeys: mk, rooms: rooms, real: true });
     });
@@ -1734,8 +1798,14 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     f.msgs = rm.msgs.map(function (m) {
       var k = keyOf(m.author);
       if (!k) { k = 'r-x' + String(m.author).slice(0, 8); if (!P[k]) P[k] = { n: 'Неизвестный', c: 'var(--muted)', nick: '', real: true, on: false }; }
-      return { id: m.id, u: k, t: m.body, time: fmtTime(m.at), media: m.media || null, edited: !!m.edited, rt: m.rt || null };
+      return { id: m.id, u: k, t: m.body, time: fmtTime(m.at), media: m.media || null, edited: !!m.edited, rt: m.rt || null, rx: m.rx || [] };
     });
+    var ff = S.sub && S.sub.type === 'chatroom' ? findRoom(S.sub.id) : null;
+    if (ff && ff.r === f) {
+      var lastId = 0; f.msgs.forEach(function (x) { if (x.id > lastId) lastId = x.id; });
+      f.unread = 0; RU[f.chatId] = 0;
+      if (lastId && lastId > (RSENT[f.chatId] || 0)) { RSENT[f.chatId] = lastId; HSData.markRead(f.chatId, lastId); }
+    }
   }
   function roomRefresh() {
     var f = findRoom(S.sub.id), box = $('msgs');
@@ -1837,7 +1907,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function screenPerson(id) {
     var p = P[id];
     if (!p) return '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button></div><div class="empty">Профиль недоступен.</div>';
-    var rel = relOf(id), ck = S.confirmKey, st = p.on ? (p.st === 'dnd' ? STATUS.dnd : STATUS.on) : ['Не в сети', 'inv'];
+    var rel = relOf(id), ck = S.confirmKey, st = p.on ? (p.st === 'dnd' ? STATUS.dnd : STATUS.on) : [seenTxt(p) ? seenTxt(p).charAt(0).toUpperCase() + seenTxt(p).slice(1) : 'Не в сети', 'inv'];
     var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(p.n) + devBadge(p.dev) + '</b><span>' + (p.nick ? '@' + esc(p.nick) : 'профиль') + '</span></div></div><div class="scroll">';
     h += '<div class="banner" style="' + bannerStyle({ b: p.b || 0, bannerImg: p.bimg }) + '"></div><div class="pf-av">' + avP(id) + '</div>';
     h += '<div class="pf-id"><h2>' + esc(p.n) + devBadge(p.dev) + '</h2><p>' + (p.nick ? '@' + esc(p.nick) : '') + '</p>' + (st ? '<span class="stchip"><span class="sdot ' + st[1] + '"></span>' + st[0] + '</span>' : '') + devChip(p.dev) + '</div>';
@@ -1923,12 +1993,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   /* ---------- shell ---------- */
   function renderTabbar() {
+    typingSync();
     var u = S.boot ? 0 : unreadTotal(), fr = S.boot ? 0 : S.req.in.length;
     document.title = (u + fr ? '(' + (u + fr) + ') ' : '') + 'HopSpeak';
     $('tabbar').classList.toggle('hide', !!S.sub);
     var tb = function (key, icon, label, extra) { return '<button class="tb" role="tab" data-tab="' + key + '" aria-selected="' + (S.tab === key) + '">' + icon + label + (extra || '') + '</button>'; };
     $('tabbar').innerHTML = '<div class="brand">' + hmark() + 'HopSpeak</div>' +
-      tb('channels', I.wave, 'Каналы', anyLive() ? '<span class="live-dot"></span>' : '') +
+      tb('channels', I.wave, 'Каналы', (chTotal() ? '<span class="badge bdg">' + chTotal() + '</span>' : '') + (anyLive() ? '<span class="live-dot"></span>' : '')) +
       tb('chats', I.bubble, 'Чаты', u ? '<span class="badge bdg">' + u + '</span>' : '') +
       '<div class="center"><button data-tab="profile" aria-selected="' + (S.tab === 'profile') + '" aria-label="Профиль">' + avMe() + '</button></div>' +
       tb('friends', I.users, 'Друзья', fr ? '<span class="badge bdg">' + fr + '</span>' : '') +
@@ -2329,6 +2400,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'reqWrite') { toast('Попросите владельца канала разрешить вам писать'); }
     else if (a === 'editProfile') { S.draft = Object.assign({}, S.me); S.err = ''; S.sub = { type: 'edit' }; render(); }
     else if (a === 'attach') { var mi = $('mediaIn'); if (mi) mi.click(); }
+    else if (a === 'rx') {
+      var rc = curChat(), rm = rc && rc.list.filter(function (x) { return x.id === +d.mid; })[0]; if (!rm || !realOn()) return;
+      var cur = myRx(rm), nx = cur === d.e ? null : d.e, me = S.me.rid;
+      rm.rx = (rm.rx || []).filter(function (r) { return r.u !== me; }); if (nx) rm.rx.push({ u: me, e: nx });
+      refreshMsgs();
+      HSData.react(+d.mid, nx).then(function (r) { if (!r.ok) { toast(r.msg); HSData.refresh(); } });
+    }
     else if (a === 'micRec') { recStart(); }
     else if (a === 'vmPlay') { vmPlay(d.vp); }
     else if (a === 'vmSeek') { /* обрабатывается по клику на дорожку */ }
@@ -2504,6 +2582,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     },
     pendingHandle: function () { return S.pendC || null; },
     isReal: function () { return realOn(); },
+    canSeen: function () { return !!S.me && S.me.status !== 'inv'; },
+    onTyping: function (chatId, uid) { if (TY.chatId !== chatId) return; var k = REAL.byId[uid]; if (!k) return; TY.users[k] = Date.now(); updateTyping(); setTimeout(updateTyping, 4100); },
     watching: function () { var s2 = S.sub; if (s2 && s2.type === 'chatroom') { var f2 = findRoom(s2.id); return (f2 && f2.r.chatId) || null; } return null; },
     setDevs: function (ids) {
       var mp = {}; if (Array.isArray(ids)) ids.forEach(function (i) { mp[i] = 'developer'; }); else mp = ids || {};
@@ -2714,6 +2794,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       }
       if (!m.is_guest) {
         try { out.dms = await loadDms(u.id, out.people); } catch (e) { out.dms = []; }
+        try { var ru = await db.rpc('room_unread'); if (!ru.error) { out.roomUnread = {}; (ru.data || []).forEach(function (x) { out.roomUnread[x.chat_id] = x.unread; }); } } catch (e) {}
         try { var chn = await loadChannels(u.id, out.people, (window.HSApp && HSApp.pendingHandle) ? HSApp.pendingHandle() : null); if (chn) out.channels = chn; } catch (e) {}
         try { var w = (window.HSApp && HSApp.watching) ? HSApp.watching() : null; if (w) { var rmx = await loadRoom(w, u.id, out.people); if (rmx) out.room = rmx; } } catch (e) {}
       }
@@ -2721,6 +2802,17 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         var bm = {}, dv = await db.from('profiles').select('id,badge').not('badge', 'is', null);
         if (!dv.error) { (dv.data || []).forEach(function (x) { bm[x.id] = x.badge; }); if (window.HSApp) HSApp.setDevs(bm); }
         else { var dv2 = await db.from('profiles').select('id').eq('is_dev', true); if (!dv2.error && window.HSApp) HSApp.setDevs((dv2.data || []).map(function (x) { return x.id; })); }
+      } catch (e) {}
+      try {
+        if (!m.is_guest) {
+          if (!auto || seenTick++ % 5 === 0) {
+            var sid = out.people.map(function (x) { return x.id; });
+            if (sid.length) { var sr = await db.rpc('seen_of', { p_ids: sid.slice(0, 300) }); if (!sr.error) { seenCache = {}; (sr.data || []).forEach(function (x) { seenCache[x.id] = { mode: x.mode, seen: x.seen, bucket: x.bucket }; }); } }
+            var ps = await db.from('profiles').select('privacy_seen').eq('id', u.id).maybeSingle(); if (!ps.error && ps.data && out.me && out.me.privacy) out.me.privacy.seen = ps.data.privacy_seen;
+          }
+          out.seen = seenCache;
+          if (!auto && (m.status || 'on') !== 'inv') HSData.touchSeen();
+        }
       } catch (e) {}
       if (window.HSApp) HSApp.setSocial(out, auto);
       newsTick++;
@@ -2761,11 +2853,18 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var pp = await db.from('profiles').select('id,nick,name,status,avatar_color,bio,banner_color,avatar_path,banner_path').in('id', need);
       (pp.data || []).forEach(function (x) { people.push({ id: x.id, nick: x.nick, name: x.name, status: x.status, g: x.avatar_color, bio: x.bio || '', b: x.banner_color || 0, ap: x.avatar_path || null, bp: x.banner_path || null }); });
     }
+    var rxm = await loadRx((ms.data || []).map(function (m) { return m.id; }));
+    (ms.data || []).forEach(function (m) { m.rx = rxm[m.id] || []; });
     return ids.filter(function (id) { return peer[id]; }).map(function (id) {
       var list = (by[id] || []).slice().reverse(), lr = read[id] || 0, last = list.length ? list[list.length - 1].id : 0;
       return { chatId: id, peer: peer[id], lastId: last, peerRead: peerRead[id] || 0, unread: list.filter(function (m) { return m.id > lr && m.author_id !== me; }).length,
-        msgs: list.map(function (m) { return { id: m.id, mine: m.author_id === me, body: m.body, at: m.created_at, media: m.media_path ? { path: m.media_path, type: m.media_type } : null, edited: m.edited_at, rt: m.reply_to || null }; }) };
+        msgs: list.map(function (m) { return { id: m.id, mine: m.author_id === me, body: m.body, at: m.created_at, media: m.media_path ? { path: m.media_path, type: m.media_type } : null, edited: m.edited_at, rt: m.reply_to || null, rx: m.rx || [] }; }) };
     });
+  }
+  async function loadRx(ids) {
+    var out = {}; if (!ids.length) return out;
+    try { var r = await db.from('message_reactions').select('message_id,user_id,emoji').in('message_id', ids.slice(0, 400)); if (!r.error) (r.data || []).forEach(function (x) { (out[x.message_id] = out[x.message_id] || []).push({ u: x.user_id, e: x.emoji }); }); } catch (e) {}
+    return out;
   }
   async function loadChannels(me, people, extra) {
     var ch = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at,avatar_path').order('created_at', { ascending: false }).limit(100);
@@ -2805,6 +2904,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   async function loadRoom(chatId, me, people) {
     var ms = await selMsgs('id,author_id,body,created_at', function (c) { return db.from('messages').select(c).eq('chat_id', chatId).order('id', { ascending: false }).limit(100); });
     if (ms.error) return null;
+    var rxm = await loadRx((ms.data || []).map(function (m) { return m.id; }));
+    (ms.data || []).forEach(function (m) { m.rx = rxm[m.id] || []; });
     var list = (ms.data || []).slice().reverse(), have = {}, need = {};
     people.forEach(function (x) { have[x.id] = 1; });
     list.forEach(function (m) { if (m.author_id !== me && !have[m.author_id]) need[m.author_id] = 1; });
@@ -2813,7 +2914,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var pp = await db.from('profiles').select('id,nick,name,status,avatar_color,bio,banner_color,avatar_path,banner_path').in('id', nl);
       (pp.data || []).forEach(function (x) { people.push({ id: x.id, nick: x.nick, name: x.name, status: x.status, g: x.avatar_color, bio: x.bio || '', b: x.banner_color || 0, ap: x.avatar_path || null, bp: x.banner_path || null }); });
     }
-    return { chatId: chatId, msgs: list.map(function (m) { return { id: m.id, author: m.author_id, body: m.body, at: m.created_at, media: m.media_path ? { path: m.media_path, type: m.media_type } : null, edited: m.edited_at, rt: m.reply_to || null }; }) };
+    return { chatId: chatId, msgs: list.map(function (m) { return { id: m.id, author: m.author_id, body: m.body, at: m.created_at, media: m.media_path ? { path: m.media_path, type: m.media_type } : null, edited: m.edited_at, rt: m.reply_to || null, rx: m.rx || [] }; }) };
   }
   function chErr(e) {
     var m = (e && e.message || '') + '', c = e && e.code;
@@ -2912,7 +3013,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     pollT = setInterval(function () { if (gateEl().classList.contains('on')) return; pollN++; if (document.hidden && pollN % 3) return; refresh(true); }, 8000);   // в свёрнутой вкладке реже: для уведомлений
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !gateEl().classList.contains('on')) refresh(true); });
   }
+  var tyCh = null, tyId = null, tySent = 0, seenCache = {}, seenTick = 0;
   var minAcc = 0;
+  setInterval(function () { if (!document.hidden && window.HSApp && HSApp.isReal && HSApp.isReal() && HSApp.canSeen && HSApp.canSeen()) HSData.touchSeen(); }, 120000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden && window.HSApp && HSApp.isReal && HSApp.isReal() && HSApp.canSeen && HSApp.canSeen()) HSData.touchSeen(); });
   setInterval(function () {
     if (document.hidden || gateEl().classList.contains('on') || !(window.HSApp && HSApp.isReal && HSApp.isReal())) return;
     minAcc++;
@@ -2964,6 +3068,27 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       } catch (e) {}
       return out;
     },
+    react: async function (mid, emoji) {
+      try {
+        var me = await myId(), r = emoji ? await db.from('message_reactions').upsert({ message_id: mid, user_id: me, emoji: emoji }, { onConflict: 'message_id,user_id' }) : await db.from('message_reactions').delete().eq('message_id', mid).eq('user_id', me);
+        if (r.error) return { ok: false, msg: /message_reactions|relation|schema cache/i.test(r.error.message || '') ? 'Для реакций нужно выполнить schema-addon-8.sql в Supabase' : 'Не удалось поставить реакцию' };
+        return { ok: true };
+      } catch (e) { return { ok: false, msg: 'Не удалось поставить реакцию' }; }
+    },
+    typingSub: function (chatId) {
+      if (tyId === chatId) return;
+      try { if (tyCh) { db.removeChannel(tyCh); tyCh = null; } } catch (e) {}
+      tyId = chatId || null; if (!chatId) return;
+      try {
+        tyCh = db.channel('typing:' + chatId, { config: { broadcast: { self: false } } });
+        tyCh.on('broadcast', { event: 'typing' }, function (m) { if (window.HSApp && HSApp.onTyping) HSApp.onTyping(chatId, m && m.payload && m.payload.u); }).subscribe();
+      } catch (e) { tyCh = null; }
+    },
+    typingSend: function (uid) {
+      if (!tyCh || !uid || Date.now() - tySent < 2500) return; tySent = Date.now();
+      try { tyCh.send({ type: 'broadcast', event: 'typing', payload: { u: uid } }); } catch (e) {}
+    },
+    touchSeen: async function () { try { await db.rpc('touch_seen'); } catch (e) {} },
     addMinutes: async function (n) { try { await db.rpc('add_minutes', { p_min: n }); } catch (e) {} },
     postNews: function (title, body) { return wrap(function () { return db.from('news').insert({ title: title.slice(0, 120), body: body.slice(0, 4000) }); }); },
     editNews: function (id, title, body) { return wrap(function () { return db.from('news').update({ title: title.slice(0, 120), body: body.slice(0, 4000) }).eq('id', id); }); },
@@ -3070,9 +3195,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       return wr;
     },
     savePrivacy: async function (key, val) {
-      var col = { reqFrom: 'privacy_requests', writes: 'privacy_dm', invites: 'privacy_invites' }[key]; if (!col) return { ok: true };
+      var col = { reqFrom: 'privacy_requests', writes: 'privacy_dm', invites: 'privacy_invites', seen: 'privacy_seen' }[key]; if (!col) return { ok: true };
       var me = await myId(), row = {}; row[col] = val;
-      return wrap(function () { return db.from('profiles').update(row).eq('id', me); });
+      var pr = await wrap(function () { return db.from('profiles').update(row).eq('id', me); });
+      if (!pr.ok && key === 'seen') pr.msg = 'Для этой настройки нужно выполнить schema-addon-8.sql в Supabase';
+      return pr;
     }
   };
 
