@@ -578,7 +578,8 @@ input[type="range"] { width: 100%; accent-color: var(--main); }
 @media (prefers-reduced-motion: reduce) { .eq.on i { animation: none; height: 10px; } * { transition: none !important; } }
 /* ПК и широкий планшет: слева меню, справа содержимое */
 @media (min-width: 900px) {
-  .phone { max-width: 1120px; max-height: 940px; display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding-left: 0; padding-right: 0; }
+  body { padding: 0; }
+  .phone { max-width: none; max-height: none; height: 100dvh; border: 0; border-radius: 0; display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding-left: 0; padding-right: 0; }
   .tabbar, .tabbar.hide { display: flex !important; flex-direction: column; align-items: stretch; gap: 4px; grid-column: 1; grid-row: 1 / 3; height: auto; margin: 0; padding: 14px 12px; border-top: 0; border-right: 1px solid var(--line); background: var(--card); overflow-y: auto; }
   .tabbar .brand { order: -2; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -.01em; padding: 6px 12px 16px; }
   .tabbar .brand .hmark svg { width: 32px; height: 32px; }
@@ -591,8 +592,8 @@ input[type="range"] { width: 100%; accent-color: var(--main); }
   .tabbar .center button::after { content: 'Мой профиль'; }
   .tabbar .center .av { width: 38px; height: 38px; font-size: 17px; flex: none; }
   .tabbar .center button[aria-selected="true"] { border: 1px solid var(--hi); padding: 4px 8px; }
-  .screen { grid-column: 2; grid-row: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 28px; }
-  #miniWrap { grid-column: 2; grid-row: 2; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 28px; }
+  .screen { grid-column: 2; grid-row: 1; width: 100%; max-width: none; margin: 0; padding: 0 clamp(28px, 4vw, 64px); }
+  #miniWrap { grid-column: 2; grid-row: 2; width: 100%; max-width: none; margin: 0; padding: 0 clamp(28px, 4vw, 64px); }
   .demo-tag { left: calc(50% + 116px); }
   .tabbar .tb[data-tab="settings"] { display: flex; }
   .sgear, .g-set { display: none !important; }
@@ -751,8 +752,13 @@ a.setrow small { text-decoration: none; display: block; }
 .big-join { border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 
 /* рамки аватарок */
-.av.frm-santa::after { content: ""; position: absolute; width: 74%; aspect-ratio: 1; top: -40%; right: -16%; transform: rotate(16deg); pointer-events: none; z-index: 3;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M7 50C9 25 25 8 50 10c-4 12-6 27 6 40z' fill='%23d62b2b'/%3E%3Cpath d='M20 22c6-8 16-11 28-11-3 8-5 18-4 28-9-4-19-6-30-5 0-4 2-8 6-12z' fill='%23b81f27' opacity='.55'/%3E%3Cpath d='M5 49h53a5 5 0 0 1 0 10H5a5 5 0 0 1 0-10z' fill='%23fff'/%3E%3Ccircle cx='52' cy='11' r='7' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+.av.frm-santa { overflow: visible; }
+.av.frm-santa::before { content: ""; position: absolute; inset: -7%; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: repeating-conic-gradient(from -6deg, #d92d34 0 12deg, #fbfbf8 12deg 24deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 86.5%, #000 87.5%); mask: radial-gradient(closest-side, transparent 86.5%, #000 87.5%); }
+.av.frm-santa::after { content: ""; position: absolute; width: 62%; aspect-ratio: 5 / 4; top: -27%; left: -9%; transform: rotate(-17deg); transform-origin: 60% 90%; pointer-events: none; z-index: 3; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0474d'/%3E%3Cstop offset='1' stop-color='%23b01e28'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M9 47C10 27 24 11 41 10c12-1 22 6 27 18-8-4-15-1-18 6-2 5 0 10 5 13z' fill='url(%23g)'/%3E%3Cpath d='M30 14c-9 4-16 14-17 32h12c0-12 3-24 5-32z' fill='%23fff' opacity='.16'/%3E%3Crect x='3' y='43' width='60' height='14' rx='7' fill='%23fdfdfa'/%3E%3Cpath d='M9 54h48' stroke='%23d9dde3' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='69' cy='29' r='7.5' fill='%23fdfdfa'/%3E%3Ccircle cx='66.5' cy='26.5' r='2.4' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+.av.sm.frm-santa::after { top: -34%; }
 .frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .frame { background: var(--card); border-radius: 12px; padding: 14px 10px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 2px solid transparent; }
 .frame[aria-pressed="true"] { border-color: var(--hi); }
@@ -819,7 +825,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     bubble: svg(BUB), bubbleS: svg(BUB, 20),
     speaker: svg(SPK, 20),
     send: svg('<path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/>', 22, 2.6),
-    gear: svg(F('M12 2.8l7.7 4.4v8.9L12 21.2l-7.7-4.4V7.2z') + '<path d="M12 2.8l7.7 4.4v8.9L12 21.2l-7.7-4.4V7.2zM9.5 9.5h5v5h-5z"/>', 24, 2),
+    gear: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
     bell: svg(F('M7 17v-6l2-5h6l2 5v6z') + '<path d="M7 17v-6l2-5h6l2 5v6M4 17h16M10 20.5h4"/>', 20, 2),
     users: svg(F('M7 4h4l2 2v3l-2 2H7L5 9V6zM2.5 20v-3l3-3h7l3 3v3z') + '<path d="M7 4h4l2 2v3l-2 2H7L5 9V6zM2.5 20v-3l3-3h7l3 3v3zM15.5 4.5H18l2 2V9l-2 2h-2.5M17.5 14.5l3.5 3V20"/>'),
     pencil: svg(F('M4 20l1-5L15.5 4.5l4 4L9 19z') + '<path d="M4 20l1-5L15.5 4.5l4 4L9 19zM13 7l4 4"/>', 20, 2),
