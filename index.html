@@ -700,6 +700,55 @@ a.setrow small { text-decoration: none; display: block; }
 .typing .tdots i:nth-child(3) { animation-delay: .3s; }
 @keyframes tdot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .typing .tdots i { animation: none; } }
+
+/* ===== голосовая комната: плитки со срезанными углами, панель управления ===== */
+.ic { flex: none; }
+.stage { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; padding: 8px 0 12px; }
+.tiles { display: grid; grid-template-columns: repeat(var(--cm, 2), minmax(0, 1fr)); gap: 10px; width: 100%; margin: 0 auto; }
+@media (min-width: 600px) { .tiles { grid-template-columns: repeat(var(--c, 2), minmax(0, 1fr)); gap: 14px; } }
+.tiles:has(.tile:only-child) { max-width: 560px; }
+.tile { --cut: 16px; position: relative; padding: 2px; background: var(--line); aspect-ratio: 1 / 1; min-width: 0; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); transition: background-color .15s; }
+@media (min-width: 600px) { .tile { aspect-ratio: 16 / 10; } }
+.tile .ti { position: relative; width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; background: var(--card); clip-path: polygon(0 0, calc(100% - var(--cut) + 2px) 0, 100% calc(var(--cut) - 2px), 100% 100%, calc(var(--cut) - 2px) 100%, 0 calc(100% - var(--cut) + 2px)); }
+.tile.speaking { background: var(--hi); }
+.tav { display: grid; place-items: center; width: 100%; height: 100%; }
+.tav .av { width: clamp(64px, 36%, 120px); height: auto; aspect-ratio: 1 / 1; font-size: clamp(26px, 5vw, 46px); transition: box-shadow .15s; }
+.tile.speaking .tav .av { box-shadow: 0 0 0 5px color-mix(in srgb, var(--hi) 35%, transparent); }
+.tname { position: absolute; left: 0; bottom: 10px; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 28px); padding: 5px 14px 5px 10px; font-size: 13px; font-weight: 600; background: color-mix(in srgb, var(--bg) 82%, transparent); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+.tname .tn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tname .tmu { color: var(--danger-t); display: inline-flex; }
+.tname .tsh { color: var(--hi); display: inline-flex; }
+.ttools { position: absolute; left: 8px; top: 8px; display: flex; gap: 4px; }
+.tt { width: 30px; height: 30px; display: grid; place-items: center; color: var(--fg); background: color-mix(in srgb, var(--bg) 78%, transparent); clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px)); }
+.tt:hover { background: var(--hi); color: var(--on-hi); }
+@media (hover: hover) { .ttools { opacity: 0; transition: opacity .15s; } .tile:hover .ttools, .tile:focus-within .ttools { opacity: 1; } }
+.vslot { position: absolute; inset: 0; background: #000; }
+.vslot video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vslot.scr video { object-fit: contain; }
+.tile:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; clip-path: none; padding: 0; }
+.tile:fullscreen .ti { clip-path: none; }
+.tiles.hasfoc { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.tiles.hasfoc .tile { aspect-ratio: 4 / 3; }
+.tiles.hasfoc .tile.foc { grid-column: 1 / -1; aspect-ratio: 16 / 9; max-height: 62vh; }
+.vpop { position: absolute; left: 8px; right: 24px; bottom: 44px; z-index: 3; display: grid; gap: 4px; padding: 8px 10px; font-size: 12px; background: var(--card2); }
+.vpop span { display: flex; justify-content: space-between; }
+.whorow { display: flex; justify-content: center; align-items: center; padding: 16px 0 6px; }
+.whorow .wa { margin-left: -10px; }
+.whorow .wa:first-child { margin-left: 0; }
+.whorow .wa .av { width: 48px; height: 48px; font-size: 19px; box-shadow: 0 0 0 3px var(--bg); }
+.whorow .wmore { margin-left: -10px; min-width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--card2); font-weight: 700; box-shadow: 0 0 0 3px var(--bg); }
+.calltime { margin-left: auto; padding: 5px 14px 5px 10px; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; background: var(--card2); clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.vdock { gap: 10px; flex-wrap: wrap; padding: 10px 0 16px; }
+.dk { --cut: 12px; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 60px; height: 60px; padding: 0 10px; color: var(--fg); background: var(--card2); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.dk span { display: none; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.dk:hover { background: color-mix(in srgb, var(--card2) 72%, var(--fg)); }
+.dk:focus-visible { background: var(--hi); color: var(--on-hi); outline: none; }
+.dk.off[aria-pressed="true"] { background: color-mix(in srgb, var(--danger) 30%, var(--card2)); color: var(--danger-t); }
+.dk.on[aria-pressed="true"] { background: var(--main); color: var(--on-main); }
+.dk.leave { background: var(--danger); color: #fff; }
+.dk.leave:hover { background: color-mix(in srgb, var(--danger) 85%, #000); }
+@media (min-width: 900px) { .dk { min-width: 96px; height: 66px; } .dk span { display: block; } .screen:has(.stage) { max-width: none; } }
+.big-join { border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 </style>
 </head>
 <body>
@@ -729,35 +778,44 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 }
 
 (function () {
-  var svg = function (d, s, w) { return '<svg width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.2) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
-  var LOCK = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+  /* Свой набор значков: квадратные концы, срезанные углы вместо скруглений, тело залито полутоном (как в игровых интерфейсах) */
+  var svg = function (d, s, w) { return '<svg class="ic" width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.2) + '" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true">' + d + '</svg>'; };
+  var F = function (d) { return '<path fill="currentColor" fill-opacity=".2" d="' + d + '"/>'; };
+  var SLASH = '<path d="M4 4l16 16"/>';
+  var MICB = F('M9 3h6v8l-2 3h-2l-2-3z') + '<path d="M9 3h6v8l-2 3h-2l-2-3zM5 10v2l4 5h6l4-5v-2M12 17v3M8 21h8"/>';
+  var MICO = '<path d="M9 7V3h6v8l-1 1.5M5 10v2l4 5h5M19 10v2M12 17v3M8 21h8"/>' + SLASH;
+  var HEAD = F('M3 14h4v6H3zM17 14h4v6h-4z') + '<path d="M4 14v-3l2.5-5.5h11L20 11v3M3 14h4v6H3zM17 14h4v6h-4z"/>';
+  var HAND = F('M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z') + '<path d="M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z"/>';
+  var SPK = F('M3 9h4l5-4v14l-5-4H3z') + '<path d="M3 9h4l5-4v14l-5-4H3zM16 9v6M19.5 6.5v11"/>';
+  var BUB = F('M4 4h16v12h-9l-4 4v-4H4z') + '<path d="M4 4h16v12h-9l-4 4v-4H4z"/>';
+  var LOCK = F('M5 11h14v9H5z') + '<path d="M5 11h14v9H5zM8 11V7.5L10 5h4l2 2.5V11"/>';
   var I = {
-    search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', 18, 2.4),
-    back: svg('<path d="M15 5l-7 7 7 7"/>', 20, 2.4),
-    mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
-    micOff: svg('<path d="M9 9v2a3 3 0 0 0 5 2.2M15 10V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/>'),
-    phones: svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),
-    phonesOff: svg('<path d="M4 15v-3a8 8 0 0 1 12.5-6.6M20 12v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M3 3l18 18"/>'),
-    leave: svg('<path d="M3.5 14c4.5-4.5 12.5-4.5 17 0l-2.7 2.7-3.2-1.6v-2.6a9.5 9.5 0 0 0-4 0v2.6l-3.2 1.6L3.5 14z"/>', 26),
-    leaveS: svg('<path d="M3.5 14c4.5-4.5 12.5-4.5 17 0l-2.7 2.7-3.2-1.6v-2.6a9.5 9.5 0 0 0-4 0v2.6l-3.2 1.6L3.5 14z"/>', 18),
-    micS: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', 18),
-    micOffS: svg('<path d="M9 9v2a3 3 0 0 0 5 2.2M15 10V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/>', 18),
-    micXS: svg('<path d="M9 9v2a3 3 0 0 0 5 2.2M15 10V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11 5.7M12 18v3M3 3l18 18"/>', 13, 2.6),
-    wave: svg('<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>', 24, 2.6),
-    bubble: svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5v-8z"/>'),
-    bubbleS: svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5v-8z"/>', 20),
-    speaker: svg('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>', 20),
-    send: svg('<path d="M5 12h13M12 5l7 7-7 7"/>', 22, 2.4),
-    gear: svg('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>', 20, 2),
-    bell: svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', 20, 2),
-    users: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>'),
-    pencil: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>', 20, 2),
-    camera: svg('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>', 18, 2),
-    plus: svg('<path d="M12 5v14M5 12h14"/>', 24, 2.8),
-    plusS: svg('<path d="M12 5v14M5 12h14"/>', 18, 2.8),
-    trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>', 18, 2),
-    lock: svg(LOCK, 14, 2.4),
-    lockL: svg(LOCK, 34, 2)
+    search: svg(F('M8.5 3.5h5L17 7v5l-3.5 3.5h-5L5 12V7z') + '<path d="M8.5 3.5h5L17 7v5l-3.5 3.5h-5L5 12V7zM15.5 15.5L21 21"/>', 18, 2.4),
+    back: svg('<path d="M15 4l-8 8 8 8"/>', 20, 2.6),
+    mic: svg(MICB), micOff: svg(MICO),
+    phones: svg(HEAD), phonesOff: svg(HEAD + SLASH),
+    leave: svg(HAND, 26), leaveS: svg(HAND, 18),
+    micS: svg(MICB, 18), micOffS: svg(MICO, 18), micXS: svg(MICO, 13, 2.8),
+    wave: svg('<path d="M3 10v4M7.5 6v12M12 2.5v19M16.5 6v12M21 10v4"/>', 24, 2.6),
+    bubble: svg(BUB), bubbleS: svg(BUB, 20),
+    speaker: svg(SPK, 20),
+    send: svg('<path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/>', 22, 2.6),
+    gear: svg(F('M12 2.8l7.7 4.4v8.9L12 21.2l-7.7-4.4V7.2z') + '<path d="M12 2.8l7.7 4.4v8.9L12 21.2l-7.7-4.4V7.2zM9.5 9.5h5v5h-5z"/>', 24, 2),
+    bell: svg(F('M7 17v-6l2-5h6l2 5v6z') + '<path d="M7 17v-6l2-5h6l2 5v6M4 17h16M10 20.5h4"/>', 20, 2),
+    users: svg(F('M7 4h4l2 2v3l-2 2H7L5 9V6zM2.5 20v-3l3-3h7l3 3v3z') + '<path d="M7 4h4l2 2v3l-2 2H7L5 9V6zM2.5 20v-3l3-3h7l3 3v3zM15.5 4.5H18l2 2V9l-2 2h-2.5M17.5 14.5l3.5 3V20"/>'),
+    pencil: svg(F('M4 20l1-5L15.5 4.5l4 4L9 19z') + '<path d="M4 20l1-5L15.5 4.5l4 4L9 19zM13 7l4 4"/>', 20, 2),
+    camera: svg(F('M3 8h4l2-3h6l2 3h4v12H3z') + '<path d="M3 8h4l2-3h6l2 3h4v12H3zM9.5 11.5h5v5h-5z"/>', 18, 2),
+    plus: svg('<path d="M12 4v16M4 12h16"/>', 24, 2.8), plusS: svg('<path d="M12 4v16M4 12h16"/>', 18, 2.8),
+    trash: svg(F('M6 7l1 14h10l1-14z') + '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>', 18, 2),
+    lock: svg(LOCK, 14, 2.4), lockL: svg(LOCK, 34, 2),
+    screen: svg(F('M3 4h18v12H3z') + '<path d="M3 4h18v12H3zM8 20h8M12 16v4M12 13V7M9 9.5L12 7l3 2.5"/>'),
+    screenS: svg('<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>', 14, 2.6),
+    vid: svg(F('M3 6h12v12H3zM15 10l6-3v10l-6-3z') + '<path d="M3 6h12v12H3zM15 10l6-3v10l-6-3z"/>'),
+    vidOn: svg('<path fill="currentColor" fill-opacity=".45" d="M3 6h12v12H3zM15 10l6-3v10l-6-3z"/><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3z"/>'),
+    expand: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', 16, 2.4),
+    shrink: svg('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', 16, 2.4),
+    full: svg('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>', 16, 2.4),
+    vol: svg(SPK, 16, 2.4)
   };
 
   var P = {
@@ -890,10 +948,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var unreadTotal = function () { var n = 0; for (var k in TH) n += TH[k].unread; GROUPS.forEach(function (g) { n += g.unread; }); return n; };
   var anyLive = function () { return CH.some(function (c) { return c.mine && callTotal(c) > 0; }); };
   var STATUS = { on: ['В сети', ''], dnd: ['Не беспокоить', 'dnd'], inv: ['Невидимка', 'inv'] };
-  var CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var devBadge = function (on) { if (!on) return ''; var t = on === 'tester'; return '<span class="devb' + (t ? ' tst' : '') + '" title="' + (t ? 'Тестер HopSpeak' : 'Разработчик HopSpeak') + '" aria-label="' + (t ? 'Тестер' : 'Разработчик') + '">' + CHK + '</span>'; };
   var devChip = function (on) { if (!on) return ''; var t = on === 'tester'; return '<span class="stchip' + (t ? ' tst' : '') + '" style="margin-left:6px">' + (t ? 'Тестер' : 'Разработчик') + '</span>'; };
-  I.news = svg('<path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM19 9h2v8a2 2 0 0 1-2 2M8 9h7M8 13h7M8 17h4"/>');
+  I.news = svg(F('M4 4h12v16H4z') + '<path d="M4 4h12v16H4zM16 8h4v12h-4M7 8h6M7 12h6M7 16h3"/>');
   var bellBtn = function () { var n = notifUnread(); return '<button class="gear bell" data-act="bell" aria-label="Уведомления">' + I.bell + (n ? '<span class="bdot">' + n + '</span>' : '') + '</button><button class="gear sgear' + (S.tab === 'settings' ? ' on' : '') + '" data-act="goSettings" aria-label="Настройки">' + I.gear + '</button>'; };
   var DEMO_VOICE = '<div class="hintbox" style="text-align:center">Демо: звук пока не подключён, кнопки меняют только вид. Настоящий голос появится на этапе голоса.</div>';
   var eqHtml = function (rooms) { return '<span class="eq" data-eqrooms="' + rooms.map(function (r) { return r.id; }).join(',') + '"><i></i><i></i><i></i></span>'; };
@@ -961,9 +1019,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (v.length) {
       h += '<div class="sect">Голосовые комнаты</div>';
       v.forEach(function (r) {
-        var n = r.call.length, ok = canEnter(c, r);
+        var n = r.call.length || whoOf(r).length, ok = canEnter(c, r);
         var rs = (r.locked && !ok) ? '<span class="tx">Только по приглашению</span>' : (n ? eqHtml([r]) + '<span class="tx">' + n + ' в голосе</span>' : '<span class="tx">Пока никого</span>');
-        h += '<button class="rrow' + (n && ok ? ' live' : '') + '" data-room="' + r.id + '"><span class="ri">' + I.speaker + '</span><span class="rm"><span class="rn">' + esc(r.name) + (r.locked ? I.lock : '') + '</span><span class="rs">' + rs + '</span></span>' + (ok ? stackHtml(r.call) : '') + '</button>';
+        h += '<button class="rrow' + (n && ok ? ' live' : '') + '" data-room="' + r.id + '"><span class="ri">' + I.speaker + '</span><span class="rm"><span class="rn">' + esc(r.name) + (r.locked ? I.lock : '') + '</span><span class="rs">' + rs + '</span></span>' + (ok ? stackHtml(r.call.length ? r.call : whoOf(r)) : '') + '</button>';
       });
     }
     if (t.length) {
@@ -979,25 +1037,60 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
 
   /* ---------- voice room ---------- */
+  var hasVid = function (u, src) { return (S.vids || []).some(function (x) { return x.u === u && x.src === src; }); };
+  function tileHtml(rid, u, src) {
+    var key = rid + ':' + u, isMe = u === 'me', p = isMe ? null : P[u], name = isMe ? (S.me.name || 'Вы') : p.n;
+    var muted = isMe ? S.muted : !!(S.rmut || {})[key], vk = u + '|' + src, hasV = src && hasVid(u, src);
+    var foc = S.focus === (src ? vk : key), vid = hasV || (!src && hasVid(u, 'camera'));
+    var body = vid ? '<div class="vslot ' + (src === 'screen' ? 'scr' : '') + '" data-vk="' + esc(u + '|' + (src || 'camera')) + '"></div>' : '<div class="tav">' + (isMe ? avMe() : avP(u)) + '</div>';
+    var fk = src ? vk : key;
+    var h = '<div class="tile' + (vid ? ' video' : '') + (src === 'screen' ? ' share' : '') + (foc ? ' foc' : '') + '"' + (src ? '' : ' data-key="' + key + '"') + ' data-fk="' + esc(fk) + '"><div class="ti">' + body +
+      '<div class="tname">' + (muted && !src ? '<span class="tmu">' + I.micXS + '</span>' : '') + (src === 'screen' ? '<span class="tsh">' + I.screenS + '</span>' : '') + '<span class="tn">' + esc(src === 'screen' ? name + ': экран' : name) + '</span></div><div class="ttools">' +
+      (vid ? '<button type="button" class="tt" data-act="tfocus" data-k="' + esc(fk) + '" aria-label="' + (foc ? 'Свернуть' : 'Увеличить') + '" title="' + (foc ? 'Свернуть' : 'Увеличить') + '">' + (foc ? I.shrink : I.expand) + '</button>' : '') +
+      (vid && src === 'screen' ? '<button type="button" class="tt" data-act="tfull" data-k="' + esc(fk) + '" aria-label="На весь экран" title="На весь экран">' + I.full + '</button>' : '') +
+      (!isMe && !src && p.real ? '<button type="button" class="tt" data-act="tvol" data-u="' + esc(u) + '" aria-label="Громкость участника" title="Громкость участника">' + I.vol + '</button>' : '') + '</div>';
+    if (!isMe && !src && S.volFor === u) { var vv = S.vol && S.vol[u] != null ? S.vol[u] : 1; h += '<div class="vpop"><span>Громкость <b>' + Math.round(vv * 100) + '%</b></span><input type="range" min="0" max="100" value="' + Math.round(vv * 100) + '" data-uvol="' + esc(u) + '" aria-label="Громкость участника"></div>'; }
+    return h + '</div></div>';
+  }
+  function mountVideos() {
+    var slots = document.querySelectorAll('.vslot[data-vk]');
+    for (var i = 0; i < slots.length; i++) {
+      var parts = slots[i].getAttribute('data-vk').split('|'), pr = P[parts[0]], id = parts[0] === 'me' ? (S.me && S.me.rid) : (pr && pr.id);
+      var el = id && window.HSVoice && HSVoice.videoEl ? HSVoice.videoEl(id, parts[1]) : null;
+      if (el && el.parentNode !== slots[i]) { slots[i].innerHTML = ''; slots[i].appendChild(el); try { var pp = el.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }
+    }
+  }
+  function callTime() { var s = Math.floor((Date.now() - (S.joinT || Date.now())) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s % 60).slice(-2); }
+  setInterval(function () { var e = $('callT'); if (e && S.joined) e.textContent = callTime(); }, 1000);
+  function whoOf(r) { return (r.who || []).filter(function (u) { return u !== 'me'; }); }
   function screenRoom(rid) {
     var f = findRoom(rid), c = f.c, r = f.r, inHere = S.joined === rid, ok = canEnter(c, r);
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(r.name) + '</b><span>' + esc(c.name) + (r.locked ? ' · по приглашению' : '') + '</span></div></div>';
-    h += '<div class="scroll">' + (c.real ? '' : DEMO_VOICE) + '<div class="room-hero">' + emblem(c) + '<h2>' + esc(r.name) + '</h2><p>' + (ok ? (r.call.length ? r.call.length + ' в голосе сейчас' : 'В голосе пока никого') : esc(c.name)) + '</p></div>';
-    if (!ok) {
-      h += '<div class="lock-note">' + I.lockL + '<b>Вход только по приглашению</b>Владелец канала может пригласить вас в эту комнату.</div>';
-    } else if (r.call.length) {
-      h += '<div class="grid">' + r.call.map(function (u) {
-        var isMe = u === 'me';
-        return '<div class="pt" data-key="' + r.id + ':' + u + '"><div class="ring">' + (isMe ? avMe() : avP(u)) + '</div><div class="pn">' + (isMe && S.muted ? I.micXS : '') + esc(isMe ? (S.me.name || 'Вы') : P[u].n) + '</div></div>';
-      }).join('') + '</div>';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(r.name) + '</b><span>' + esc(c.name) + (r.locked ? ' · по приглашению' : '') + '</span></div>' + (inHere ? '<span class="calltime" id="callT" title="Время в звонке">' + callTime() + '</span>' : '') + '</div>';
+    if (ok && inHere && r.call.length) {
+      var users = r.call.slice(), shares = [], foc = S.focus, tiles = [];
+      users.forEach(function (u) { if (hasVid(u, 'screen')) shares.push(u); });
+      var fk = foc || (shares.length ? shares[0] + '|screen' : null);
+      shares.forEach(function (u) { tiles.push({ k: u + '|screen', h: tileHtml(rid, u, 'screen') }); });
+      users.forEach(function (u) { tiles.push({ k: rid + ':' + u, h: tileHtml(rid, u, null) }); });
+      var n = tiles.length;
+      if (fk) { var fi = -1; tiles.forEach(function (t, i) { if (t.k === fk) fi = i; }); if (fi > 0) tiles.unshift(tiles.splice(fi, 1)[0]); }
+      var htm = tiles.map(function (t, i) { return (fk && i === 0) ? t.h.replace('class="tile', 'class="tile foc') : t.h; }).join('');
+      var cols = n <= 1 ? 1 : n === 2 ? 2 : n <= 4 ? 2 : n <= 6 ? 3 : 4, colsD = n <= 1 ? 1 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 4 ? 2 : n <= 6 ? 3 : 4;
+      h += '<div class="stage"><div class="tiles' + (fk ? ' hasfoc' : '') + '" style="--cm:' + cols + ';--c:' + colsD + '">' + htm + '</div></div>';
     } else {
-      h += '<div class="empty">Тут тихо. Войдите первым, остальные увидят и присоединятся.</div>';
+      h += '<div class="scroll">' + (c.real ? '' : DEMO_VOICE) + '<div class="room-hero">' + emblem(c) + '<h2>' + esc(r.name) + '</h2><p>' + (ok ? (r.call.length ? r.call.length + ' в голосе сейчас' : (whoOf(r).length ? whoOf(r).length + ' в голосе сейчас' : 'В голосе пока никого')) : esc(c.name)) + '</p></div>';
+      if (!ok) h += '<div class="lock-note">' + I.lockL + '<b>Вход только по приглашению</b>Владелец канала может пригласить вас в эту комнату.</div>';
+      else if (whoOf(r).length) h += '<div class="whorow" aria-label="Сейчас в голосе">' + whoOf(r).slice(0, 8).map(function (u) { return P[u] ? '<span class="wa" title="' + esc(P[u].n) + '">' + avP(u) + '</span>' : ''; }).join('') + (whoOf(r).length > 8 ? '<span class="wmore">+' + (whoOf(r).length - 8) + '</span>' : '') + '</div>';
+      else h += '<div class="empty">Тут тихо. Войдите первым, остальные увидят и присоединятся.</div>';
+      h += '</div>';
     }
-    h += '</div>';
     if (!ok) {
       h += '<div class="room-actions"><button class="big-join" data-act="reqInvite">' + I.lock + 'Попросить приглашение</button></div>';
     } else if (inHere) {
-      h += '<div class="room-actions"><button class="rbtn" data-act="mute" aria-pressed="' + S.muted + '" aria-label="Микрофон">' + (S.muted ? I.micOff : I.mic) + '</button><button class="rbtn leave" data-act="leave" aria-label="Выйти">' + I.leave + '</button><button class="rbtn" data-act="deaf" aria-pressed="' + S.deaf + '" aria-label="Звук">' + (S.deaf ? I.phonesOff : I.phones) + '</button></div>';
+      var real = c.real, canShare = real && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+      var dk = function (act, on, label, icon, cls) { return '<button class="dk' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (on != null ? ' aria-pressed="' + on + '"' : '') + ' aria-label="' + label + '" title="' + label + '">' + icon + '<span>' + label + '</span></button>'; };
+      h += '<div class="room-actions vdock">' + dk('mute', S.muted, S.muted ? 'Включить микрофон' : 'Микрофон', S.muted ? I.micOff : I.mic, 'off') + dk('deaf', S.deaf, S.deaf ? 'Включить звук' : 'Звук', S.deaf ? I.phonesOff : I.phones, 'off') +
+        (real ? dk('cam', S.cam, S.cam ? 'Выключить камеру' : 'Камера', S.cam ? I.vidOn : I.vid, 'on') : '') + (canShare ? dk('share', S.share, S.share ? 'Остановить показ' : 'Экран', I.screen, 'on') : '') + dk('leave', null, 'Выйти', I.leave, 'leave') + '</div>';
     } else {
       h += '<div class="room-actions"><button class="big-join" data-act="join"' + (S.joining ? ' disabled' : '') + '>' + I.micS + (S.joining ? 'Подключаем…' : 'Войти в голос') + '</button></div><div class="hint" style="padding-bottom:14px">' + (c.real ? 'Браузер спросит доступ к микрофону. Список участников виден, когда вы в комнате.' : 'Вы услышите всех, кто сейчас в комнате') + '</div>';
     }
@@ -1089,10 +1182,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var h = '';
     CH.filter(function (c) { return c.mine; }).forEach(function (c) {
       voiceOf(c).forEach(function (r) {
-        var n = r.call.length, ok = canEnter(c, r);
+        var n = r.call.length || whoOf(r).length, ok = canEnter(c, r);
         if (liveOnly && !n) return;
         var rs = !ok ? 'Только по приглашению' : (n ? n + ' в голосе' : 'Пока никого');
-        h += '<button class="row" data-room="' + r.id + '"><span class="av ri" style="--c:var(--card2);color:' + (n && ok ? 'var(--hi)' : 'var(--main)') + '">' + I.speaker + '</span><span class="mid"><span class="nm">' + esc(r.name) + (r.locked ? I.lock : '') + '<span class="tag">' + esc(c.name) + '</span></span><span class="pv" style="display:block">' + rs + '</span></span>' + (ok ? stackHtml(r.call) : '') + '</button>';
+        h += '<button class="row" data-room="' + r.id + '"><span class="av ri" style="--c:var(--card2);color:' + (n && ok ? 'var(--hi)' : 'var(--main)') + '">' + I.speaker + '</span><span class="mid"><span class="nm">' + esc(r.name) + (r.locked ? I.lock : '') + '<span class="tag">' + esc(c.name) + '</span></span><span class="pv" style="display:block">' + rs + '</span></span>' + (ok ? stackHtml(r.call.length ? r.call : whoOf(r)) : '') + '</button>';
       });
     });
     return h;
@@ -1140,8 +1233,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       HSData.signedUrls(ps).then(function (r) { ps.forEach(function (x) { MEDIA[x] = (r.ok && r.map && r.map[x]) || 'err'; }); refreshMsgs(); });
     }, 30);
   }
-  var VM_PL = '<svg class="pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
-  var VM_PS = '<svg class="ps" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>';
+  var VM_PL = '<svg class="pl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>';
+  var VM_PS = '<svg class="ps" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z"/></svg>';
   var VM = { a: null, path: '', spd: 1, iv: 0 };
   function vmDur(path) { var x = /-d(\d+)(?:-w[0-9a-z]+)?\.\w+$/.exec(path || ''); return x ? +x[1] : 0; }
   function vmWave(path) { var x = /-w([0-9a-z]{8,64})\.\w+$/.exec(path || ''); if (!x) return null; return x[1].split('').map(function (c) { return parseInt(c, 36); }); }
@@ -1202,13 +1295,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return q + mediaHtml(m) + (m.t ? '<div class="mt">' + esc(m.t) + '</div>' : '');
   }
   var MI = (function () {
-    var w = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var w = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">' + d + '</svg>'; };
     return {
-      reply: w('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/>'),
-      copy: w('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),
-      fwd: w('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0-6 6v3"/>'),
-      edit: w('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
-      del: w('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>'),
+      reply: w('<path d="M10 5L4 11l6 6M4 11h9a7 7 0 0 1 7 7v1"/>'),
+      copy: w('<path d="M9 9h11v11H9zM5 15V4h11"/>'),
+      fwd: w('<path d="M14 5l6 6-6 6M20 11h-9a7 7 0 0 0-7 7v1"/>'),
+      edit: w('<path d="M4 20l1-5L15.5 4.5l4 4L9 19zM13 7l4 4"/>'),
+      del: w('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'),
       ok: w('<path d="M5 12.5l4.5 4.5L19 7.5"/>')
     };
   })();
@@ -1239,9 +1332,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return null;
   }
   function refreshMsgs() { if (!S.sub) return; if (S.sub.type === 'thread' && TH[S.sub.id]) threadRefresh(); else if (S.sub.type === 'chatroom' && findRoom(S.sub.id)) roomRefresh(); }
-  var CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.8 1.8 0 01-2.5-2.5l7.9-7.9"/></svg>';
+  var CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M8 13l6.5-6.5 3.5 3.5-8.5 8.5L5.5 14.5 12 8"/></svg>';
   function attachHtml() { return '<button type="button" class="attach" data-act="attach" aria-label="Прикрепить фото или видео">' + CLIP + '</button><input type="file" id="mediaIn" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>' + (window.MediaRecorder && navigator.mediaDevices ? '<button type="button" class="attach" data-act="micRec" aria-label="Голосовое сообщение">' + MIC + '</button>' : ''); }
-  var MIC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var MIC = I.mic.replace('width="24" height="24"', 'width="22" height="22"');
   var REC = null, MAX_REC = 120;
   function recMime() {
     var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
@@ -1491,7 +1584,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       '<div class="hintbox">Правило про заявки в друзья уже действует на сервере.</div>';
     h += '<div class="sect">Голос</div>' +
       toggle('joinMuted', 'Входить без микрофона', 'Микрофон выключен при входе в комнату') +
-      soon('Шумоподавление', 'Появится позже') +
+      toggle('noise', 'Шумоподавление', 'Браузер убирает фоновые шумы. Действует со следующего входа в комнату') +
       soon('Громкость микрофона и звука', 'Появится позже') +
       soon('Устройства ввода и вывода', 'Появится позже');
     h += '<div class="sect">Уведомления</div>' +
@@ -1638,10 +1731,33 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function typingInner() { var t = typingTxt(); return t ? '<span class="tdots"><i></i><i></i><i></i></span>' + esc(t) : ''; }
   function typingRow() { return '<div class="typing" id="typ" aria-live="polite">' + typingInner() + '</div>'; }
   function updateTyping() { var el = $('typ'); if (el) el.innerHTML = typingInner(); }
+  function vpTrack(cid, rid) { if (window.HSData && HSData.voiceTrack && cid && chById(cid) && chById(cid).real) HSData.voiceTrack(cid, rid); }
+  var VW = { cid: null };
+  function voiceSync() {
+    var cid = null, sb = S.sub;
+    if (sb && sb.type === 'channel') cid = sb.id; else if (sb && sb.type === 'room') { var ff = findRoom(sb.id); cid = ff ? ff.c.id : null; }
+    var c = cid ? chById(cid) : null; if (!(c && c.real && c.mine && realOn())) cid = null;
+    if (cid !== VW.cid) { VW.cid = cid; if (window.HSData && HSData.voiceWatch) HSData.voiceWatch(cid); }
+  }
+  function setVoiceWho(cid, map) {
+    var c = chById(cid); if (!c) return; var changed = false;
+    c.rooms.forEach(function (r) {
+      var list = (map[r.id] || []).map(function (id) { return keyOf(id); }).filter(Boolean);
+      if (list.join() !== (r.who || []).join()) { r.who = list; changed = true; }
+    });
+    var on = S.sub && ((S.sub.type === 'channel' && S.sub.id === cid) || (S.sub.type === 'room' && findRoom(S.sub.id) && findRoom(S.sub.id).c.id === cid));
+    if (changed && on && !(S.sub.type === 'room' && S.joined === S.sub.id)) render();
+  }
   function typingSync() {
     var cc = curChat(), id = cc && realOn() ? cc.chatId : null;
     if (id !== TY.chatId) { TY.chatId = id; TY.users = {}; if (window.HSData && HSData.typingSub) HSData.typingSub(id); }
   }
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.getAttribute || t.getAttribute('data-uvol') == null) return;
+    var u = t.getAttribute('data-uvol'), v = +t.value / 100; S.vol = S.vol || {}; S.vol[u] = v;
+    var pr = P[u]; if (pr && pr.id && window.HSVoice) HSVoice.setVolume(pr.id, v);
+    var lb = t.parentNode.querySelector('b'); if (lb) lb.textContent = Math.round(v * 100) + '%';
+  });
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'msgInput' && TY.chatId && realOn() && S.me.rid) HSData.typingSend(S.me.rid); });
   function setSocial(d) {
     S.boot = false; clearTimeout(S.bootT);
@@ -1785,7 +1901,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       (c.memberIds || []).forEach(function (u) { var k = keyOf(u); if (k && k !== 'me') mk.push(k); });
       var rooms = c.rooms.map(function (r) {
         var or = o && o.rooms.filter(function (x) { return x.id === r.id; })[0];
-        return { id: r.id, kind: r.kind === 'voice' ? 'voice' : 'chat', name: r.name, locked: !!r.restricted, allowed: (r.allowed || []).map(keyOf).filter(Boolean), call: or ? or.call : [], msgs: or ? or.msgs : [], unread: (S.sub && S.sub.type === 'chatroom' && S.sub.id === r.id) ? 0 : (RU[r.chatId] || 0), chatId: r.chatId || null };
+        return { id: r.id, kind: r.kind === 'voice' ? 'voice' : 'chat', name: r.name, locked: !!r.restricted, allowed: (r.allowed || []).map(keyOf).filter(Boolean), call: or ? or.call : [], who: or && or.who ? or.who : [], msgs: or ? or.msgs : [], unread: (S.sub && S.sub.type === 'chatroom' && S.sub.id === r.id) ? 0 : (RU[r.chatId] || 0), chatId: r.chatId || null };
       });
       CH.push({ id: c.id, name: c.name, handle: c.handle, desc: c.desc || '', g: (c.color || 0) % 5, mine: !!c.mine, owner: c.role === 'owner', isAdmin: c.role === 'owner' || c.role === 'admin', members: c.mine ? c.members : null, isPublic: c.isPublic, avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, memberKeys: mk, rooms: rooms, real: true });
     });
@@ -1993,7 +2109,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   /* ---------- shell ---------- */
   function renderTabbar() {
-    typingSync();
+    typingSync(); voiceSync();
     var u = S.boot ? 0 : unreadTotal(), fr = S.boot ? 0 : S.req.in.length;
     document.title = (u + fr ? '(' + (u + fr) + ') ' : '') + 'HopSpeak';
     $('tabbar').classList.toggle('hide', !!S.sub);
@@ -2042,7 +2158,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var evId = applySeason(); if (evId) th = evId;
     if (th === 'zhar') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th);
     persist(); setFavicon();
-    renderTabbar(); renderMini(); applySpeaking(); translateDom(); afterNewsRender();
+    renderTabbar(); renderMini(); mountVideos(); applySpeaking(); translateDom(); afterNewsRender();
     var m = $('msgs'); if (m) m.scrollTop = m.scrollHeight;
     var q = $('qInput'); if (q && !q.dataset.f) { q.dataset.f = 1; q.focus(); var l = q.value.length; q.setSelectionRange(l, l); }
   }
@@ -2056,6 +2172,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   [[DICT.be, {"Тестер": "Тэстар", "Разработчик": "Распрацоўшчык", "друзей": "сяброў", "в HopSpeak": "у HopSpeak", "каналов": "каналаў", "мин": "хв", "ч": "г", "Закреплённый канал": "Замацаваны канал", "Открыть": "Адкрыць", "Не закреплять": "Не замацоўваць", "Голосовое": "Галасавое", "Отправить": "Адправіць", "Отмена": "Адмена", "Праздничное оформление": "Святочнае афармленне", "Новый год": "Новы год", "Слишком короткое сообщение": "Занадта кароткае паведамленне", "Нет доступа к микрофону. Разрешите его в настройках браузера": "Няма доступу да мікрафона. Дазвольце яго ў наладах браўзера", "Голосовое сообщение": "Галасавое паведамленне"}], [DICT.en, {"Тестер": "Tester", "Разработчик": "Developer", "друзей": "friends", "в HopSpeak": "in HopSpeak", "каналов": "channels", "мин": "min", "ч": "h", "Закреплённый канал": "Pinned channel", "Открыть": "Open", "Не закреплять": "Don't pin", "Голосовое": "Voice message", "Отправить": "Send", "Отмена": "Cancel", "Праздничное оформление": "Holiday theme", "Новый год": "New Year", "Слишком короткое сообщение": "Message is too short", "Нет доступа к микрофону. Разрешите его в настройках браузера": "No microphone access. Allow it in browser settings", "Голосовое сообщение": "Voice message"}]].forEach(function (x) { Object.keys(x[1]).forEach(function (k) { if (!x[0][k]) x[0][k] = x[1][k]; }); });
 
+  [[DICT.be, {"Микрофон": "Мікрафон", "Звук": "Гук", "Камера": "Камера", "Экран": "Экран", "Выйти": "Выйсці", "Выключить камеру": "Выключыць камеру", "Включить микрофон": "Уключыць мікрафон", "Включить звук": "Уключыць гук", "Остановить показ": "Спыніць паказ", "Увеличить": "Павялічыць", "Свернуть": "Згарнуць", "На весь экран": "На ўвесь экран", "Громкость участника": "Гучнасць удзельніка", "Громкость": "Гучнасць", "Сейчас в голосе": "Зараз у голасе", "Время в звонке": "Час у званку", "Шумоподавление": "Шумапрыгнечанне", "Нет доступа к камере. Разрешите его в настройках браузера": "Няма доступу да камеры. Дазвольце яго ў наладах браўзера", "Камера не найдена": "Камера не знойдзена", "Не удалось включить камеру": "Не ўдалося ўключыць камеру", "Не удалось начать показ экрана": "Не ўдалося пачаць паказ экрана"}], [DICT.en, {"Микрофон": "Microphone", "Звук": "Sound", "Камера": "Camera", "Экран": "Screen", "Выйти": "Leave", "Выключить камеру": "Turn camera off", "Включить микрофон": "Unmute microphone", "Включить звук": "Turn sound on", "Остановить показ": "Stop sharing", "Увеличить": "Enlarge", "Свернуть": "Shrink", "На весь экран": "Fullscreen", "Громкость участника": "Participant volume", "Громкость": "Volume", "Сейчас в голосе": "In voice now", "Время в звонке": "Call time", "Шумоподавление": "Noise suppression", "Нет доступа к камере. Разрешите его в настройках браузера": "No camera access. Allow it in browser settings", "Камера не найдена": "Camera not found", "Не удалось включить камеру": "Could not turn on the camera", "Не удалось начать показ экрана": "Could not start screen sharing"}]].forEach(function (x) { Object.keys(x[1]).forEach(function (k) { if (!x[0][k]) x[0][k] = x[1][k]; }); });
   var RULES = {
     be: [[/^Друзья · (\d+)$/, 'Сябры · $1'], [/^Входящие заявки · (\d+)$/, 'Уваходныя заяўкі · $1'], [/^Отправленные заявки · (\d+)$/, 'Адпраўленыя заяўкі · $1'], [/^Заблокированные · (\d+)$/, 'Заблакаваныя · $1'],
       [/^(\d+) в списке$/, '$1 у спісе'], [/^(\d+) новых$/, '$1 новых'], [/^(\d+) в голосе сейчас$/, '$1 у голасе зараз'], [/^(\d+) в голосе$/, '$1 у голасе'], [/^(\d+) участников?$/, '$1 удзельнікаў'], [/^Вы вошли как$/, 'Вы ўвайшлі як'], [/^Вы: /, 'Вы: ']],
@@ -2209,7 +2326,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   function voiceEvent(rid, ev) {
     var f = findRoom(rid); if (!f || S.joined !== rid) return;
-    if (ev.ended) { f.r.call = []; S.joined = null; S.speaking = {}; sfx('leave'); toast('Вы отключены от голоса'); render(); return; }
+    if (ev.ended) { f.r.call = []; S.joined = null; S.speaking = {}; S.vids = []; S.cam = false; S.share = false; S.focus = null; vpTrack(f.c.id, null); sfx('leave'); toast('Вы отключены от голоса'); render(); return; }
     var call = ['me'];
     (ev.people || []).forEach(function (id) {
       var k = keyOf(id);
@@ -2217,7 +2334,12 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (k !== 'me' && call.indexOf(k) < 0) call.push(k);
     });
     var sp = {}; (ev.speaking || []).forEach(function (id) { var k = keyOf(id) || ('r-x' + String(id).slice(0, 8)); sp[rid + ':' + k] = true; });
-    var changed = call.join() !== f.r.call.join();
+    var rm = {}; (ev.muted || []).forEach(function (id) { var k = keyOf(id); if (k) rm[rid + ':' + k] = true; });
+    var vd = (ev.vids || []).map(function (x) { return { u: keyOf(x.id) || ('r-x' + String(x.id).slice(0, 8)), src: x.src }; });
+    var vsig = JSON.stringify(vd) + Object.keys(rm).sort().join() + (!!ev.cam) + (!!ev.share);
+    var vch = vsig !== S.vsig; S.vsig = vsig; S.rmut = rm; S.vids = vd; S.cam = !!ev.cam; S.share = !!ev.share;
+    if (S.focus && S.focus.indexOf('|') > -1 && !vd.some(function (x) { return x.u + '|' + x.src === S.focus; })) S.focus = null;
+    var changed = call.join() !== f.r.call.join() || vch;
     if (changed && Date.now() - (S.joinT || 0) > 2000) { if (call.length > f.r.call.length) sfx('peerIn'); else if (call.length < f.r.call.length) sfx('peerOut'); }
     f.r.call = call; S.speaking = sp;
     if (changed && S.sub && S.sub.id === rid) render(); else applySpeaking();
@@ -2229,10 +2351,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (S.joining || S.joined === rid) return;
       if (S.joined) leave();
       S.joining = true; render();
-      HSVoice.connect(rid, function (ev) { voiceEvent(rid, ev); }).then(function (r) {
+      HSVoice.connect(rid, function (ev) { voiceEvent(rid, ev); }, { noise: S.set.noise !== false }).then(function (r) {
         S.joining = false;
         if (!r.ok) { toast(r.msg); render(); return; }
-        S.joined = rid; S.joinT = Date.now(); S.muted = !!S.set.joinMuted || !!r.micFail; S.deaf = false; f.r.call = ['me']; sfx('join');
+        S.joined = rid; S.joinT = Date.now(); S.muted = !!S.set.joinMuted || !!r.micFail; S.deaf = false; f.r.call = ['me']; S.vids = []; S.cam = false; S.share = false; S.focus = null; S.rmut = {}; sfx('join'); vpTrack(f.c.id, rid);
         HSVoice.setMic(!S.muted);
         if (r.micFail) toast('Микрофон недоступен. Разрешите доступ в браузере, вы пока только слушаете');
         render();
@@ -2246,7 +2368,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function leave() {
     if (!S.joined) return; sfx('leave');
     var f = findRoom(S.joined);
-    if (f && f.c.real && window.HSVoice) HSVoice.disconnect();
+    if (f && f.c.real && window.HSVoice) { HSVoice.disconnect(); vpTrack(f.c.id, null); }
+    S.vids = []; S.cam = false; S.share = false; S.focus = null; S.volFor = null;
     if (f) f.r.call = f.r.call.filter(function (u) { return u !== 'me'; });
     if (f && f.c.real) f.r.call = [];
     S.joined = null; S.speaking = {};
@@ -2491,6 +2614,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'join') { join(S.sub.id); render(); }
     else if (a === 'leave') { leave(); render(); }
     else if (a === 'mute') { S.muted = !S.muted; sfx(S.muted ? 'mute' : 'unmute'); if (!S.muted) S.deaf = false; if (window.HSVoice && S.joined) { HSVoice.setMic(!S.muted); HSVoice.deafen(S.deaf); } render(); }
+    else if (a === 'cam' || a === 'share') {
+      if (!S.joined || !window.HSVoice) return; var wantOn = a === 'cam' ? !S.cam : !S.share;
+      HSVoice[a === 'cam' ? 'setCamera' : 'setScreen'](wantOn).then(function (r) { if (!r.ok) toast(r.msg); else if (!r.cancelled) sfx(wantOn ? 'unmute' : 'mute'); });
+    }
+    else if (a === 'tfocus') { S.focus = S.focus === d.k ? null : d.k; render(); }
+    else if (a === 'tfull') { var fe = document.querySelector('.tile[data-fk="' + d.k + '"]'); if (fe && fe.requestFullscreen) fe.requestFullscreen().catch(function () {}); }
+    else if (a === 'tvol') { S.volFor = S.volFor === d.u ? null : d.u; render(); }
     else if (a === 'deaf') { S.deaf = !S.deaf; sfx(S.deaf ? 'deaf' : 'undeaf'); if (S.deaf) S.muted = true; if (window.HSVoice && S.joined) { HSVoice.deafen(S.deaf); HSVoice.setMic(!S.muted); } render(); }
   });
 
@@ -2597,6 +2727,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var ae = document.activeElement;
       if (S.tab === 'news' && !S.sub && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); else renderTabbar();
     },
+    setVoiceWho: setVoiceWho,
     setOnline: function (set) {
       var ch = false; REAL.online = set || {};
       Object.keys(P).forEach(function (k) { var q = P[k]; if (!q.real || !q.id) return; var on = !!REAL.online[q.id] && q.st !== 'inv'; if (on !== q.on) { q.on = on; ch = true; } });
@@ -2817,6 +2948,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (window.HSApp) HSApp.setSocial(out, auto);
       newsTick++;
       if (!auto || newsTick % 4 === 1) { try { var nw = await loadNews(u.id); if (window.HSApp && HSApp.setNews) HSApp.setNews(nw); } catch (e) {} }
+      vpUid = u.id;
       if (!m.is_guest) { myStatus = m.status || 'on'; startPresence(u.id); syncPresence(); }
     } catch (e) {}
   }
@@ -2928,7 +3060,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   /* ---------- голос в комнатах каналов (LiveKit) ---------- */
   var LK_SDK = ['https://cdn.jsdelivr.net/npm/livekit-client@2.15.13/dist/livekit-client.umd.min.js', 'https://unpkg.com/livekit-client@2.15.13/dist/livekit-client.umd.min.js'];
   var FN_NAMES = ['livekit-token', 'smart-endpoint'];
-  var lk = { room: null, deaf: false, sdk: null };
+  var lk = { room: null, deaf: false, sdk: null, vids: {}, vol: {} };
   function loadSdk() {
     if (window.LivekitClient) return Promise.resolve();
     if (lk.sdk) return lk.sdk;
@@ -2960,15 +3092,43 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return j;
   }
   window.HSVoice = {
-    connect: async function (rid, cb) {
+    connect: async function (rid, cb, opts) {
+      opts = opts || {};
       try { await loadSdk(); } catch (e) { return { ok: false, msg: 'Не загрузился модуль голоса. Проверьте интернет или отключите VPN.' }; }
       var t = await voiceToken(rid); if (t.err) return { ok: false, msg: t.err };
-      var L = window.LivekitClient, room = new L.Room({ adaptiveStream: true, dynacast: true });
-      var emit = function () { cb({ people: Array.from(room.remoteParticipants.values()).map(function (p) { return p.identity; }), speaking: (room.activeSpeakers || []).map(function (p) { return p.identity; }) }); };
+      var L = window.LivekitClient, room = new L.Room({
+        adaptiveStream: true, dynacast: true,
+        audioCaptureDefaults: { noiseSuppression: opts.noise !== false, echoCancellation: true, autoGainControl: true },
+        videoCaptureDefaults: { resolution: { width: 640, height: 360, frameRate: 24 } },
+        publishDefaults: { videoEncoding: { maxBitrate: 600000, maxFramerate: 24 }, screenShareEncoding: { maxBitrate: 1500000, maxFramerate: 15 } }
+      });
+      lk.vids = {};
+      var srcOf = function (pub) { return pub && pub.source === 'screen_share' ? 'screen' : 'camera'; };
+      var addVid = function (track, who, src) {
+        if (!track || track.kind !== 'video') return; var k = who + '|' + src;
+        if (lk.vids[k] && lk.vids[k].track === track) return;
+        var el = track.attach(); el.muted = true; el.autoplay = true; el.playsInline = true; el.className = 'vid ' + src;
+        lk.vids[k] = { el: el, track: track, id: who, src: src };
+      };
+      var dropVid = function (track) { Object.keys(lk.vids).forEach(function (k) { if (lk.vids[k].track === track) { try { track.detach(lk.vids[k].el); } catch (e) {} try { lk.vids[k].el.remove(); } catch (e) {} delete lk.vids[k]; } }); };
+      var emit = function () {
+        var rp = Array.from(room.remoteParticipants.values()), lp = room.localParticipant;
+        cb({ people: rp.map(function (p) { return p.identity; }), speaking: (room.activeSpeakers || []).map(function (p) { return p.identity; }),
+          muted: rp.filter(function (p) { return !p.isMicrophoneEnabled; }).map(function (p) { return p.identity; }),
+          vids: Object.keys(lk.vids).map(function (k) { return { id: lk.vids[k].id, src: lk.vids[k].src }; }),
+          cam: !!(lp && lp.isCameraEnabled), share: !!(lp && lp.isScreenShareEnabled) });
+      };
       room.on(L.RoomEvent.ParticipantConnected, emit).on(L.RoomEvent.ParticipantDisconnected, emit).on(L.RoomEvent.ActiveSpeakersChanged, emit)
-        .on(L.RoomEvent.TrackSubscribed, function (track) { if (track.kind === 'audio') { var el = track.attach(); el.style.display = 'none'; el.dataset.lk = '1'; el.muted = lk.deaf; document.body.appendChild(el); } })
-        .on(L.RoomEvent.TrackUnsubscribed, function (track) { try { track.detach().forEach(function (el) { el.remove(); }); } catch (e) {} })
-        .on(L.RoomEvent.Disconnected, function () { if (lk.room === room) { lk.room = null; cb({ ended: true }); } });
+        .on(L.RoomEvent.TrackMuted, emit).on(L.RoomEvent.TrackUnmuted, emit)
+        .on(L.RoomEvent.TrackSubscribed, function (track, pub, who) {
+          if (track.kind === 'audio') { var el = track.attach(); el.style.display = 'none'; el.dataset.lk = '1'; el.dataset.who = who.identity; el.muted = lk.deaf; var v = lk.vol[who.identity]; if (v != null) el.volume = v; document.body.appendChild(el); }
+          else addVid(track, who.identity, srcOf(pub));
+          emit();
+        })
+        .on(L.RoomEvent.TrackUnsubscribed, function (track) { try { track.detach().forEach(function (el) { el.remove(); }); } catch (e) {} dropVid(track); emit(); })
+        .on(L.RoomEvent.LocalTrackPublished, function (pub) { addVid(pub.track, room.localParticipant.identity, srcOf(pub)); emit(); })
+        .on(L.RoomEvent.LocalTrackUnpublished, function (pub) { dropVid(pub.track); emit(); })
+        .on(L.RoomEvent.Disconnected, function () { if (lk.room === room) { lk.room = null; lk.vids = {}; cb({ ended: true }); } });
       try { await room.connect(t.url, t.token); } catch (e) { return { ok: false, msg: 'Не удалось подключиться к голосу. Проверьте интернет и отключите VPN.' }; }
       lk.room = room; lk.deaf = false;
       try { await room.startAudio(); } catch (e) {}
@@ -2977,9 +3137,21 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       emit();
       return { ok: true, micFail: micFail };
     },
-    disconnect: function () { var r = lk.room; lk.room = null; try { r && r.disconnect(); } catch (e) {} document.querySelectorAll('audio[data-lk]').forEach(function (el) { el.remove(); }); },
+    disconnect: function () { var r = lk.room; lk.room = null; lk.vids = {}; try { r && r.disconnect(); } catch (e) {} document.querySelectorAll('audio[data-lk]').forEach(function (el) { el.remove(); }); },
     setMic: function (on) { try { lk.room && lk.room.localParticipant.setMicrophoneEnabled(!!on).catch(function () {}); } catch (e) {} },
-    deafen: function (on) { lk.deaf = !!on; document.querySelectorAll('audio[data-lk]').forEach(function (el) { el.muted = !!on; }); }
+    deafen: function (on) { lk.deaf = !!on; document.querySelectorAll('audio[data-lk]').forEach(function (el) { el.muted = !!on; }); },
+    setCamera: async function (on) {
+      if (!lk.room) return { ok: false, msg: 'Сначала войдите в комнату' };
+      try { await lk.room.localParticipant.setCameraEnabled(!!on); return { ok: true }; }
+      catch (e) { return { ok: false, msg: /NotAllowed|Permission/i.test(String(e && (e.name || e.message))) ? 'Нет доступа к камере. Разрешите его в настройках браузера' : /NotFound|Devices/i.test(String(e && (e.name || e.message))) ? 'Камера не найдена' : 'Не удалось включить камеру' }; }
+    },
+    setScreen: async function (on) {
+      if (!lk.room) return { ok: false, msg: 'Сначала войдите в комнату' };
+      try { await lk.room.localParticipant.setScreenShareEnabled(!!on, { audio: true, resolution: { width: 1280, height: 720, frameRate: 15 } }); return { ok: true }; }
+      catch (e) { var n = String(e && (e.name || e.message)); return /NotAllowed|Permission|AbortError|cancel/i.test(n) ? { ok: true, cancelled: true } : { ok: false, msg: 'Не удалось начать показ экрана' }; }
+    },
+    setVolume: function (id, v) { lk.vol[id] = v; document.querySelectorAll('audio[data-who]').forEach(function (el) { if (el.dataset.who === id) el.volume = v; }); },
+    videoEl: function (id, src) { var x = lk.vids[id + '|' + src]; return x ? x.el : null; }
   };
   var prCh = null, prSub = false, prTracked = false, myStatus = 'on';
   function syncPresence() {
@@ -3014,6 +3186,24 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !gateEl().classList.contains('on')) refresh(true); });
   }
   var tyCh = null, tyId = null, tySent = 0, seenCache = {}, seenTick = 0;
+  var VP = {}, vpUid = null;
+  function vpSync(cid) {
+    var e = VP[cid]; if (!e || !e.ch) return; var st = {}, map = {};
+    try { st = e.ch.presenceState(); } catch (x) {}
+    Object.keys(st).forEach(function (k) { (st[k] || []).forEach(function (m) { if (m && m.room) { map[m.room] = map[m.room] || []; if (map[m.room].indexOf(k) < 0) map[m.room].push(k); } }); });
+    if (window.HSApp && HSApp.setVoiceWho) HSApp.setVoiceWho(cid, map);
+  }
+  function vpOpen(cid) {
+    if (VP[cid]) return VP[cid]; if (!vpUid || typeof db.channel !== 'function') return null;
+    var e = VP[cid] = { ch: null, sub: false, view: false, rid: null };
+    try {
+      e.ch = db.channel('vc:' + cid, { config: { presence: { key: vpUid } } });
+      e.ch.on('presence', { event: 'sync' }, function () { vpSync(cid); });
+      e.ch.subscribe(function (status) { if (status === 'SUBSCRIBED') { e.sub = true; if (e.rid) { try { e.ch.track({ room: e.rid }); } catch (x) {} } } });
+    } catch (x) { delete VP[cid]; return null; }
+    return e;
+  }
+  function vpGc() { Object.keys(VP).forEach(function (cid) { var e = VP[cid]; if (!e.view && !e.rid) { try { e.ch && db.removeChannel(e.ch); } catch (x) {} delete VP[cid]; } }); }
   var minAcc = 0;
   setInterval(function () { if (!document.hidden && window.HSApp && HSApp.isReal && HSApp.isReal() && HSApp.canSeen && HSApp.canSeen()) HSData.touchSeen(); }, 120000);
   document.addEventListener('visibilitychange', function () { if (document.hidden && window.HSApp && HSApp.isReal && HSApp.isReal() && HSApp.canSeen && HSApp.canSeen()) HSData.touchSeen(); });
@@ -3083,6 +3273,16 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         tyCh = db.channel('typing:' + chatId, { config: { broadcast: { self: false } } });
         tyCh.on('broadcast', { event: 'typing' }, function (m) { if (window.HSApp && HSApp.onTyping) HSApp.onTyping(chatId, m && m.payload && m.payload.u); }).subscribe();
       } catch (e) { tyCh = null; }
+    },
+    voiceWatch: function (cid) {
+      Object.keys(VP).forEach(function (k) { if (k !== cid) VP[k].view = false; });
+      if (cid) { var e = vpOpen(cid); if (e) e.view = true; }
+      vpGc();
+    },
+    voiceTrack: function (cid, rid) {
+      if (!cid) return; var e = rid ? vpOpen(cid) : VP[cid]; if (!e) return; e.rid = rid || null;
+      try { if (rid) { if (e.sub) e.ch.track({ room: rid }); } else e.ch.untrack(); } catch (x) {}
+      vpGc();
     },
     typingSend: function (uid) {
       if (!tyCh || !uid || Date.now() - tySent < 2500) return; tySent = Date.now();
