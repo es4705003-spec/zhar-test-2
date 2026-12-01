@@ -749,6 +749,25 @@ a.setrow small { text-decoration: none; display: block; }
 .dk.leave:hover { background: color-mix(in srgb, var(--danger) 85%, #000); }
 @media (min-width: 900px) { .dk { min-width: 96px; height: 66px; } .dk span { display: block; } .screen:has(.stage) { max-width: none; } }
 .big-join { border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+
+/* рамки аватарок */
+.av.frm-santa::after { content: ""; position: absolute; width: 74%; aspect-ratio: 1; top: -40%; right: -16%; transform: rotate(16deg); pointer-events: none; z-index: 3;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M7 50C9 25 25 8 50 10c-4 12-6 27 6 40z' fill='%23d62b2b'/%3E%3Cpath d='M20 22c6-8 16-11 28-11-3 8-5 18-4 28-9-4-19-6-30-5 0-4 2-8 6-12z' fill='%23b81f27' opacity='.55'/%3E%3Cpath d='M5 49h53a5 5 0 0 1 0 10H5a5 5 0 0 1 0-10z' fill='%23fff'/%3E%3Ccircle cx='52' cy='11' r='7' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+.frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.frame { background: var(--card); border-radius: 12px; padding: 14px 10px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 2px solid transparent; }
+.frame[aria-pressed="true"] { border-color: var(--hi); }
+.frame .fpv { display: block; margin: 12px 0 8px; } .frame .fpv .av { width: 56px; height: 56px; font-size: 22px; }
+.frame b { font-size: 14px; } .frame small { font-size: 12px; color: var(--muted); }
+.frame.lock { opacity: .55; }
+/* голос: кто где сидит */
+.vcmk { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--hi); } .vcmk .ic { width: 14px; height: 14px; }
+.facts .vcgo, .pbtns .vcgo { display: inline-flex; align-items: center; justify-content: center; gap: 7px; } .vcgo .ic { width: 18px; height: 18px; }
+button.stat { border: 0; color: inherit; font: inherit; cursor: pointer; width: 100%; } button.stat:active { background: var(--card2); }
+.emblem.sm { width: 44px; height: 44px; border-radius: 12px; font-size: 18px; flex: none; }
+/* запись голоса: удержание */
+[data-act="micRec"] { touch-action: none; -webkit-touch-callout: none; user-select: none; }
+.recbar .rhint { display: none; flex: none; font-size: 12px; color: var(--muted); }
+.recbar.hold .rhint { display: block; } .recbar.hold .rc, .recbar.hold .rs { display: none; }
 </style>
 </head>
 <body>
@@ -929,13 +948,15 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var chanUnread = function (c) { return chatsOf(c).reduce(function (n, r) { return n + r.unread; }, 0); };
   var canEnter = function (c, r) { return !r.locked || c.owner || c.isAdmin || r.allowed.indexOf('me') > -1; };
   var memTxt = function (c) { return c.members == null ? 'открытый канал' : c.members + ' ' + peopleWord(c.members); };
-  var avP = function (id, cls) { var p = P[id]; if (p.img) return '<span class="av ' + (cls || '') + '" style="background-image:url(' + esc(p.img) + ');background-size:cover;background-position:center;color:transparent">' + esc(p.n.charAt(0)) + '</span>'; return '<span class="av ' + (cls || '') + '" style="--c:' + p.c + '">' + esc(p.n.charAt(0)) + '</span>'; };
+  var frOf = function (uid) { var f = uid && REAL.frames ? REAL.frames[uid] : null; return f ? ' frm-' + f : ''; };
+  var avP = function (id, cls) { var p = P[id], fc = frOf(p.id); if (p.img) return '<span class="av ' + (cls || '') + fc + '" style="background-image:url(' + esc(p.img) + ');background-size:cover;background-position:center;color:transparent">' + esc(p.n.charAt(0)) + '</span>'; return '<span class="av ' + (cls || '') + fc + '" style="--c:' + p.c + '">' + esc(p.n.charAt(0)) + '</span>'; };
   var imgUrl = function (path) { return path && window.HSData ? HSData.pubUrl(path) : null; };
   var avMe = function (cls, o) {
     o = o || S.me;
-    if (o.avatarImg) return '<span class="av me ' + (cls || '') + '" style="background-image:url(' + o.avatarImg + ')"></span>';
+    var fc = o.fr !== undefined ? (o.fr ? ' frm-' + o.fr : '') : frOf(S.me && S.me.rid);
+    if (o.avatarImg) return '<span class="av me ' + (cls || '') + fc + '" style="background-image:url(' + o.avatarImg + ')"></span>';
     var g = COLORS[o.g];
-    return '<span class="av me ' + (cls || '') + '" style="--c1:' + g[0] + ';--c2:' + g[1] + '">' + esc((o.name || 'Я').trim().charAt(0).toUpperCase() || 'Я') + '</span>';
+    return '<span class="av me ' + (cls || '') + fc + '" style="--c1:' + g[0] + ';--c2:' + g[1] + '">' + esc((o.name || 'Я').trim().charAt(0).toUpperCase() || 'Я') + '</span>';
   };
   var bannerStyle = function (o) {
     if (o.bannerImg) return 'background-image:url(' + o.bannerImg + ')';
@@ -1349,7 +1370,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return out.map(function (v) { return Math.min(35, Math.round(Math.sqrt(v / mx) * 35)).toString(36); }).join('');
   }
   function recClose() {
-    var b = $('recBar'); if (b) b.remove();
+    HOLD = null; var b = $('recBar'); if (b) b.remove();
     if (REC) { clearInterval(REC.iv); clearInterval(REC.lv); try { REC.ax && REC.ax.close(); } catch (e) {} try { REC.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} REC = null; }
   }
   function recTick() {
@@ -1357,6 +1378,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (tm) tm.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
     if (sec >= MAX_REC && !REC.stopping) recFinish(true);
   }
+  var HOLD = null, MICT = 0;
+  function recLock() { if (!HOLD || HOLD.locked) return; HOLD.locked = true; var b = $('recBar'); if (b) b.classList.remove('hold'); try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }
   function recStart() {
     if (REC) return; var cc = curChat(); if (!cc) return;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
@@ -1366,7 +1389,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) REC && REC.chunks.push(ev.data); };
       mr.start(250); sfx('rec');
       var bar = document.createElement('div'); bar.className = 'recbar'; bar.id = 'recBar';
-      bar.innerHTML = '<span class="dot"></span><span class="tm" id="recTm">0:00</span><span class="lvl" id="recLv">' + new Array(31).join('<i></i>') + '</span><button type="button" class="rc" data-act="recCancel">Отмена</button><button type="button" class="rs" data-act="recSend" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
+      bar.innerHTML = '<span class="dot"></span><span class="tm" id="recTm">0:00</span><span class="lvl" id="recLv">' + new Array(31).join('<i></i>') + '</span><span class="rhint">&larr; отмена &nbsp;&nbsp; &uarr; без удержания</span><button type="button" class="rc" data-act="recCancel">Отмена</button><button type="button" class="rs" data-act="recSend" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>';
       try {
         var AC3 = window.AudioContext || window.webkitAudioContext, ax = new AC3(), an = ax.createAnalyser(); an.fftSize = 512; ax.createMediaStreamSource(stream).connect(an);
         var buf = new Uint8Array(an.fftSize), hist = [];
@@ -1377,8 +1400,29 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         }, 90);
       } catch (e) {}
       $('phone').appendChild(bar); REC.iv = setInterval(recTick, 250);
-    }, function () { toast('Нет доступа к микрофону. Разрешите его в настройках браузера'); });
+      if (HOLD) { if (HOLD.up) { HOLD.locked = true; } else bar.classList.add('hold'); }
+    }, function () { HOLD = null; toast('Нет доступа к микрофону. Разрешите его в настройках браузера'); });
   }
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('[data-act="micRec"]'); if (!b || REC || (e.button && e.button > 0)) return;
+    HOLD = { x: e.clientX, y: e.clientY, t: Date.now(), locked: false, up: false }; MICT = Date.now();
+    try { b.setPointerCapture(e.pointerId); } catch (x) {}
+    recStart();
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!HOLD || HOLD.locked || HOLD.up) return;
+    if (HOLD.y - e.clientY > 50) recLock();
+    else if (HOLD.x - e.clientX > 90) { HOLD = null; if (REC) recFinish(false); }
+  });
+  function micUp() {
+    if (!HOLD) return; HOLD.up = true;
+    if (!REC) return;
+    if (HOLD.locked) return;
+    if (Date.now() - HOLD.t < 350) { HOLD.locked = true; var bb = $('recBar'); if (bb) bb.classList.remove('hold'); }
+    else { HOLD = null; recFinish(true); }
+  }
+  document.addEventListener('pointerup', micUp);
+  document.addEventListener('pointercancel', micUp);
   function recFinish(send) {
     if (!REC || REC.stopping) return; var r = REC; r.stopping = true;
     if (!send) { try { r.mr.stop(); } catch (e) {} recClose(); return; }
@@ -1453,6 +1497,79 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     h += '<div class="sect">Описание</div><div class="about">' + (m.bio.trim() ? esc(m.bio) : '<button class="add-bio" data-act="editProfile">Добавьте пару слов о себе</button>') + '</div>';
     if (m.nick) h += '<div class="about-actions"><button class="tiny-btn" data-act="shareMe">Поделиться ссылкой на профиль</button></div>';
     h += '<div class="sect">Друзья</div><div class="friends-h">' + FRIENDS.map(function (id) { return '<button class="fr" data-prof="' + id + '">' + avP(id) + esc(P[id].n) + '</button>'; }).join('') + '</div>';
+    return h + '</div>';
+  }
+  /* ---------- списки друзей и каналов из профиля ---------- */
+  var PL = {};
+  function plistLoad(kind, uid) {
+    var k = kind + uid, e = PL[k]; if (e && (e.loading || Date.now() - e.t < 30000)) return;
+    PL[k] = Object.assign({}, e, { loading: true, t: Date.now() });
+    (kind === 'friends' ? HSData.friendsOf : HSData.channelsOf)(uid).then(function (r) {
+      PL[k] = { t: Date.now(), loading: false, ok: r.ok, list: r.list || [], msg: r.msg || '' };
+      var sb = S.sub; if (sb && sb.type === 'plist' && sb.kind === kind && sb.uid === uid) render();
+    });
+  }
+  function rawAv(x) {
+    var u = imgUrl(x.ap), nm = (x.name || '?').charAt(0);
+    return u ? '<span class="av" style="background-image:url(' + esc(u) + ');background-size:cover;background-position:center;color:transparent">' + esc(nm) + '</span>' : '<span class="av" style="--c:' + COLORS[(x.g || 0) % 5][0] + '">' + esc(nm) + '</span>';
+  }
+  function screenPlist(sb) {
+    var own = !!(S.me && sb.uid === S.me.rid), isF = sb.kind === 'friends', k = sb.kind + sb.uid, e = PL[k];
+    var title = isF ? 'Друзья' : 'Каналы', sub = own ? 'Ваши' : (sb.name ? esc(sb.name) : 'Пользователь');
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + title + '</b><span>' + sub + '</span></div></div><div class="scroll">';
+    if (own) {
+      if (isF) {
+        if (!FRIENDS.length) h += '<div class="empty">Пока никого. Добавьте друга по нику во вкладке «Друзья».</div>';
+        FRIENDS.forEach(function (id) { var p = P[id]; h += '<button class="frow" data-prof="' + id + '"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><span class="mid"><span class="nm">' + esc(p.n) + devBadge(p.dev) + '</span><span class="pv" style="display:block">@' + esc(p.nick) + '</span></span></button>'; });
+      } else {
+        var mine = CH.filter(function (c) { return c.mine; });
+        if (!mine.length) h += '<div class="empty">Вы пока не состоите в каналах.</div>';
+        mine.forEach(function (c) { h += '<button class="frow" data-chan="' + c.id + '">' + emblem(c).replace('class="emblem', 'class="emblem sm') + '<span class="mid"><span class="nm">' + esc(c.name) + '</span><span class="pv" style="display:block">@' + esc(c.handle) + '</span></span></button>'; });
+      }
+      return h + '</div>';
+    }
+    plistLoad(sb.kind, sb.uid);
+    if (!e || e.loading) h += '<div class="empty">Загружаем…</div>';
+    else if (!e.ok) h += '<div class="empty">' + esc(e.msg) + '</div>';
+    else if (!e.list.length) h += '<div class="empty">' + (isF ? 'Список друзей пуст.' : 'Публичных каналов нет.') + '</div>';
+    else if (isF) e.list.forEach(function (x) { h += '<button class="frow" data-act="openUser" data-uid="' + x.id + '" data-nick="' + esc(x.nick) + '">' + rawAv(x) + '<span class="mid"><span class="nm">' + esc(x.name) + '</span><span class="pv" style="display:block">@' + esc(x.nick) + '</span></span></button>'; });
+    else e.list.forEach(function (x) { h += '<button class="frow" data-act="openPin" data-h="' + esc(x.handle) + '">' + emblem({ name: x.name, g: x.g, avatarUrl: imgUrl(x.ap) }).replace('class="emblem', 'class="emblem sm') + '<span class="mid"><span class="nm">' + esc(x.name) + '</span><span class="pv" style="display:block">@' + esc(x.handle) + '</span></span></button>'; });
+    if (!isF) h += '<div class="hintbox">Здесь только публичные каналы.</div>';
+    return h + '</div>';
+  }
+  function openUser(id, nick) {
+    if (S.me && S.me.rid === id) { S.sub = null; S.tab = 'profile'; render(); return; }
+    var k = REAL.byId[id]; if (k && P[k]) { openPerson(k); return; }
+    HSData.profileByNick(nick).then(function (r) {
+      if (!r.ok || !r.data) { toast('Пользователь не найден'); return; }
+      var x = r.data, kk = 'r-' + x.nick; REAL.byId[x.id] = kk;
+      P[kk] = { n: x.name, c: COLORS[(x.avatar_color || 0) % 5][0], nick: x.nick, id: x.id, real: true, on: !!(REAL.online && REAL.online[x.id]) && x.status !== 'inv', st: x.status, friend: false, bio: x.bio || '', b: x.banner_color || 0, img: imgUrl(x.avatar_path), bimg: imgUrl(x.banner_path) };
+      REAL.cache = REAL.cache || {}; REAL.cache[kk] = P[kk]; openPerson(kk);
+    });
+  }
+
+  /* ---------- кастомизация: темы, рамки, анимированная аватарка ---------- */
+  var FRAMES = [
+    { id: '', name: 'Без рамки', sub: 'Обычная аватарка' },
+    { id: 'santa', name: 'Новогодняя шапка', sub: 'Событие «Новый год», до 10 января', ev: true }
+  ];
+  function frameOk(f) { return !f.id || (f.ev && !!seasonActive()) || (S.me && S.me.plan === 'plus'); }
+  function curFrame() { var m = S.me && S.me.rid ? REAL.frames[S.me.rid] : null; return m || ''; }
+  function screenCustom() {
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>Кастомизация</b><span>Темы, рамки, аватарка</span></div></div><div class="scroll">';
+    h += '<div class="sect" style="margin-top:0">Темы</div>' + eventRow() + themePicker();
+    h += '<div class="sect">Рамки аватарки</div>';
+    if (!realOn()) h += '<div class="hintbox">Рамки доступны после регистрации по почте.</div>';
+    else {
+      var cf = curFrame();
+      h += '<div class="frames">' + FRAMES.map(function (f) {
+        var ok = frameOk(f), on = cf === f.id;
+        return '<button class="frame' + (ok ? '' : ' lock') + '" data-act="setFrame" data-f="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="fpv">' + avMe('', Object.assign({}, S.me, { fr: f.id })) + '</span><b>' + esc(f.name) + '</b><small>' + (ok ? esc(f.sub) : (f.ev ? 'Событие закончилось' : 'Нужна подписка')) + '</small></button>';
+      }).join('') + '</div><div class="hintbox">Новые рамки будут появляться на праздниках и событиях, а часть откроется по подписке HopSpeak+.</div>';
+    }
+    h += '<div class="sect">Анимированная аватарка</div>';
+    if (S.me && S.me.plan === 'plus') h += '<div class="hintbox" style="margin-top:0">Подписка HopSpeak+ включена. В «Редактировать профиль» загрузите GIF до 700 КБ как фото аватарки.</div>';
+    else h += '<div class="setrow dis"><span>GIF-аватарка<small>Доступна только по подписке HopSpeak+. Оплата пока не подключена, подписка появится позже</small></span><span class="tag">скоро</span></div>';
     return h + '</div>';
   }
   function screenEdit() {
@@ -1593,7 +1710,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       toggle('sound', 'Звуки', 'Сообщения, вход в голос, микрофон и наушники') + notifPermRow() +
       soon('Приглашения и упоминания', 'Появятся позже') +
       '<div class="hintbox">Уведомления приходят, пока приложение открыто: в том числе в другой вкладке или свёрнутое. Если закрыть вкладку, ничего не придёт: для этого понадобится отдельный сервер, сделаем позже.</div>';
-    h += '<div class="sect">Оформление</div><button class="setrow" data-act="goThemes"><span>Темы<small>' + esc(themeName()) + '</small></span></button>';
+    h += '<div class="sect">Кастомизация</div><button class="setrow" data-act="goCustom"><span>Темы, рамки, аватарка<small>' + esc(themeName()) + '</small></span></button>';
     h += '<div class="sect">Приложение</div>' + toggle('calm', 'Меньше анимации', 'Спокойнее интерфейс, меньше движения') +
       '<p class="set-q">Язык</p>' + seg('lang', [['ru', 'Русский'], ['be', 'Беларуская'], ['en', 'English']]) +
       '<div class="hintbox">Перевод идёт по этапам: основные экраны и настройки уже переведены, остальное постепенно.</div>';
@@ -1651,10 +1768,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (!fr.length) h += '<div class="empty">' + (q ? 'Среди друзей никого не нашлось.' : 'Пока никого. Добавьте друга по нику выше.') + '</div>';
     fr.forEach(function (id) {
       var p = P[id], open = S.open === id;
-      h += '<button class="frow" data-frow="' + id + '" aria-expanded="' + open + '"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><span class="mid"><span class="nm">' + esc(p.n) + '</span><span class="pv" style="display:block">@' + esc(p.nick) + (p.real ? (p.st === 'dnd' ? ' · не беспокоить' : '') + (p.on || !seenTxt(p) ? '' : ' · ' + esc(seenTxt(p))) : ' · ' + (p.on ? 'в сети' : 'не в сети')) + '</span></span></button>';
+      h += '<button class="frow" data-frow="' + id + '" aria-expanded="' + open + '"><span style="position:relative">' + avP(id) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><span class="mid"><span class="nm">' + esc(p.n) + '</span><span class="pv" style="display:block">@' + esc(p.nick) + (p.real ? (p.st === 'dnd' ? ' · не беспокоить' : '') + (p.on || !seenTxt(p) ? '' : ' · ' + esc(seenTxt(p))) : ' · ' + (p.on ? 'в сети' : 'не в сети')) + '</span>' + (vcOf(id) ? '<span class="vcmk">' + I.phones + 'В голосе: ' + esc(vcOf(id).r.name) + '</span>' : '') + '</span></button>';
       if (open) {
         var ck = S.confirmKey;
-        h += '<div class="facts"><button data-prof="' + id + '">Профиль</button><button data-fact="dm:' + id + '">Написать</button>' +
+        h += '<div class="facts">' + (vcOf(id) ? '<button class="vcgo" data-act="goVc" data-r="' + vcOf(id).r.id + '">' + I.phones + 'В голос: ' + esc(vcOf(id).r.name) + '</button>' : '') + '<button data-prof="' + id + '">Профиль</button><button data-fact="dm:' + id + '">Написать</button>' +
           '<button data-fact="report:' + id + '">Пожаловаться</button>' +
           '<button class="dg" data-fact="remove:' + id + '">' + (ck === 'remove:' + id ? 'Точно удалить?' : 'Удалить') + '</button>' +
           '<button class="dg" data-fact="block:' + id + '">' + (ck === 'block:' + id ? 'Точно? Он уйдёт и из друзей' : 'Заблокировать') + '</button></div>';
@@ -1677,7 +1794,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return h;
   }
   /* ---------- настоящие друзья (Supabase) ---------- */
-  var REAL = { byId: {}, sig: '' };
+  var REAL = { byId: {}, sig: '', vc: {}, frames: {}, fsig: '' };
   var EXTRA = {}, RU = {}, RSENT = {};
   function hoursTxt(m) { m = +m || 0; return m < 60 ? m + ' <small>мин</small>' : (m < 6000 ? (Math.round(m / 6) / 10).toString().replace(/\.0$/, '') : Math.round(m / 60)) + ' <small>ч</small>'; }
   function ensureExtra(uid) {
@@ -1697,7 +1814,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function statsHtml(uid, friendsFallback, chFallback) {
     var ex = uid ? EXTRA[uid] : null, st = ex && ex.stats;
     var f = st ? st.friends : friendsFallback, c = st ? st.channels : chFallback, m = st ? hoursTxt(st.minutes) : '—';
-    var h = '<div class="stats"><div class="stat"><b>' + (f == null ? '—' : f) + '</b><span>друзей</span></div><div class="stat"><b>' + m + '</b><span>в HopSpeak</span></div><div class="stat"><b>' + (c == null ? '—' : c) + '</b><span>каналов</span></div></div>';
+    var lst = function (k, num, lab) { return uid && realOn() ? '<button type="button" class="stat" data-act="plist" data-k="' + k + '" data-u="' + uid + '"><b>' + (num == null ? '—' : num) + '</b><span>' + lab + '</span></button>' : '<div class="stat"><b>' + (num == null ? '—' : num) + '</b><span>' + lab + '</span></div>'; };
+    var h = '<div class="stats">' + lst('friends', f, 'друзей') + '<div class="stat"><b>' + m + '</b><span>в HopSpeak</span></div>' + lst('channels', c, 'каналов') + '</div>';
     if (st && st.since) { var d = new Date(st.since); if (!isNaN(d)) h += '<div class="since">В HopSpeak с ' + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div>'; }
     return h;
   }
@@ -1707,6 +1825,12 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return '<div class="sect">Закреплённый канал</div><button class="pincard" data-act="openPin" data-h="' + esc(p.handle) + '">' + emblem(p) + '<span class="pi"><b>' + esc(p.name) + '</b><small>@' + esc(p.handle) + (p.desc ? ' · ' + esc(p.desc) : '') + '</small></span><span class="go">Открыть</span></button>';
   }
   function realOn() { return !!(S.acc && !S.acc.guest); }
+  function vcOf(id) {
+    var p = P[id]; if (!p || !p.id || !REAL.vc || !REAL.vc[p.id]) return null;
+    var v = REAL.vc[p.id], c = chById(v.c); if (!c || !c.mine) return null;
+    var r = c.rooms.filter(function (x) { return x.id === v.r && x.kind === 'voice'; })[0];
+    return r && canEnter(c, r) ? { c: c, r: r } : null;
+  }
   function seenTxt(p) {
     var s = p && p.seen; if (!p || !p.real || !s || s.mode === 'nobody') return '';
     if (s.mode === 'recent') return { recently: 'был(а) недавно', week: 'был(а) на этой неделе', month: 'был(а) в этом месяце', long: 'был(а) давно' }[s.bucket] || '';
@@ -2031,6 +2155,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     h += (p.real && p.id ? statsHtml(p.id, null, null) + pinHtml(p.id) : '');
     h += '<div class="sect">Описание</div><div class="about">' + (p.bio && p.bio.trim() ? esc(p.bio) : 'Пока ничего не написано.') + '</div>';
     h += '<div class="pbtns">';
+    if (vcOf(id)) h += '<button class="save vcgo" data-act="goVc" data-r="' + vcOf(id).r.id + '">' + I.phones + 'В голосе: ' + esc(vcOf(id).r.name) + '. Зайти</button>';
     if (rel !== 'blocked') h += '<button class="save" data-fact="dm:' + id + '">Написать</button>';
     if (rel === 'none') h += '<button class="ghost" data-act="pAdd" data-pid="' + id + '">Добавить в друзья</button>';
     else if (rel === 'in') h += '<button class="ghost" data-req="acc:' + id + '">Принять заявку в друзья</button><button class="ghost" data-req="dec:' + id + '">Отклонить заявку</button>';
@@ -2139,6 +2264,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (t === 'quick') h = screenQuick();
     else if (t === 'person') h = screenPerson(sub.id);
     else if (t === 'themes') h = screenThemes();
+    else if (t === 'custom') h = screenCustom();
+    else if (t === 'plist') h = screenPlist(sub);
     else if (t === 'thread') h = screenThread(sub.id);
     else if (t === 'notifs') h = screenNotifs();
     else if (t === 'group') h = screenGroup(sub.id);
@@ -2382,7 +2509,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var s = S.sub;
     S.draft = null; S.msgSel = null; S.delMsg = null; S.editId = null; S.replyTo = null;
     if (s && (s.type === 'room' || s.type === 'chatroom')) S.sub = { type: 'channel', id: findRoom(s.id).c.id };
-    else if (s && s.type === 'person') { S.sub = S.prevSub || null; S.prevSub = null; S.confirmKey = null; S.reportFor = null; }
+    else if (s && (s.type === 'person' || s.type === 'plist')) { S.sub = S.prevSub || null; S.prevSub = null; S.confirmKey = null; S.reportFor = null; }
     else if (s && s.type === 'editChannel') { S.sub = s.isNew ? null : { type: 'channel', id: s.id }; S.cd = null; S.err = ''; }
     else S.sub = null;
   }
@@ -2530,7 +2657,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       refreshMsgs();
       HSData.react(+d.mid, nx).then(function (r) { if (!r.ok) { toast(r.msg); HSData.refresh(); } });
     }
-    else if (a === 'micRec') { recStart(); }
+    else if (a === 'micRec') { if (MICT && e.detail > 0) { MICT = 0; return; } recStart(); }
     else if (a === 'vmPlay') { vmPlay(d.vp); }
     else if (a === 'vmSeek') { /* обрабатывается по клику на дорожку */ }
     else if (a === 'vmSpd') { VM.spd = VM.spd === 1 ? 1.5 : VM.spd === 1.5 ? 2 : 1; if (VM.a) VM.a.playbackRate = VM.spd; vmPaint(); }
@@ -2581,6 +2708,14 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     }
     else if (a === 'openPin') { var ph = d.h; if (!ph) return; S.pendC = ph; if (CH.some(function (x) { return x.handle === ph; })) processLink(); else if (window.HSData) HSData.refresh(); }
     else if (a === 'goThemes') { S.sub = { type: 'themes' }; render(); }
+    else if (a === 'goCustom') { S.sub = { type: 'custom' }; render(); }
+    else if (a === 'plist') { var pu = d.u, pn = ''; if (S.sub && S.sub.type === 'person' && P[S.sub.id]) pn = P[S.sub.id].n; S.prevSub = S.sub; S.sub = { type: 'plist', kind: d.k, uid: pu, name: pn }; render(); }
+    else if (a === 'openUser') { openUser(d.uid, d.nick); }
+    else if (a === 'goVc') { var fv = findRoom(d.r); if (!fv || !fv.c.mine) { toast('Комната недоступна'); return; } S.tab = 'channels'; S.sub = { type: 'room', id: d.r }; render(); }
+    else if (a === 'setFrame') {
+      var fm = d.f || '';
+      HSData.saveFrame(fm).then(function (r) { if (!r.ok) { toast(r.msg || 'Не удалось сохранить'); return; } if (S.me.rid) { if (fm) REAL.frames[S.me.rid] = fm; else delete REAL.frames[S.me.rid]; REAL.fsig = ''; } toast(fm ? 'Рамка включена' : 'Рамка убрана'); render(); });
+    }
     else if (a === 'rmBanner') { S.draft.bannerImg = null; render(); }
     else if (a === 'rmAvatar') { S.draft.avatarImg = null; render(); }
     else if (a === 'saveProfile') {
@@ -2658,6 +2793,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (t.id === 'chAvFile' && t.files && t.files[0]) { readImage(t.files[0], 256, true, function (url) { setChanAvatar(dataToBlob(url)); }); t.value = ''; return; }
     if (!kind || !S.draft || !t.files || !t.files[0]) return;
     var f = t.files[0];
+    if (kind === 'avatar' && /gif/i.test(f.type) && S.me && S.me.plan === 'plus') {
+      if (f.size > 700 * 1024) { toast('GIF больше 700 КБ'); t.value = ''; return; }
+      var gr = new FileReader(); gr.onload = function () { S.draft.avatarImg = gr.result; render(); }; gr.readAsDataURL(f); t.value = ''; return;
+    }
+    if (kind === 'avatar' && /gif/i.test(f.type)) toast('Анимация доступна по подписке. Сохранится обычная картинка');
     if (kind === 'avatar') readImage(f, 256, true, function (url) { S.draft.avatarImg = url; render(); });
     else readImage(f, 900, false, function (url) { S.draft.bannerImg = url; render(); });
   });
@@ -2728,8 +2868,15 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (S.tab === 'news' && !S.sub && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); else renderTabbar();
     },
     setVoiceWho: setVoiceWho,
-    setOnline: function (set) {
+    setFrames: function (map, plan) {
+      var sig = JSON.stringify([map, plan]); if (sig === REAL.fsig) return; REAL.fsig = sig;
+      REAL.frames = map || {}; if (S.me) S.me.plan = plan || 'free';
+      var ae = document.activeElement, mi = $('msgInput'); if ((mi && mi.value) || (ae && /INPUT|TEXTAREA/.test(ae.tagName))) return;
+      render();
+    },
+    setOnline: function (set, vc) {
       var ch = false; REAL.online = set || {};
+      var vs = JSON.stringify(vc || {}); if (vs !== JSON.stringify(REAL.vc || {})) { REAL.vc = vc || {}; ch = true; }
       Object.keys(P).forEach(function (k) { var q = P[k]; if (!q.real || !q.id) return; var on = !!REAL.online[q.id] && q.st !== 'inv'; if (on !== q.on) { q.on = on; ch = true; } });
       if (!ch) return;
       var mi = $('msgInput'); if (mi && mi.value) return;
@@ -2901,6 +3048,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return 'Не получилось: ' + m;
   }
   var wrap = async function (fn) { try { var r = await fn(); if (r && r.error) return { ok: false, msg: dbErr(r.error) }; return { ok: true, data: r && r.data }; } catch (e) { return { ok: false, msg: dbErr(e) }; } };
+  var frTick = 0;
   async function refresh(auto) {
     try {
       var ss = await db.auth.getSession(), u = ss.data && ss.data.session && ss.data.session.user; if (!u) return;
@@ -2933,6 +3081,16 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         var bm = {}, dv = await db.from('profiles').select('id,badge').not('badge', 'is', null);
         if (!dv.error) { (dv.data || []).forEach(function (x) { bm[x.id] = x.badge; }); if (window.HSApp) HSApp.setDevs(bm); }
         else { var dv2 = await db.from('profiles').select('id').eq('is_dev', true); if (!dv2.error && window.HSApp) HSApp.setDevs((dv2.data || []).map(function (x) { return x.id; })); }
+      } catch (e) {}
+      try {
+        if (!m.is_guest && (!auto || frTick++ % 4 === 0)) {
+          var fm = {}, fq = await db.from('profiles').select('id,frame').not('frame', 'is', null).limit(500), pl = 'free';
+          if (!fq.error) {
+            (fq.data || []).forEach(function (x) { fm[x.id] = x.frame; });
+            var pq = await db.from('profiles').select('plan').eq('id', u.id).maybeSingle(); if (!pq.error && pq.data) pl = pq.data.plan || 'free';
+            if (window.HSApp && HSApp.setFrames) HSApp.setFrames(fm, pl);
+          }
+        }
       } catch (e) {}
       try {
         if (!m.is_guest) {
@@ -3153,11 +3311,15 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     setVolume: function (id, v) { lk.vol[id] = v; document.querySelectorAll('audio[data-who]').forEach(function (el) { if (el.dataset.who === id) el.volume = v; }); },
     videoEl: function (id, src) { var x = lk.vids[id + '|' + src]; return x ? x.el : null; }
   };
-  var prCh = null, prSub = false, prTracked = false, myStatus = 'on';
+  var prCh = null, prSub = false, prTracked = false, myStatus = 'on', prVoice = null;
+  function pushVoice(v) {
+    prVoice = v;
+    try { if (prCh && prSub && myStatus !== 'inv') { prCh.track({ t: Date.now(), v: prVoice }); prTracked = true; } } catch (e) {}
+  }
   function syncPresence() {
     if (!prCh || !prSub) return;
     try {
-      if (myStatus !== 'inv' && !prTracked) { prCh.track({ t: Date.now() }); prTracked = true; }
+      if (myStatus !== 'inv' && !prTracked) { prCh.track({ t: Date.now(), v: prVoice }); prTracked = true; }
       else if (myStatus === 'inv' && prTracked) { prCh.untrack(); prTracked = false; }
     } catch (e) {}
   }
@@ -3166,8 +3328,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     try {
       prCh = db.channel('hs-online', { config: { presence: { key: uid } } });
       prCh.on('presence', { event: 'sync' }, function () {
-        var st = prCh.presenceState(), on = {}; Object.keys(st).forEach(function (k) { on[k] = 1; });
-        if (window.HSApp && HSApp.setOnline) HSApp.setOnline(on);
+        var st = prCh.presenceState(), on = {}, vc = {}; Object.keys(st).forEach(function (k) { on[k] = 1; var m = (st[k] || [])[0]; if (m && m.v && typeof m.v.c === 'string' && typeof m.v.r === 'string') vc[k] = { c: m.v.c, r: m.v.r }; });
+        if (window.HSApp && HSApp.setOnline) HSApp.setOnline(on, vc);
       });
       prCh.subscribe(function (status) { if (status === 'SUBSCRIBED') { prSub = true; prTracked = false; syncPresence(); } });
     } catch (e) { prCh = null; }
@@ -3241,6 +3403,25 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         return { ok: true };
       } catch (e) { return chErr(e); }
     },
+    friendsOf: async function (uid) {
+      try {
+        var r = await db.rpc('friends_of', { p_user: uid });
+        if (r.error) return { ok: false, msg: /friends_of|function|schema/i.test(r.error.message || '') ? 'Нужно выполнить schema-addon-9.sql в Supabase' : 'Не удалось загрузить список' };
+        return { ok: true, list: (r.data || []).map(function (x) { return { id: x.id, nick: x.nick, name: x.name, g: x.avatar_color || 0, ap: x.avatar_path || null }; }) };
+      } catch (e) { return { ok: false, msg: 'Нет связи с сервером' }; }
+    },
+    channelsOf: async function (uid) {
+      try {
+        var r = await db.rpc('channels_of', { p_user: uid });
+        if (r.error) return { ok: false, msg: /channels_of|function|schema/i.test(r.error.message || '') ? 'Нужно выполнить schema-addon-9.sql в Supabase' : 'Не удалось загрузить список' };
+        return { ok: true, list: (r.data || []).map(function (x) { return { id: x.id, name: x.name, handle: x.handle, g: (x.color || 0) % 5, ap: x.avatar_path || null }; }) };
+      } catch (e) { return { ok: false, msg: 'Нет связи с сервером' }; }
+    },
+    saveFrame: async function (f) {
+      var me = await myId(), r = await wrap(function () { return db.from('profiles').update({ frame: f || null }).eq('id', me); });
+      if (!r.ok) r.msg = /недоступна/.test(r.msg || '') ? 'Эта рамка сейчас недоступна' : (/frame|column|schema/i.test(r.msg || '') ? 'Рамки пока недоступны: нужно выполнить schema-addon-9.sql' : r.msg);
+      return r;
+    },
     profileByNick: function (nick) { return wrap(function () { return db.from('profiles').select('id,nick,name,status,avatar_color,bio,banner_color,avatar_path,banner_path,is_guest').eq('nick', nick).maybeSingle(); }).then(function (r) { if (r.ok && r.data && r.data.is_guest) r.data = null; return r; }); },
     profileExtra: async function (uid) {
       var out = { ok: true, stats: null, pin: null, pinOk: false };
@@ -3280,7 +3461,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       vpGc();
     },
     voiceTrack: function (cid, rid) {
-      if (!cid) return; var e = rid ? vpOpen(cid) : VP[cid]; if (!e) return; e.rid = rid || null;
+      if (!cid) return; pushVoice(rid ? { c: cid, r: rid } : null); var e = rid ? vpOpen(cid) : VP[cid]; if (!e) return; e.rid = rid || null;
       try { if (rid) { if (e.sub) e.ch.track({ room: rid }); } else e.ch.untrack(); } catch (x) {}
       vpGc();
     },
@@ -3381,9 +3562,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
           if (cur === prev) continue;
           if (cur && cur.indexOf('data:') === 0) {
             var bs = atob(cur.split(',')[1]), ua = new Uint8Array(bs.length); for (var bi = 0; bi < bs.length; bi++) ua[bi] = bs.charCodeAt(bi);
-            var path = 'users/' + me + '/' + kd[0] + '-' + Date.now() + '.jpg';
-            var up = await db.storage.from('avatars').upload(path, new Blob([ua], { type: 'image/jpeg' }), { contentType: 'image/jpeg', upsert: false });
-            if (up.error) return { ok: false, msg: 'Не удалось загрузить фото: ' + (up.error.message || '') + '. Нужен schema-addon-3.sql' };
+            var gif = cur.indexOf('data:image/gif') === 0, mt = gif ? 'image/gif' : 'image/jpeg';
+            var path = 'users/' + me + '/' + kd[0] + '-' + Date.now() + (gif ? '.gif' : '.jpg');
+            var up = await db.storage.from('avatars').upload(path, new Blob([ua], { type: mt }), { contentType: mt, upsert: false });
+            if (up.error) return { ok: false, msg: 'Не удалось загрузить фото: ' + (up.error.message || '') + (gif ? '. Анимация доступна только по подписке (schema-addon-9.sql)' : '. Нужен schema-addon-3.sql') };
             row[kd[0] + '_path'] = path; if (old[kd[2]]) drop.push(old[kd[2]]);
           } else if (!cur) { row[kd[0] + '_path'] = null; if (old[kd[2]]) drop.push(old[kd[2]]); }
         }
