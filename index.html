@@ -277,6 +277,8 @@ label.tiny-btn, .tiny-btn { display: inline-flex !important; align-items: center
 .chan-hero .hd { margin: 0; color: var(--hi); font-weight: 600; }
 .chan-hero .ds { margin: 8px auto 0; color: var(--muted); max-width: 34ch; overflow-wrap: anywhere; }
 .chan-hero .meta { margin: 10px 0 0; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+button.mchip { border: 0; cursor: pointer; font-family: inherit; }
+button.mchip:active { background: var(--line, var(--card2)); }
 .mchip { height: 26px; padding: 0 10px; border-radius: 6px; background: var(--card2); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; color: var(--muted); }
 .join-hero { margin: 14px auto 0; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 26px; border-radius: 10px; background: var(--main); color: var(--on-main); font-weight: 700; }
 .rrow { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); text-align: left; }
@@ -1100,7 +1102,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       ((c.owner || c.isAdmin) ? '<button class="gear" data-act="editChannel" aria-label="Редактировать канал">' + I.pencil + '</button>' : '') + '</div>';
     h += '<div class="scroll"><div class="chan-hero">' + emblem(c) + '<h2>' + esc(c.name) + '</h2><p class="hd">@' + esc(c.handle) + '</p>' +
       (c.desc ? '<p class="ds">' + esc(c.desc) + '</p>' : '') +
-      '<div class="meta"><span class="mchip">' + memTxt(c) + '</span><span class="mchip">' + voiceOf(c).length + ' голос · ' + chatsOf(c).length + ' чат</span></div>' +
+      '<div class="meta">' + ((c.real && c.mine) ? '<button class="mchip" data-act="chanMembers" aria-label="Участники канала">' + memTxt(c) + '</button>' : '<span class="mchip">' + memTxt(c) + '</span>') + '<span class="mchip">' + voiceOf(c).length + ' голос · ' + chatsOf(c).length + ' чат</span></div>' +
       (c.mine ? '' : '<button class="join-hero" data-act="joinChannel">Вступить в канал</button>') +
       (c.real ? (c.isPublic ? '<button class="tiny-btn" data-act="shareChan" style="margin-top:10px">Поделиться ссылкой</button>' : '<div class="hintbox" style="margin-top:10px">Закрытый канал: по ссылке не зайти. Сделайте его открытым в настройках, чтобы приглашать ссылкой.</div>') : '') + '</div>';
     var v = voiceOf(c), t = chatsOf(c);
@@ -1616,6 +1618,19 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var u = imgUrl(x.ap), nm = (x.name || '?').charAt(0);
     return u ? '<span class="av" style="background-image:url(' + esc(u) + ');background-size:cover;background-position:center;color:transparent">' + esc(nm) + '</span>' : '<span class="av" style="--c:' + COLORS[(x.g || 0) % 5][0] + '">' + esc(nm) + '</span>';
   }
+  function screenMembers(id) {
+    var c = chById(id); if (!c) return '';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>Участники</b><span>' + esc(c.name) + '</span></div></div><div class="scroll">';
+    var keys = ['me'].concat(c.memberKeys || []), rk = { owner: 0, admin: 1 };
+    var rl = function (k) { var r = k === 'me' ? (c.owner ? 'owner' : c.isAdmin ? 'admin' : '') : (c.memberRoles || {})[k]; return r || ''; };
+    keys.sort(function (a, b) { var x = rk[rl(a)], y = rk[rl(b)]; x = x == null ? 2 : x; y = y == null ? 2 : y; return x - y; });
+    keys.forEach(function (k) {
+      var me = k === 'me', p = me ? { n: S.me.name || 'Вы', nick: S.me.nick, on: true } : P[k]; if (!p) return; var r = rl(k);
+      h += '<button class="frow" ' + (me ? 'data-tab="profile"' : 'data-prof="' + k + '"') + '><span style="position:relative">' + (me ? avMe() : avP(k)) + '<span class="dot' + (p.on ? '' : ' off') + '"></span></span><span class="mid"><span class="nm">' + esc(p.n) + (me ? ' (вы)' : '') + '</span><span class="pv" style="display:block">' + (p.nick ? '@' + esc(p.nick) : '') + (r === 'owner' ? ' · владелец' : r === 'admin' ? ' · админ' : '') + '</span></span></button>';
+    });
+    if (c.members != null && c.members > keys.length) h += '<div class="hintbox">Показаны не все: ' + (c.members - keys.length) + ' участников пока не загрузились.</div>';
+    return h + '</div>';
+  }
   function screenPlist(sb) {
     var own = !!(S.me && sb.uid === S.me.rid), isF = sb.kind === 'friends', k = sb.kind + sb.uid, e = PL[k];
     var title = isF ? 'Друзья' : 'Каналы', sub = own ? 'Ваши' : (sb.name ? esc(sb.name) : 'Пользователь');
@@ -2125,13 +2140,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var old = {}; CH.forEach(function (c) { old[c.id] = c; });
     CH.length = 0;
     list.forEach(function (c) {
-      var o = old[c.id], mk = [];
-      (c.memberIds || []).forEach(function (u) { var k = keyOf(u); if (k && k !== 'me') mk.push(k); });
+      var o = old[c.id], mk = [], mr = {};
+      (c.memberIds || []).forEach(function (u) { var k = keyOf(u); if (k && k !== 'me') mk.push(k); if (k) mr[k] = (c.memberRoles || {})[u]; });
       var rooms = c.rooms.map(function (r) {
         var or = o && o.rooms.filter(function (x) { return x.id === r.id; })[0];
         return { id: r.id, kind: r.kind === 'voice' ? 'voice' : 'chat', name: r.name, locked: !!r.restricted, allowed: (r.allowed || []).map(keyOf).filter(Boolean), call: or ? or.call : [], who: or && or.who ? or.who : [], msgs: or ? or.msgs : [], unread: (S.sub && S.sub.type === 'chatroom' && S.sub.id === r.id) ? 0 : (RU[r.chatId] || 0), chatId: r.chatId || null };
       });
-      CH.push({ id: c.id, name: c.name, handle: c.handle, desc: c.desc || '', g: (c.color || 0) % 5, mine: !!c.mine, owner: c.role === 'owner', isAdmin: c.role === 'owner' || c.role === 'admin', members: c.mine ? c.members : null, isPublic: c.isPublic, avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, memberKeys: mk, rooms: rooms, real: true });
+      CH.push({ id: c.id, name: c.name, handle: c.handle, desc: c.desc || '', g: (c.color || 0) % 5, mine: !!c.mine, owner: c.role === 'owner', isAdmin: c.role === 'owner' || c.role === 'admin', members: c.mine ? c.members : null, isPublic: c.isPublic, avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, memberKeys: mk, memberRoles: mr, rooms: rooms, real: true });
     });
     if (S.sub && S.sub.id && (S.sub.type === 'channel') && !chById(S.sub.id)) S.sub = null;
   }
@@ -2424,6 +2439,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (t === 'themes') h = screenThemes();
     else if (t === 'custom') h = screenCustom();
     else if (t === 'plist') h = screenPlist(sub);
+    else if (t === 'members') h = screenMembers(sub.id);
     else if (t === 'thread') h = screenThread(sub.id);
     else if (t === 'notifs') h = screenNotifs();
     else if (t === 'group') h = screenGroup(sub.id);
@@ -2670,6 +2686,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     S.draft = null; S.msgSel = null; S.delMsg = null; S.editId = null; S.replyTo = null;
     if (s && (s.type === 'room' || s.type === 'chatroom')) S.sub = { type: 'channel', id: findRoom(s.id).c.id };
     else if (s && (s.type === 'person' || s.type === 'plist')) { S.sub = S.prevSub || null; S.prevSub = null; S.confirmKey = null; S.reportFor = null; }
+    else if (s && s.type === 'members') { S.sub = { type: 'channel', id: s.id }; }
     else if (s && s.type === 'editChannel') { S.sub = s.isNew ? null : { type: 'channel', id: s.id }; S.cd = null; S.err = ''; }
     else if (s && s.type === 'groupInfo') { S.sub = { type: 'group', id: s.id }; S.gi = null; }
     else if (s && s.type === 'newGroup') { S.sub = null; S.ng = null; }
@@ -2904,6 +2921,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'vsTab') { S.vtab = d.t; render(); }
     else if (a === 'vsChat') { var cid0 = S.sub && S.sub.type === 'room' ? findRoom(S.sub.id).c.id : null; if (cid0) { S.side = S.side || {}; S.side[cid0] = d.r; S.vtab = 'chat'; render(); if (window.HSData) HSData.refresh(); } }
     else if (a === 'goCustom') { S.sub = { type: 'custom' }; render(); }
+    else if (a === 'chanMembers') { S.sub = { type: 'members', id: S.sub.id }; render(); }
     else if (a === 'plist') { var pu = d.u, pn = ''; if (S.sub && S.sub.type === 'person' && P[S.sub.id]) pn = P[S.sub.id].n; S.prevSub = S.sub; S.sub = { type: 'plist', kind: d.k, uid: pu, name: pn }; render(); }
     else if (a === 'openUser') { openUser(d.uid, d.nick); }
     else if (a === 'goVc') { var fv = findRoom(d.r); if (!fv || !fv.c.mine) { toast('Комната недоступна'); return; } S.tab = 'channels'; S.sub = { type: 'room', id: d.r }; render(); }
@@ -3373,8 +3391,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (rm.error || rp.error) return null;
       rooms = rm.data || []; perms = rp.data || [];
     }
-    var role = {}, mem = {};
-    (cm.data || []).forEach(function (r) { (mem[r.channel_id] = mem[r.channel_id] || []).push(r.user_id); if (r.user_id === me) role[r.channel_id] = r.role; });
+    var role = {}, mem = {}, mroles = {};
+    (cm.data || []).forEach(function (r) { (mem[r.channel_id] = mem[r.channel_id] || []).push(r.user_id); (mroles[r.channel_id] = mroles[r.channel_id] || {})[r.user_id] = r.role; if (r.user_id === me) role[r.channel_id] = r.role; });
     var have = {}; people.forEach(function (x) { have[x.id] = 1; });
     var need = {}; Object.keys(mem).forEach(function (k) { if (role[k]) mem[k].forEach(function (u) { if (u !== me && !have[u]) need[u] = 1; }); });
     perms.forEach(function (x) { if (x.user_id !== me && !have[x.user_id]) need[x.user_id] = 1; });
@@ -3385,7 +3403,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     }
     return (ch.data || []).map(function (c) {
       return { id: c.id, name: c.name, handle: c.handle, desc: c.description, color: c.color, isPublic: c.is_public, avatarPath: c.avatar_path || null, avatarUrl: c.avatar_path ? SUPABASE_URL + '/storage/v1/object/public/avatars/' + c.avatar_path : null, mine: !!role[c.id], role: role[c.id] || null,
-        members: (mem[c.id] || []).length, memberIds: role[c.id] ? mem[c.id] : [],
+        members: (mem[c.id] || []).length, memberIds: role[c.id] ? mem[c.id] : [], memberRoles: role[c.id] ? (mroles[c.id] || {}) : {},
         rooms: rooms.filter(function (r) { return r.channel_id === c.id; }).map(function (r) {
           return { id: r.id, kind: r.kind, name: r.name, restricted: r.restricted, chatId: r.chat_id, allowed: perms.filter(function (x) { return x.room_id === r.id; }).map(function (x) { return x.user_id; }) };
         }) };
