@@ -803,6 +803,17 @@ button.stat { border: 0; color: inherit; font: inherit; cursor: pointer; width: 
   .vm-av .av { width: 40px; height: 40px; font-size: 16px; }
   .vm-mu { color: var(--danger); } .vm-mu .ic { width: 18px; height: 18px; }
 }
+
+/* группы */
+.add-btn.newgrp { margin: 4px 0 10px; }
+.gmem { display: flex; align-items: center; gap: 4px; }
+.gmem .frow { flex: 1; min-width: 0; }
+.gmem .gx { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--muted); border-radius: 10px; }
+.gmem .gx:hover { background: var(--card2); color: var(--danger); } .gmem .gx .ic { width: 18px; height: 18px; }
+.inline-save { display: flex; gap: 8px; align-items: stretch; } .inline-save .save { width: auto; padding: 0 16px; height: 46px; align-self: flex-start; margin: 0; }
+.cgrow { cursor: default; } .cgrow .tiny-btn { flex: none; }
+
+.subtop .rn-edit { flex: 1; min-width: 0; } .subtop .rn-edit .field input { height: 40px; }
 </style>
 </head>
 <body>
@@ -1074,6 +1085,15 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
 
   /* ---------- channel page ---------- */
+  var CG = {};
+  function cgLoad(cid, force) {
+    var e = CG[cid]; if (e && (e.loading || (!force && Date.now() - e.t < 20000))) return;
+    CG[cid] = Object.assign({}, e, { loading: true, t: Date.now() });
+    HSData.channelGroups(cid).then(function (r) {
+      CG[cid] = { t: Date.now(), loading: false, ok: r.ok, list: r.ok ? (r.data || []) : [], msg: r.msg || '' };
+      if (S.sub && S.sub.type === 'channel' && S.sub.id === cid) render();
+    });
+  }
   function screenChannel(id) {
     var c = chById(id), h = '';
     h += '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(c.name) + '</b><span>@' + esc(c.handle) + '</span></div>' +
@@ -1098,6 +1118,16 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         var last = r.msgs[r.msgs.length - 1], pv = last ? (last.u === 'me' ? 'Вы' : P[last.u].n) + ': ' + last.t : 'Пока нет сообщений';
         h += '<button class="rrow' + (r.unread ? ' unread' : '') + '" data-chat="' + r.id + '"><span class="ri">' + I.bubbleS + '</span><span class="rm"><span class="rn">' + esc(r.name) + (r.locked ? I.lock : '') + '</span><span class="rs"><span class="tx">' + esc(pv) + '</span></span></span>' + (r.unread ? '<span class="badge">' + r.unread + '</span>' : '') + '</button>';
       });
+    }
+    if (c.real && c.mine) {
+      cgLoad(c.id); var cg = CG[c.id];
+      if (cg && cg.ok && cg.list.length) {
+        h += '<div class="sect">Группы канала</div>';
+        cg.list.forEach(function (x) {
+          h += '<div class="rrow cgrow"><span class="ri">' + I.users + '</span><span class="rm"><span class="rn">' + esc(x.title || 'Группа') + '</span><span class="rs"><span class="tx">' + x.members + ' ' + peopleWord(x.members) + '</span></span></span>' +
+            (x.is_member ? '<button class="tiny-btn" data-act="openGrp" data-g="' + x.chat_id + '">Открыть</button>' : (x.members >= 30 ? '<span class="tag">полная</span>' : '<button class="tiny-btn" data-act="joinGrp" data-g="' + x.chat_id + '">Вступить</button>')) + '</div>';
+        });
+      }
     }
     if (c.real && c.mine && !c.owner) h += '<button class="leave-link' + (S.leaveAsk === c.id ? ' ask' : '') + '" data-act="leaveChannel">' + (S.leaveAsk === c.id ? 'Точно выйти из канала? Нажмите ещё раз' : 'Выйти из канала') + '</button>';
     h += '</div>';
@@ -1131,9 +1161,14 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function callTime() { var s = Math.floor((Date.now() - (S.joinT || Date.now())) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s % 60).slice(-2); }
   setInterval(function () { var e = $('callT'); if (e && S.joined) e.textContent = callTime(); }, 1000);
   function whoOf(r) { return (r.who || []).filter(function (u) { return u !== 'me'; }); }
+  function rnHead(c, r, extra) {
+    var adm = c.real && (c.owner || c.isAdmin);
+    if (adm && S.ren === r.id) return '<div class="t rn-edit"><label class="field"><input id="renIn" type="text" maxlength="40" autocomplete="off" value="' + esc(S.renVal) + '" aria-label="Новое название"></label></div><button class="gear" data-act="renSave" aria-label="Сохранить название">' + svg('<path d="M4.5 12.5l5 5L19.5 7"/>', 22, 2.4) + '</button><button class="gear" data-act="renCancel" aria-label="Отмена">' + I.back + '</button>';
+    return '<div class="t"><b>' + esc(r.name) + '</b><span>' + esc(c.name) + esc(extra || '') + '</span></div>' + (adm ? '<button class="gear" data-act="renRoom" data-r="' + r.id + '" aria-label="Переименовать" title="Переименовать">' + I.pencil + '</button>' : '');
+  }
   function screenRoom(rid) {
     var f = findRoom(rid), c = f.c, r = f.r, inHere = S.joined === rid, ok = canEnter(c, r);
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(r.name) + '</b><span>' + esc(c.name) + (r.locked ? ' · по приглашению' : '') + '</span></div>' + (inHere ? '<span class="calltime" id="callT" title="Время в звонке">' + callTime() + '</span>' : '') + '</div>';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button>' + rnHead(c, r, r.locked ? ' · по приглашению' : '') + (inHere ? '<span class="calltime" id="callT" title="Время в звонке">' + callTime() + '</span>' : '') + '</div>';
     if (ok && inHere && r.call.length) {
       var users = r.call.slice(), shares = [], foc = S.focus, tiles = [];
       users.forEach(function (u) { if (hasVid(u, 'screen')) shares.push(u); });
@@ -1195,7 +1230,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function screenChatRoom(rid) {
     var f = findRoom(rid), c = f.c, r = f.r;
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>' + esc(r.name) + '</b><span>' + esc(c.name) + (r.locked ? ' · писать по разрешению' : '') + '</span></div></div>';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button>' + rnHead(c, r, r.locked ? ' · писать по разрешению' : '') + '</div>';
     h += '<div class="msgs" id="msgs">' + groupMsgsHtml(r) + '</div>' + typingRow();
     if (canEnter(c, r)) h += editBar() + '<form class="compose" id="cchat">' + (r.chatId ? attachHtml() : '') + '<input id="msgInput" type="text" maxlength="2000" autocomplete="off" placeholder="Сообщение в «' + esc(r.name) + '»" aria-label="Сообщение"><button type="submit" aria-label="Отправить">' + I.send + '</button></form>';
     else h += '<div class="lockbar">' + I.lock.replace('width="14" height="14"', 'width="22" height="22"') + '<span>Писать здесь можно только по разрешению владельца.</span><button class="tiny-btn" data-act="reqWrite">Попросить</button></div>';
@@ -1249,12 +1284,14 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var ids = ORDER.filter(function (k) { return S.blocked.indexOf(k) < 0; });
     return ids.length ? ids.map(chatRow).join('') : '<div class="empty">Личных переписок пока нет. Откройте друга во вкладке «Друзья».</div>';
   }
+  function newGroupBtn() { return realOn() ? '<button class="add-btn newgrp" data-act="newGroup">' + I.plusS + 'Новая группа</button>' : ''; }
   function groupAv(g) { return '<span class="av" style="--c:var(--p4)">' + esc(g.name.charAt(0)) + '</span>'; }
   function groupRows() {
     var h = '';
     GROUPS.forEach(function (g) {
-      var last = g.msgs[g.msgs.length - 1], pv = last ? (last.u === 'me' ? 'Вы' : P[last.u].n) + ': ' + last.t : 'Пока нет сообщений';
-      h += '<button class="row' + (g.unread ? ' unread' : '') + '" data-group="' + g.id + '">' + groupAv(g) + '<span class="mid"><span class="nm">' + esc(g.name) + '<span class="tag">демо-группа</span></span><span class="pv" style="display:block">' + esc(pv) + '</span></span><span class="rt"><span>' + (last ? esc(last.time) : '') + '</span>' + (g.unread ? '<span class="badge">' + g.unread + '</span>' : '') + '</span></button>';
+      var last = g.msgs.length ? g.msgs[g.msgs.length - 1] : g.last, nm = last ? (last.u === 'me' ? 'Вы' : (last.u && P[last.u] ? P[last.u].n : 'Участник')) : '';
+      var pv = last ? nm + ': ' + last.t : 'Пока нет сообщений';
+      h += '<button class="row' + (g.unread ? ' unread' : '') + '" data-group="' + g.id + '">' + groupAv(g) + '<span class="mid"><span class="nm">' + esc(g.name) + (g.real ? '' : '<span class="tag">демо-группа</span>') + '</span><span class="pv" style="display:block">' + esc(pv) + '</span></span>' + (g.unread ? '<span class="rt"><span class="badge">' + g.unread + '</span></span>' : '') + '</button>';
     });
     CH.filter(function (c) { return c.mine; }).forEach(function (c) {
       chatsOf(c).forEach(function (r) {
@@ -1282,14 +1319,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var h = '<div class="top"><h1>' + hmark() + 'Чаты</h1><div class="hbtns">' + bellBtn() + '</div></div><div class="chips">' +
       [['all', 'Все'], ['dm', 'Личные'], ['group', 'Групповые'], ['voice', 'Голосовые']].map(function (x) { return '<button class="chip" data-filter="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>'; }).join('') +
       '</div><div class="scroll">';
-    if (f === 'dm' || f === 'all') h += dmRows() + (f === 'all' ? '<div class="hintbox" style="margin-top:10px">Групповые чаты и чаты каналов появятся вместе с настоящими каналами.</div>' : '');
-    else if (f === 'group' || f === 'voice') h += '<div class="empty">Появится вместе с настоящими каналами и группами.</div>';
-    else if (f === 'group') h += groupRows();
+    if (f === 'dm') h += dmRows();
+    else if (f === 'group') h += newGroupBtn() + (groupRows() || '<div class="empty">Групп пока нет. Создайте первую и позовите друзей.</div>');
     else if (f === 'voice') h += (voiceRows(false) || '<div class="empty">Голосовых комнат пока нет.</div>');
     else {
       var lv = voiceRows(true);
       if (lv) h += '<div class="sect">Говорят сейчас</div>' + lv;
-      h += '<div class="sect">Личные</div>' + dmRows() + '<div class="sect">Групповые</div>' + groupRows();
+      h += '<div class="sect">Личные</div>' + dmRows() + '<div class="sect">Групповые</div>' + newGroupBtn() + groupRows();
     }
     return h + '</div>';
   }
@@ -1414,10 +1450,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   function curChat() {
     var sb = effSub(); if (!sb) return null;
     if (sb.type === 'thread') { var t = TH[sb.id]; return t && t.chatId ? { chatId: t.chatId, list: t.msgs, who: 'f' } : null; }
+    if (sb.type === 'group') { var gg = groupById(sb.id); return gg && gg.real ? { chatId: gg.chatId, list: gg.msgs, who: 'u' } : null; }
     if (sb.type === 'chatroom') { var f = findRoom(sb.id); return f && f.r.chatId ? { chatId: f.r.chatId, list: f.r.msgs, who: 'u' } : null; }
     return null;
   }
-  function refreshMsgs() { var sb = effSub(); if (!sb) return; if (sb.type === 'thread' && TH[sb.id]) threadRefresh(); else if (sb.type === 'chatroom' && findRoom(sb.id)) roomRefresh(); }
+  function refreshMsgs() { var sb = effSub(); if (!sb) return; if (sb.type === 'thread' && TH[sb.id]) threadRefresh(); else if (sb.type === 'chatroom' && findRoom(sb.id)) roomRefresh(); else if (sb.type === 'group' && groupById(sb.id)) groupRefresh(); }
   var CLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M8 13l6.5-6.5 3.5 3.5-8.5 8.5L5.5 14.5 12 8"/></svg>';
   function attachHtml() { return '<button type="button" class="attach" data-act="attach" aria-label="Прикрепить фото или видео">' + CLIP + '</button><input type="file" id="mediaIn" accept="image/*,video/mp4,video/webm,video/quicktime" hidden>' + (window.MediaRecorder && navigator.mediaDevices ? '<button type="button" class="attach" data-act="micRec" aria-label="Голосовое сообщение">' + MIC + '</button>' : ''); }
   var MIC = I.mic.replace('width="24" height="24"', 'width="22" height="22"');
@@ -1973,6 +2010,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     }
     applyDms(d.dms);
     if (d.roomUnread) RU = d.roomUnread;
+    if (d.groups) applyGroups(d.groups);
     if (d.channels) applyChannels(d.channels);
     if (d.room) applyRoom(d.room);
   }
@@ -2097,9 +2135,20 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     });
     if (S.sub && S.sub.id && (S.sub.type === 'channel') && !chById(S.sub.id)) S.sub = null;
   }
+  function applyGroups(list) {
+    var old = {}; GROUPS.forEach(function (g) { old[g.id] = g; });
+    GROUPS.length = 0; var me = S.me && S.me.rid;
+    list.slice().sort(function (a, b) { return (b.lastId || 0) - (a.lastId || 0); }).forEach(function (x) {
+      var o = old[x.id], vw = S.sub && S.sub.type === 'group' && S.sub.id === x.id;
+      var last = x.lastBody ? { u: x.lastAuthor === me ? 'me' : (REAL.byId[x.lastAuthor] || null), t: x.lastBody, time: fmtTime(x.lastAt) } : null;
+      GROUPS.push({ id: x.id, real: true, chatId: x.id, name: x.title, ids: x.members, members: x.members.filter(function (u) { return u !== me; }).map(function (u) { return REAL.byId[u]; }).filter(Boolean),
+        admins: x.admins, isAdmin: x.admins.indexOf(me) > -1, channels: x.channels, unread: vw ? 0 : x.unread, last: last, msgs: o ? o.msgs : [] });
+    });
+  }
   function applyRoom(rm) {
     var f = null;
     CH.forEach(function (c) { c.rooms.forEach(function (r) { if (r.chatId === rm.chatId) f = r; }); });
+    GROUPS.forEach(function (g) { if (g.real && g.chatId === rm.chatId) f = g; });
     if (!f) return;
     f.msgs = rm.msgs.map(function (m) {
       var k = keyOf(m.author);
@@ -2107,11 +2156,17 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       return { id: m.id, u: k, t: m.body, time: fmtTime(m.at), media: m.media || null, edited: !!m.edited, rt: m.rt || null, rx: m.rx || [] };
     });
     var es1 = effSub(), ff = es1 && es1.type === 'chatroom' ? findRoom(es1.id) : null;
+    if (es1 && es1.type === 'group' && groupById(es1.id) === f) ff = { r: f };
     if (ff && ff.r === f) {
       var lastId = 0; f.msgs.forEach(function (x) { if (x.id > lastId) lastId = x.id; });
       f.unread = 0; RU[f.chatId] = 0;
       if (lastId && lastId > (RSENT[f.chatId] || 0)) { RSENT[f.chatId] = lastId; HSData.markRead(f.chatId, lastId); }
     }
+  }
+  function groupRefresh() {
+    var g = groupById(S.sub.id), box = $('msgs');
+    if (!g) { S.sub = null; render(); return; }
+    if (box) { var low = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.innerHTML = groupMsgsHtml(g); if (low) box.scrollTop = box.scrollHeight; }
   }
   function roomRefresh() {
     var f = findRoom(effSub().id), box = $('msgs');
@@ -2291,11 +2346,48 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
 
   function screenGroup(id) {
-    var g = groupById(id), n = g.members.length + 1;
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button>' + groupAv(g) + '<div class="t"><b>' + esc(g.name) + '</b><span>' + n + ' ' + peopleWord(n) + ' · демо-группа</span></div></div>';
-    h += '<div class="msgs" id="msgs">' + groupMsgsHtml(g) + '</div>';
-    h += '<form class="compose" id="gchat"><input id="msgInput" type="text" autocomplete="off" placeholder="Сообщение в группу" aria-label="Сообщение"><button type="submit" aria-label="Отправить">' + I.send + '</button></form>';
+    var g = groupById(id), n = g.real ? g.ids.length : g.members.length + 1;
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button>' + groupAv(g) + '<div class="t"><b>' + esc(g.name) + '</b><span>' + n + ' ' + peopleWord(n) + (g.real ? '' : ' · демо-группа') + '</span></div>' + (g.real ? '<button class="gear" data-act="groupInfo" aria-label="О группе">' + I.users + '</button>' : '') + '</div>';
+    h += '<div class="msgs" id="msgs">' + groupMsgsHtml(g) + '</div>' + (g.real ? typingRow() + editBar() : '');
+    h += '<form class="compose" id="gchat">' + (g.real ? attachHtml() : '') + '<input id="msgInput" type="text" autocomplete="off" placeholder="Сообщение в группу" aria-label="Сообщение"><button type="submit" aria-label="Отправить">' + I.send + '</button></form>';
     return h;
+  }
+
+  function screenNewGroup() {
+    var d = S.ng || (S.ng = { name: '', sel: [], busy: false, err: '' });
+    var fr = FRIENDS.filter(function (k) { return P[k] && P[k].id; });
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>Новая группа</b><span>Название и друзья</span></div></div><div class="scroll">';
+    h += '<div class="sect" style="margin-top:0">Название</div><label class="field"><input id="ngName" type="text" maxlength="60" autocomplete="off" value="' + esc(d.name) + '" placeholder="Например, Пятничный состав" aria-label="Название группы"></label>';
+    h += '<div class="sect">Кого позвать (до 29)</div>';
+    if (!fr.length) h += '<div class="hintbox" style="margin-top:0">Пока нет друзей. Добавьте их во вкладке «Друзья», затем создайте группу.</div>';
+    else h += '<div class="chipset">' + fr.map(function (k) { return '<button class="chip" data-act="ngPick" data-u="' + k + '" aria-pressed="' + (d.sel.indexOf(k) > -1) + '">' + esc(P[k].n) + '</button>'; }).join('') + '</div>';
+    h += '<button class="save" data-act="ngCreate" style="margin-top:18px"' + (d.busy ? ' disabled' : '') + '>' + (d.busy ? 'Создаём…' : 'Создать группу') + '</button>' + (d.err ? '<div class="err" style="position:static;margin-top:10px">' + esc(d.err) + '</div>' : '') + '<div class="hint" style="margin-top:12px">Приглашать можно только друзей, которые не запретили приглашения в настройках.</div></div>';
+    return h;
+  }
+  function screenGroupInfo(id) {
+    var g = groupById(id); if (!g) return '<div class="empty">Группа не найдена</div>';
+    var d = S.gi || (S.gi = { name: g.name, sel: [], busy: false, err: '' }), me = S.me.rid;
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>О группе</b><span>' + esc(g.name) + '</span></div></div><div class="scroll">';
+    if (g.isAdmin) h += '<div class="sect" style="margin-top:0">Название</div><div class="inline-save"><label class="field" style="flex:1"><input id="giName" type="text" maxlength="60" autocomplete="off" value="' + esc(d.name) + '" aria-label="Название группы"></label><button class="save" data-act="gRename">Сохранить</button></div>';
+    h += '<div class="sect">Участники · ' + g.ids.length + '</div>';
+    g.ids.forEach(function (uid) {
+      var isMe = uid === me, k = REAL.byId[uid], p = k && P[k], adm = g.admins.indexOf(uid) > -1;
+      h += '<div class="gmem"><button class="frow" ' + (isMe ? 'data-tab="profile"' : (k ? 'data-prof="' + k + '"' : 'disabled')) + '>' + (isMe ? avMe() : (p ? avP(k) : '<span class="av">?</span>')) + '<span class="mid"><span class="nm">' + esc(isMe ? (S.me.name || 'Вы') + ' (вы)' : (p ? p.n : 'Участник')) + '</span><span class="pv" style="display:block">' + (adm ? 'Администратор' : (p && p.nick ? '@' + esc(p.nick) : '')) + '</span></span></button>' +
+        (g.isAdmin && !isMe ? '<button class="gx" data-act="gRemove" data-u="' + uid + '" aria-label="Убрать из группы" title="Убрать из группы">' + I.trash + '</button>' : '') + '</div>';
+    });
+    if (g.isAdmin) {
+      var cand = FRIENDS.filter(function (k) { return P[k] && P[k].id && g.ids.indexOf(P[k].id) < 0; });
+      h += '<div class="sect">Позвать ещё</div>';
+      if (!cand.length) h += '<div class="hintbox" style="margin-top:0">Все ваши друзья уже здесь.</div>';
+      else h += '<div class="chipset">' + cand.map(function (k) { return '<button class="chip" data-act="giPick" data-u="' + k + '" aria-pressed="' + (d.sel.indexOf(k) > -1) + '">' + esc(P[k].n) + '</button>'; }).join('') + '</div><button class="save" data-act="gAdd" style="margin-top:12px"' + (d.sel.length ? '' : ' disabled') + '>Добавить выбранных</button>';
+      var mine = CH.filter(function (c) { return c.real && c.mine && (c.owner || c.isAdmin); });
+      h += '<div class="sect">Привязка к каналу</div>';
+      if (!mine.length) h += '<div class="hintbox" style="margin-top:0">Привязать можно к каналу, где вы владелец или админ. Участники канала увидят группу в нём и смогут вступить.</div>';
+      else mine.forEach(function (c) { var on = g.channels.indexOf(c.id) > -1; h += '<div class="setrow"><span>' + esc(c.name) + '<small>' + (on ? 'Группа показана в канале' : 'Не привязана') + '</small></span><button class="tiny-btn" data-act="' + (on ? 'gDetach' : 'gAttach') + '" data-c="' + c.id + '">' + (on ? 'Отвязать' : 'Привязать') + '</button></div>'; });
+    }
+    h += '<button class="danger" data-act="gLeave" style="margin-top:22px">' + (S.leaveAsk === 'g' + g.id ? 'Точно выйти? Нажмите ещё раз' : 'Выйти из группы') + '</button>';
+    if (d.err) h += '<div class="err" style="position:static;margin-top:10px">' + esc(d.err) + '</div>';
+    return h + '</div>';
   }
 
   /* ---------- shell ---------- */
@@ -2335,6 +2427,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (t === 'thread') h = screenThread(sub.id);
     else if (t === 'notifs') h = screenNotifs();
     else if (t === 'group') h = screenGroup(sub.id);
+    else if (t === 'groupInfo') h = screenGroupInfo(sub.id);
+    else if (t === 'newGroup') h = screenNewGroup();
     else if (t === 'edit') h = screenEdit();
     else if (S.tab === 'channels') h = screenChannels();
     else if (S.tab === 'chats') h = screenChats();
@@ -2577,6 +2671,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (s && (s.type === 'room' || s.type === 'chatroom')) S.sub = { type: 'channel', id: findRoom(s.id).c.id };
     else if (s && (s.type === 'person' || s.type === 'plist')) { S.sub = S.prevSub || null; S.prevSub = null; S.confirmKey = null; S.reportFor = null; }
     else if (s && s.type === 'editChannel') { S.sub = s.isNew ? null : { type: 'channel', id: s.id }; S.cd = null; S.err = ''; }
+    else if (s && s.type === 'groupInfo') { S.sub = { type: 'group', id: s.id }; S.gi = null; }
+    else if (s && s.type === 'newGroup') { S.sub = null; S.ng = null; }
     else S.sub = null;
   }
   function openChannelEditor(c) {
@@ -2774,6 +2870,37 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     }
     else if (a === 'openPin') { var ph = d.h; if (!ph) return; S.pendC = ph; if (CH.some(function (x) { return x.handle === ph; })) processLink(); else if (window.HSData) HSData.refresh(); }
     else if (a === 'goThemes') { S.sub = { type: 'themes' }; render(); }
+    else if (a === 'renRoom') { var rf = findRoom(d.r); S.ren = d.r; S.renVal = rf.r.name; render(); var ri = $('renIn'); if (ri) { ri.focus(); ri.select(); } }
+    else if (a === 'renCancel') { S.ren = null; render(); }
+    else if (a === 'renSave') {
+      var rf2 = findRoom(S.ren), rv = (S.renVal || '').trim(); if (!rf2) { S.ren = null; render(); return; }
+      if (!rv) { toast('Введите название'); return; }
+      if (rv === rf2.r.name) { S.ren = null; render(); return; }
+      HSData.renameRoom(rf2.r.id, rv).then(function (r) { if (!r.ok) { toast(r.msg || 'Не удалось переименовать'); return; } rf2.r.name = rv; S.ren = null; toast('Название изменено'); render(); HSData.refresh(); });
+    }
+    else if (a === 'newGroup') { S.ng = null; S.sub = { type: 'newGroup' }; render(); }
+    else if (a === 'ngPick') { var ng = S.ng; var ix = ng.sel.indexOf(d.u); if (ix > -1) ng.sel.splice(ix, 1); else if (ng.sel.length < 29) ng.sel.push(d.u); render(); }
+    else if (a === 'ngCreate') {
+      var ng2 = S.ng; if (ng2.busy) return; var nm = ng2.name.trim(); if (!nm) { ng2.err = 'Введите название группы'; render(); return; }
+      ng2.busy = true; ng2.err = ''; render();
+      HSData.groupCreate(nm, ng2.sel.map(function (k) { return P[k].id; })).then(function (r) {
+        ng2.busy = false; if (!r.ok) { ng2.err = r.msg; render(); return; }
+        S.ng = null; S.filter = 'group'; HSData.refresh().then(function () { var gnew = groupById(r.data); S.sub = gnew ? { type: 'group', id: gnew.id } : null; if (gnew) gnew.unread = 0; render(); });
+      });
+    }
+    else if (a === 'groupInfo') { S.gi = null; S.sub = { type: 'groupInfo', id: S.sub.id }; render(); }
+    else if (a === 'giPick') { var gi = S.gi; var ig = gi.sel.indexOf(d.u); if (ig > -1) gi.sel.splice(ig, 1); else gi.sel.push(d.u); render(); }
+    else if (a === 'gRename') { var gr = groupById(S.sub.id), nn = (S.gi.name || '').trim(); if (!nn) { S.gi.err = 'Введите название'; render(); return; } HSData.groupRename(gr.id, nn).then(function (r) { if (!r.ok) { S.gi.err = r.msg; render(); return; } toast('Название сохранено'); gr.name = nn; S.gi.err = ''; return HSData.refresh().then(render); }); }
+    else if (a === 'gAdd') { var gr2 = groupById(S.sub.id); HSData.groupAdd(gr2.id, S.gi.sel.map(function (k) { return P[k].id; })).then(function (r) { if (!r.ok) { S.gi.err = r.msg; render(); return; } toast(r.data ? 'Добавлено: ' + r.data : 'Никого не добавили: проверьте приглашения в настройках у друзей'); S.gi.sel = []; S.gi.err = ''; return HSData.refresh().then(render); }); }
+    else if (a === 'gRemove') { var gr3 = groupById(S.sub.id); HSData.groupRemove(gr3.id, d.u).then(function (r) { if (!r.ok) { toast(r.msg); return; } return HSData.refresh().then(render); }); }
+    else if (a === 'gAttach' || a === 'gDetach') { var gr4 = groupById(S.sub.id); HSData[a === 'gAttach' ? 'groupAttach' : 'groupDetach'](d.c, gr4.id).then(function (r) { if (!r.ok) { toast(r.msg); return; } delete CG[d.c]; toast(a === 'gAttach' ? 'Группа привязана к каналу' : 'Группа отвязана'); return HSData.refresh().then(render); }); }
+    else if (a === 'gLeave') {
+      var gr5 = groupById(S.sub.id), key5 = 'g' + gr5.id;
+      if (S.leaveAsk !== key5) { S.leaveAsk = key5; render(); return; }
+      S.leaveAsk = null; HSData.groupLeave(gr5.id).then(function (r) { if (!r.ok) { toast(r.msg); return; } S.sub = null; S.gi = null; S.tab = 'chats'; return HSData.refresh().then(render); });
+    }
+    else if (a === 'openGrp') { var og = groupById(d.g); if (og) { og.unread = 0; S.tab = 'chats'; S.sub = { type: 'group', id: og.id }; render(); HSData.refresh(); } else toast('Группа ещё загружается, попробуйте через секунду'); }
+    else if (a === 'joinGrp') { HSData.groupJoin(d.g).then(function (r) { if (!r.ok) { toast(r.msg); return; } return HSData.refresh().then(function () { var jg = groupById(d.g); if (jg) { S.tab = 'chats'; S.sub = { type: 'group', id: jg.id }; } render(); }); }); }
     else if (a === 'vsTab') { S.vtab = d.t; render(); }
     else if (a === 'vsChat') { var cid0 = S.sub && S.sub.type === 'room' ? findRoom(S.sub.id).c.id : null; if (cid0) { S.side = S.side || {}; S.side[cid0] = d.r; S.vtab = 'chat'; render(); if (window.HSData) HSData.refresh(); } }
     else if (a === 'goCustom') { S.sub = { type: 'custom' }; render(); }
@@ -2837,6 +2964,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (id === 'edChName' && cd) { cd.name = t.value; $('edEmb').innerHTML = emblem(cd); }
     else if (id === 'edChHandle' && cd) { var v2 = t.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); t.value = v2; cd.handle = v2; }
     else if (id === 'edChDesc' && cd) { cd.desc = t.value; $('edChCnt').textContent = cd.desc.length + ' / 140'; }
+    else if (id === 'ngName' && S.ng) { S.ng.name = t.value; }
+    else if (id === 'giName' && S.gi) { S.gi.name = t.value; }
+    else if (id === 'renIn') { S.renVal = t.value; }
     else if (t.dataset && t.dataset.rname !== undefined && cd) { cd.rooms[+t.dataset.rname].name = t.value; }
     else if (id === 'qTitle') { S.qTitle = t.value; }
     else if (id === 'delInput') { S.delText = t.value; var g = $('delGo'); if (g) g.disabled = !(S.delText.trim().toUpperCase() === 'УДАЛИТЬ' && !S.delBusy); }
@@ -2900,6 +3030,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       box.innerHTML = groupMsgsHtml(f.r);
     } else if (fid === 'gchat' && S.sub.type === 'group') {
       var g = groupById(S.sub.id);
+      if (g.real) { inp.value = ''; sendRoom(g, v); return; }
       g.msgs.push({ u: 'me', t: v, time: nowT() });
       box.innerHTML = groupMsgsHtml(g);
     } else return;
@@ -2922,7 +3053,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     isReal: function () { return realOn(); },
     canSeen: function () { return !!S.me && S.me.status !== 'inv'; },
     onTyping: function (chatId, uid) { if (TY.chatId !== chatId) return; var k = REAL.byId[uid]; if (!k) return; TY.users[k] = Date.now(); updateTyping(); setTimeout(updateTyping, 4100); },
-    watching: function () { var s2 = effSub(); if (s2 && s2.type === 'chatroom') { var f2 = findRoom(s2.id); return (f2 && f2.r.chatId) || null; } return null; },
+    watching: function () { var s2 = effSub(); if (s2 && s2.type === 'group') { var g2 = groupById(s2.id); return g2 && g2.real ? g2.chatId : null; } if (s2 && s2.type === 'chatroom') { var f2 = findRoom(s2.id); return (f2 && f2.r.chatId) || null; } return null; },
     setDevs: function (ids) {
       var mp = {}; if (Array.isArray(ids)) ids.forEach(function (i) { mp[i] = 'developer'; }); else mp = ids || {};
       REAL.devs = mp;
@@ -2953,11 +3084,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     setSocial: function (d, auto) {
       var sig = JSON.stringify(d); if (sig === REAL.sig) return;
       var inT = !!(S.sub && S.sub.type === 'thread' && P[S.sub.id] && P[S.sub.id].real), ae = document.activeElement;
-      var es2 = effSub(), fr0 = (es2 && es2.type === 'chatroom') ? findRoom(es2.id) : null, inR = !!(fr0 && fr0.r.chatId), rid = inR ? es2.id : null;
+      var es2 = effSub(), fr0 = (es2 && es2.type === 'chatroom') ? findRoom(es2.id) : null, gr0 = (es2 && es2.type === 'group') ? groupById(es2.id) : null, inG = !!(gr0 && gr0.real), inR = !!(fr0 && fr0.r.chatId) || inG, rid = (inR && !inG) ? es2.id : null;
       if (auto && !inT && !inR && ((ae && /INPUT|TEXTAREA/.test(ae.tagName)) || (S.sub && S.sub.type === 'edit'))) return;   // не мешаем вводу
       var cur = inT ? S.sub.id : null;
       REAL.sig = sig; setSocial(d); detectNew(); HSApp.setDevs(REAL.devs);
-      if (cur && TH[cur]) threadRefresh(); else if (rid && findRoom(rid)) roomRefresh(); else render();
+      if (cur && TH[cur]) threadRefresh(); else if (inG) groupRefresh(); else if (rid && findRoom(rid)) roomRefresh(); else render();
       if ((S.pendC && d.channels) || S.pendU) processLink();
     }
   };
@@ -3141,6 +3272,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       }
       if (!m.is_guest) {
         try { out.dms = await loadDms(u.id, out.people); } catch (e) { out.dms = []; }
+        try { var grl = await loadGroups(u.id, out.people); if (grl) out.groups = grl; } catch (e) {}
         try { var ru = await db.rpc('room_unread'); if (!ru.error) { out.roomUnread = {}; (ru.data || []).forEach(function (x) { out.roomUnread[x.chat_id] = x.unread; }); } } catch (e) {}
         try { var chn = await loadChannels(u.id, out.people, (window.HSApp && HSApp.pendingHandle) ? HSApp.pendingHandle() : null); if (chn) out.channels = chn; } catch (e) {}
         try { var w = (window.HSApp && HSApp.watching) ? HSApp.watching() : null; if (w) { var rmx = await loadRoom(w, u.id, out.people); if (rmx) out.room = rmx; } } catch (e) {}
@@ -3258,6 +3390,28 @@ function hmark() { /* маленький знак HopSpeak в заголовка
           return { id: r.id, kind: r.kind, name: r.name, restricted: r.restricted, chatId: r.chat_id, allowed: perms.filter(function (x) { return x.room_id === r.id; }).map(function (x) { return x.user_id; }) };
         }) };
     });
+  }
+  async function loadGroups(me, people) {
+    var r = await db.rpc('my_groups'); if (r.error) return null;
+    var rows = r.data || [], have = {}, need = {};
+    people.forEach(function (x) { have[x.id] = 1; });
+    rows.forEach(function (g) { (g.members || []).concat(g.last_author ? [g.last_author] : []).forEach(function (u) { if (u !== me && !have[u]) need[u] = 1; }); });
+    var nl = Object.keys(need);
+    if (nl.length) {
+      var pp = await db.from('profiles').select('id,nick,name,status,avatar_color,bio,banner_color,avatar_path,banner_path').in('id', nl);
+      (pp.data || []).forEach(function (x) { people.push({ id: x.id, nick: x.nick, name: x.name, status: x.status, g: x.avatar_color, bio: x.bio || '', b: x.banner_color || 0, ap: x.avatar_path || null, bp: x.banner_path || null }); });
+    }
+    return rows.map(function (g) { return { id: g.chat_id, title: g.title || 'Группа', createdBy: g.created_by, members: g.members || [], admins: g.admins || [], channels: g.channels || [], lastId: g.last_id || 0, lastBody: g.last_body || '', lastAt: g.last_at || null, lastAuthor: g.last_author || null, unread: g.unread || 0 }; });
+  }
+  function grpErr(e) {
+    var m = (e && e.message || '') + '';
+    if (/could not find the function|schema cache|does not exist/i.test(m)) return 'Нужно выполнить schema-addon-10.sql в Supabase';
+    if (/[а-яё]/i.test(m)) return m.replace(/^.*?exception:\s*/i, '');
+    return dbErr(e);
+  }
+  async function grpRpc(name, args) {
+    try { var r = await db.rpc(name, args || {}); if (r.error) return { ok: false, msg: grpErr(r.error) }; return { ok: true, data: r.data }; }
+    catch (e) { return { ok: false, msg: 'Нет связи с сервером' }; }
   }
   async function loadRoom(chatId, me, people) {
     var ms = await selMsgs('id,author_id,body,created_at', function (c) { return db.from('messages').select(c).eq('chat_id', chatId).order('id', { ascending: false }).limit(100); });
@@ -3470,6 +3624,20 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         for (var k = 0; k < d.removed.length; k++) { r = await db.from('rooms').delete().eq('id', d.removed[k]); if (r.error) return chErr(r.error); }
         return { ok: true };
       } catch (e) { return chErr(e); }
+    },
+    groupCreate: function (title, ids) { return grpRpc('group_create', { p_title: title, p_members: ids }); },
+    groupAdd: function (chat, ids) { return grpRpc('group_add', { p_chat: chat, p_members: ids }); },
+    groupRemove: function (chat, uid) { return grpRpc('group_remove', { p_chat: chat, p_user: uid }); },
+    groupRename: function (chat, title) { return grpRpc('group_rename', { p_chat: chat, p_title: title }); },
+    groupLeave: function (chat) { return grpRpc('group_leave', { p_chat: chat }); },
+    groupAttach: function (cid, chat) { return grpRpc('group_attach', { p_channel: cid, p_chat: chat }); },
+    groupDetach: function (cid, chat) { return grpRpc('group_detach', { p_channel: cid, p_chat: chat }); },
+    groupJoin: function (chat) { return grpRpc('group_join', { p_chat: chat }); },
+    channelGroups: function (cid) { return grpRpc('channel_groups_of', { p_channel: cid }); },
+    renameRoom: async function (id, name) {
+      var r = await wrap(function () { return db.from('rooms').update({ name: name }).eq('id', id); });
+      if (!r.ok) r.msg = /check constraint|23514/i.test(r.msg || '') ? 'Название: 1–40 символов' : r.msg;
+      return r;
     },
     friendsOf: async function (uid) {
       try {
