@@ -4,94 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HopSpeak · быстрый голос</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%2314121a%22/%3E%3Cg%20transform%3D%22translate%2824%2024%29%20scale%281.25%29%22%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M22%2018V36M40%2018V36M22%2031A9%209%200%200%201%2040%2031%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22%23000%22/%3E%3C/mask%3E%0A%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20x%3D%226%22%20y%3D%228%22%20width%3D%2250%22%20height%3D%2238%22%20rx%3D%2214%22%20fill%3D%22%239b6bff%22/%3E%3Cpath%20d%3D%22M13%2042L11%2058L30%2044Z%22%20fill%3D%22%239b6bff%22/%3E%3C/g%3E%0A%3Ccircle%20cx%3D%2252%22%20cy%3D%2212%22%20r%3D%227%22%20fill%3D%22%23ff7cc8%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%2314121a%22/%3E%3Cg%20transform%3D%22translate%2824%2024%29%20scale%281.25%29%22%3E%3Cmask%20id%3D%22m%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%220%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M22%2018V36M40%2018V36M22%2031A9%209%200%200%201%2040%2031%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22%23000%22/%3E%3C/mask%3E%0A%3Cg%20mask%3D%22url%28%23m%29%22%3E%3Crect%20x%3D%226%22%20y%3D%228%22%20width%3D%2250%22%20height%3D%2238%22%20rx%3D%2214%22%20fill%3D%22%23ff7a1a%22/%3E%3Cpath%20d%3D%22M13%2042L11%2058L30%2044Z%22%20fill%3D%22%23ff7a1a%22/%3E%3C/g%3E%0A%3Ccircle%20cx%3D%2252%22%20cy%3D%2212%22%20r%3D%227%22%20fill%3D%22%23ffc933%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>
-:root { color-scheme: dark; --bg:#14121a; --card:#1d1a26; --card2:#272334; --line:#322d42; --fg:#f3effb; --muted:#a79fba; --accent:#9b6bff; --pink:#ff7cc8; --ok:#7fd36b; --warn:#ffc933; --bad:#ff8a7d; }
+:root { color-scheme: dark;
+  --bg:#150b09; --card:#221310; --card2:#2d1b17; --line:#3e2822; --fg:#fbefe6; --muted:#b59a8d;
+  --main:#ff7a1a; --on-main:#1f0d04; --hi:#ffc933; --on-hi:#2a1c00; --danger:#e5372a; --danger-t:#ff9185; --ok:#7fd36b; --warn:#ffc933;
+  --p1:#ff7a1a; --p2:#ffc933; --p3:#ff5a3c; --p4:#ffa94d; --p5:#f0572d; --p6:#ff8f6b; --on-p:#2b0b04;
+  --font:"Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 * { box-sizing:border-box; }
 html { background:var(--bg); }
-body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100vh; padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
-main { max-width:480px; margin:0 auto; }
-.brand { display:flex; align-items:center; gap:10px; margin:6px 0 18px; font-weight:800; font-size:20px; }
-.brand svg { width:34px; height:34px; flex:none; }
-h1 { font-size:26px; line-height:1.2; margin:0 0 6px; text-wrap:balance; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 var(--font); min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
+main { width:100%; max-width:1100px; margin:0 auto; flex:1; display:flex; flex-direction:column; min-height:0; }
+.brand { display:flex; align-items:center; gap:10px; margin:2px 0 10px; font-weight:700; font-size:19px; letter-spacing:.2px; }
+.brand svg { width:30px; height:30px; flex:none; }
+.brand .calltime { margin-left:auto; }
+h1 { font-size:clamp(26px,5vw,38px); line-height:1.12; margin:0 0 8px; text-wrap:balance; font-weight:700; }
 p { margin:6px 0; color:var(--muted); }
-.card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-top:14px; }
-label { display:block; color:var(--muted); font-size:14px; margin-top:10px; }
-input { width:100%; margin-top:6px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:12px; padding:13px 14px; font:inherit; }
-input:focus { outline:2px solid var(--accent); outline-offset:1px; }
-button { font:inherit; font-weight:700; border:0; border-radius:14px; padding:15px 18px; cursor:pointer; width:100%; margin-top:12px; color:#fff; background:linear-gradient(135deg,var(--accent),#7a4de0); }
-button.sec { background:var(--card2); color:var(--fg); }
-button.danger { background:#4a2230; color:#ffc9c9; }
-button.mic-off { background:#4a2230; color:#ffc9c9; }
-button:disabled { opacity:.5; cursor:default; }
+section { flex:1; min-height:0; flex-direction:column; }
+section:not([hidden]) { display:flex; }
+.panel { width:100%; max-width:460px; margin:0 auto; }
+.hero { margin:auto 0; }
+.hero .panel { margin:0; }
+@media (min-width:760px) { .hero { margin:auto; text-align:left; } .hero .panel { margin:0; } .hero-in { width:100%; max-width:460px; margin:0 auto; } }
+.hero-in { width:100%; max-width:460px; margin:0 auto; }
+label { display:block; color:var(--muted); font-size:14px; margin-top:16px; font-weight:500; }
+input { width:100%; margin-top:6px; background:var(--card); color:var(--fg); border:0; border-bottom:2px solid var(--line); border-radius:0; padding:13px 14px; font:inherit; font-size:17px; }
+input:focus { outline:none; border-bottom-color:var(--hi); background:var(--card2); }
+.cut { --cut:12px; clip-path:polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+button { font:inherit; font-weight:700; border:0; cursor:pointer; color:var(--on-main); background:var(--main); }
+button:focus-visible { outline:3px solid var(--hi); outline-offset:2px; }
+.big { width:100%; margin-top:16px; padding:16px 18px; font-size:17px; --cut:12px; clip-path:polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.big.sec { background:var(--card2); color:var(--fg); }
+.big:disabled { opacity:.45; cursor:default; }
 .note { font-size:14px; margin-top:10px; color:var(--warn); overflow-wrap:anywhere; }
-.err { color:var(--bad); }
-.ok { color:var(--ok); }
-#captchaBox { margin-top:12px; min-height:0; }
-.pt { display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); }
-.pt:last-child { border-bottom:0; }
-.av { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#17101f; flex:none; transition:box-shadow .15s; }
-.pt.speaking .av { box-shadow:0 0 0 3px var(--card), 0 0 0 6px var(--ok); }
-.pt .nm { min-width:0; overflow-wrap:anywhere; flex:1; }
-.pt .tag { font-size:13px; color:var(--muted); }
-.status { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--muted); margin-top:4px; }
+.err { color:var(--danger-t); }
+#captchaBox { margin-top:14px; min-height:0; }
+.fine { font-size:13px; margin-top:16px; }
+.status { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--muted); }
 .dot { width:9px; height:9px; border-radius:50%; background:var(--warn); flex:none; }
-.dot.on { background:var(--ok); }
-.dot.off { background:var(--bad); }
-.row2 { display:flex; gap:10px; }
-.row2 button { flex:1; }
-details { margin-top:18px; color:var(--muted); font-size:14px; }
+.dot.on { background:var(--ok); } .dot.off { background:var(--danger); }
+.calltime { padding:5px 14px 5px 10px; font-variant-numeric:tabular-nums; font-weight:700; font-size:13px; color:var(--fg); background:var(--card2); clip-path:polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+/* комната */
+.rtop { display:flex; align-items:center; gap:10px; padding:2px 0 6px; }
+.rtop h1 { font-size:21px; margin:0; }
+.stage { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; justify-content:center; padding:8px 0 12px; }
+.tiles { display:grid; grid-template-columns:repeat(var(--cm,2), minmax(0,1fr)); gap:10px; width:100%; margin:0 auto; }
+@media (min-width:600px) { .tiles { grid-template-columns:repeat(var(--c,2), minmax(0,1fr)); gap:14px; } }
+.tiles:has(.tile:only-child) { max-width:560px; }
+.tile { --cut:16px; position:relative; padding:2px; background:var(--line); aspect-ratio:1/1; min-width:0; clip-path:polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); transition:background-color .15s; }
+@media (min-width:600px) { .tile { aspect-ratio:16/10; } }
+.tile .ti { position:relative; width:100%; height:100%; display:grid; place-items:center; overflow:hidden; background:var(--card); clip-path:polygon(0 0, calc(100% - var(--cut) + 2px) 0, 100% calc(var(--cut) - 2px), 100% 100%, calc(var(--cut) - 2px) 100%, 0 calc(100% - var(--cut) + 2px)); }
+.tile.speaking { background:var(--hi); }
+.av { width:clamp(64px,36%,120px); aspect-ratio:1/1; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:clamp(26px,5vw,46px); color:var(--on-p); background:var(--c,var(--main)); transition:box-shadow .15s; }
+.tile.speaking .av { box-shadow:0 0 0 5px color-mix(in srgb, var(--hi) 35%, transparent); }
+.tname { position:absolute; left:0; bottom:10px; display:flex; align-items:center; gap:6px; max-width:calc(100% - 28px); padding:5px 14px 5px 10px; font-size:13px; font-weight:600; background:color-mix(in srgb, var(--bg) 82%, transparent); clip-path:polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); z-index:2; }
+.tname .tn { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tname .tmu { color:var(--danger-t); display:inline-flex; }
+.tname .tsh { color:var(--hi); display:inline-flex; }
+.vslot { position:absolute; inset:0; background:#000; }
+.vslot video { width:100%; height:100%; object-fit:cover; display:block; }
+.vslot.scr video { object-fit:contain; }
+.tiles.hasfoc { grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); }
+.tiles.hasfoc .tile { aspect-ratio:4/3; }
+.tiles.hasfoc .tile.foc { grid-column:1/-1; aspect-ratio:16/9; max-height:62vh; }
+.tile.hasv { cursor:pointer; }
+.dock { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; padding:10px 0 6px; }
+.dk { --cut:12px; display:grid; justify-items:center; align-content:center; gap:3px; min-width:60px; height:60px; padding:0 10px; color:var(--fg); background:var(--card2); clip-path:polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.dk span { display:none; font-size:11px; font-weight:600; white-space:nowrap; }
+.dk:hover { background:color-mix(in srgb, var(--card2) 72%, var(--fg)); }
+.dk[aria-pressed="true"].off { background:color-mix(in srgb, var(--danger) 30%, var(--card2)); color:var(--danger-t); }
+.dk[aria-pressed="true"].on { background:var(--main); color:var(--on-main); }
+.dk.leave { background:var(--danger); color:#fff; }
+.dk:disabled { opacity:.5; cursor:default; }
+@media (min-width:900px) { .dk { min-width:96px; height:66px; } .dk span { display:block; } }
+.ic { flex:none; }
+details { margin-top:14px; color:var(--muted); font-size:14px; }
 summary { cursor:pointer; padding:6px 0; }
-textarea { width:100%; height:150px; margin-top:8px; background:var(--bg); color:var(--muted); border:1px solid var(--line); border-radius:12px; padding:10px; font:12px/1.4 ui-monospace,Menlo,Consolas,monospace; }
+textarea { width:100%; height:150px; margin-top:8px; background:var(--card); color:var(--muted); border:0; border-bottom:2px solid var(--line); padding:10px; font:12px/1.4 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
 [hidden] { display:none !important; }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
 <main>
   <div class="brand">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M22 18V36M40 18V36M22 31A9 9 0 0 1 40 31" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="12" r="10" fill="#000"/></mask><g mask="url(#m)"><rect x="6" y="8" width="50" height="38" rx="14" fill="#9b6bff"/><path d="M13 42L11 58L30 44Z" fill="#9b6bff"/></g><circle cx="52" cy="12" r="7" fill="#ff7cc8"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M22 18V36M40 18V36M22 31A9 9 0 0 1 40 31" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="12" r="10" fill="#000"/></mask><g mask="url(#m)"><rect x="6" y="8" width="50" height="38" rx="14" style="fill:var(--main)"/><path d="M13 42L11 58L30 44Z" style="fill:var(--main)"/></g><circle cx="52" cy="12" r="7" style="fill:var(--hi)"/></svg>
     HopSpeak
   </div>
 
   <!-- Экран 1: вход -->
   <section id="sJoin" hidden>
-    <h1>Вас позвали в голосовую комнату</h1>
-    <p>Регистрация не нужна. Укажите имя, которое увидят остальные.</p>
-    <div class="card">
+    <div class="hero"><div class="hero-in">
+      <h1>Вас позвали в голосовую комнату</h1>
+      <p>Регистрация не нужна. Укажите имя, которое увидят остальные.</p>
       <label>Ваше имя <input id="name" maxlength="30" autocomplete="nickname" enterkeyhint="go"></label>
       <div id="captchaBox"></div>
       <div class="note" id="captchaNote" hidden></div>
-      <button id="btnJoin" disabled>Загрузка…</button>
+      <button class="big" id="btnJoin" disabled>Загрузка…</button>
       <div class="note" id="joinNote"></div>
-    </div>
-    <p style="font-size:13px;margin-top:14px">Разговор не записывается. Браузер спросит доступ к микрофону, когда вы войдёте.</p>
+      <p class="fine">Разговор не записывается. Браузер спросит доступ к микрофону, когда вы войдёте.</p>
+    </div></div>
   </section>
 
   <!-- Экран 2: комната -->
   <section id="sRoom" hidden>
-    <h1>Быстрый голос</h1>
-    <div class="status"><span class="dot" id="dot"></span><span id="state">Подключаемся…</span></div>
-    <div class="card" id="people"></div>
+    <div class="rtop"><h1>Быстрый голос</h1><div class="status"><span class="dot" id="dot"></span><span id="state">Подключаемся…</span></div><span class="calltime" id="ctime">0:00</span></div>
     <div class="note" id="roomNote"></div>
-    <button id="btnAudio" class="sec" hidden>Включить звук собеседников</button>
-    <div class="row2">
-      <button id="btnMic">Выключить микрофон</button>
-      <button id="btnLeave" class="danger">Выйти</button>
+    <div class="stage"><div class="tiles" id="people"></div></div>
+    <button class="big sec" id="btnAudio" hidden>Включить звук собеседников</button>
+    <div class="dock" id="dock">
+      <button class="dk off" id="btnMic" aria-pressed="false" aria-label="Микрофон"></button>
+      <button class="dk off" id="btnDeaf" aria-pressed="false" aria-label="Звук собеседников"></button>
+      <button class="dk on" id="btnCam" aria-pressed="false" aria-label="Камера" hidden></button>
+      <button class="dk on" id="btnShare" aria-pressed="false" aria-label="Показ экрана" hidden></button>
+      <button class="dk leave" id="btnLeave" aria-label="Выйти"></button>
     </div>
   </section>
 
   <!-- Экран 3: итог или ошибка -->
   <section id="sEnd" hidden>
-    <h1 id="endTitle">Вы вышли из комнаты</h1>
-    <p id="endText"></p>
-    <button id="btnAgain" hidden>Войти снова</button>
+    <div class="hero"><div class="hero-in">
+      <h1 id="endTitle">Вы вышли из комнаты</h1>
+      <p id="endText"></p>
+      <button class="big" id="btnAgain" hidden>Войти снова</button>
+    </div></div>
   </section>
 
   <details>
     <summary>Если что-то не работает</summary>
     <p>Скопируйте этот текст и отправьте тому, кто прислал вам ссылку. В нём нет вашего IP-адреса.</p>
     <textarea id="report" readonly></textarea>
-    <button class="sec" id="btnCopy">Скопировать</button>
+    <button class="big sec" id="btnCopy">Скопировать</button>
   </details>
 </main>
 
@@ -125,7 +170,8 @@ window.__PCS = [];
       'Вход: ' + (me ? (me.is_anonymous ? 'гость' : 'по почте') : 'нет'), 'Тип соединения: ' + pairInfo, '', 'Журнал:'].concat(logLines.slice(-60)).join('\n');
   }
   function show(id) { ['sJoin', 'sRoom', 'sEnd'].forEach(function (s) { $(s).hidden = s !== id; }); }
-  function endScreen(title, text, again) { clearInterval(statsTimer); show('sEnd'); $('endTitle').textContent = title; $('endText').textContent = text || ''; $('btnAgain').hidden = !again; }
+  function cleanup() { clearInterval(timer); timer = null; foc = null; Object.keys(vels).forEach(function (k) { try { vels[k].remove(); } catch (e) {} delete vels[k]; }); document.querySelectorAll('audio[data-hs]').forEach(function (el) { el.remove(); }); }
+  function endScreen(title, text, again) { cleanup(); clearInterval(statsTimer); show('sEnd'); $('endTitle').textContent = title; $('endText').textContent = text || ''; $('btnAgain').hidden = !again; }
   function jn(t, cls) { var n = $('joinNote'); n.textContent = t || ''; n.className = 'note' + (cls ? ' ' + cls : ''); }
 
   /* ---------- загрузка библиотек ---------- */
@@ -199,22 +245,70 @@ window.__PCS = [];
   }
 
   /* ---------- комната ---------- */
-  function color(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return ['#9b6bff', '#ff7cc8', '#6bd1ff', '#ffc933', '#7fd36b', '#ff9a6b'][Math.abs(h) % 6]; }
+  var PAL = ['#ff7a1a', '#ffc933', '#ff5a3c', '#ffa94d', '#f0572d', '#ff8f6b'];
+  function color(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return PAL[Math.abs(h) % PAL.length]; }
+  var ic = function (d, sz, w) { return '<svg class="ic" width="' + (sz || 24) + '" height="' + (sz || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.2) + '" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true">' + d + '</svg>'; };
+  var Fl = function (d) { return '<path fill="currentColor" fill-opacity=".2" d="' + d + '"/>'; };
+  var SL = '<path d="M4 4l16 16"/>';
+  var MICB = Fl('M9 3h6v8l-2 3h-2l-2-3z') + '<path d="M9 3h6v8l-2 3h-2l-2-3zM5 10v2l4 5h6l4-5v-2M12 17v3M8 21h8"/>';
+  var MICO = '<path d="M9 7V3h6v8l-1 1.5M5 10v2l4 5h5M19 10v2M12 17v3M8 21h8"/>' + SL;
+  var HEAD = Fl('M3 14h4v6H3zM17 14h4v6h-4z') + '<path d="M4 14v-3l2.5-5.5h11L20 11v3M3 14h4v6H3zM17 14h4v6h-4z"/>';
+  var HAND = Fl('M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z') + '<path d="M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z"/>';
+  var VID = Fl('M3 6h12v12H3zM15 10l6-3v10l-6-3z') + '<path d="M3 6h12v12H3zM15 10l6-3v10l-6-3z"/>';
+  var SCR = Fl('M3 4h18v12H3z') + '<path d="M3 4h18v12H3zM8 20h8M12 16v4M12 13V7M9 9.5L12 7l3 2.5"/>';
+  var IC = { mic: ic(MICB), micOff: ic(MICO), phones: ic(HEAD), phonesOff: ic(HEAD + SL), leave: ic(HAND, 26), vid: ic(VID), scr: ic(SCR), micXS: ic(MICO, 13, 2.8), scrS: ic('<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>', 14, 2.6) };
+  var vels = {}, deaf = false, foc = null, tStart = 0, timer = null, canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+  function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function srcOf(p, which) {
+    var LK = window.LivekitClient, S = LK && LK.Track && LK.Track.Source; if (!S) return null;
+    var pub = p.getTrackPublication && p.getTrackPublication(which === 'scr' ? S.ScreenShare : S.Camera);
+    return pub && pub.videoTrack && !pub.isMuted ? pub.videoTrack : null;
+  }
+  function vkey(p, which) { return p.identity + ':' + which; }
   function drawPeople() {
-    var box = $('people'); box.textContent = ''; if (!room) return;
-    var list = [room.localParticipant].concat(Array.from(room.remoteParticipants.values()));
+    var box = $('people'); if (!room) { box.textContent = ''; return; }
+    var list = [room.localParticipant].concat(Array.from(room.remoteParticipants.values())), tiles = [];
     list.forEach(function (p) {
-      var nm = p.name || 'Гость', me_ = p === room.localParticipant;
-      var row = document.createElement('div'); row.className = 'pt' + (p.isSpeaking ? ' speaking' : '');
-      var av = document.createElement('div'); av.className = 'av'; av.style.background = color(p.identity || nm); av.textContent = nm.charAt(0).toUpperCase();
-      var n = document.createElement('div'); n.className = 'nm'; n.textContent = nm + (me_ ? ' (вы)' : '');
-      row.appendChild(av); row.appendChild(n);
-      if (!p.isMicrophoneEnabled) { var t = document.createElement('div'); t.className = 'tag'; t.textContent = 'микрофон выкл.'; row.appendChild(t); }
-      box.appendChild(row);
+      var nm = p.name || 'Гость', mine = p === room.localParticipant, scr = srcOf(p, 'scr'), cam = srcOf(p, 'cam');
+      tiles.push({ p: p, nm: nm, mine: mine, which: 'cam', track: cam, scr: false });
+      if (scr) tiles.push({ p: p, nm: nm, mine: mine, which: 'scr', track: scr, scr: true });
+    });
+    var live = {}; tiles.forEach(function (t) { if (t.track) live[vkey(t.p, t.which)] = 1; });
+    Object.keys(vels).forEach(function (k) { if (!live[k]) { try { vels[k].remove(); } catch (e) {} delete vels[k]; } });
+    var hasF = foc && live[foc];
+    box.className = 'tiles' + (hasF ? ' hasfoc' : '');
+    var n = tiles.length; box.style.setProperty('--cm', n > 1 ? 2 : 1); box.style.setProperty('--c', n <= 1 ? 1 : n <= 4 ? 2 : 3);
+    box.textContent = '';
+    tiles.forEach(function (t) {
+      var k = vkey(t.p, t.which), div = document.createElement('div');
+      div.className = 'tile' + (t.p.isSpeaking && !t.scr ? ' speaking' : '') + (t.track ? ' hasv' : '') + (hasF && foc === k ? ' foc' : '');
+      var inner = document.createElement('div'); inner.className = 'ti';
+      if (t.track) {
+        var slot = document.createElement('div'); slot.className = 'vslot' + (t.scr ? ' scr' : '');
+        var el = vels[k]; if (!el) { el = t.track.attach(); el.muted = true; el.playsInline = true; el.style.display = ''; vels[k] = el; }
+        slot.appendChild(el); inner.appendChild(slot);
+        div.addEventListener('click', function () { foc = (foc === k) ? null : k; drawPeople(); });
+      } else {
+        var av = document.createElement('div'); av.className = 'av'; av.style.setProperty('--c', color(t.p.identity || t.nm)); av.textContent = t.nm.charAt(0).toUpperCase(); inner.appendChild(av);
+      }
+      var tag = document.createElement('div'); tag.className = 'tname';
+      tag.innerHTML = (t.scr ? '<span class="tsh">' + IC.scrS + '</span>' : (!t.p.isMicrophoneEnabled ? '<span class="tmu">' + IC.micXS + '</span>' : '')) + '<span class="tn">' + esc(t.nm) + (t.mine ? ' (вы)' : '') + (t.scr ? ': экран' : '') + '</span>';
+      inner.appendChild(tag); div.appendChild(inner); box.appendChild(div);
     });
   }
   function setState(text, kind) { $('state').textContent = text; $('dot').className = 'dot' + (kind ? ' ' + kind : ''); }
-  function micBtn() { var on = room && room.localParticipant.isMicrophoneEnabled, b = $('btnMic'); b.textContent = on ? 'Выключить микрофон' : 'Включить микрофон'; b.className = on ? '' : 'mic-off'; }
+  function dockBtn(id, on, label, icon) { var b = $(id); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.innerHTML = icon + '<span>' + label + '</span>'; b.title = label; }
+  function micBtn() {
+    var on = !!(room && room.localParticipant.isMicrophoneEnabled);
+    dockBtn('btnMic', !on, on ? 'Микрофон' : 'Микрофон выкл.', on ? IC.mic : IC.micOff);
+    dockBtn('btnDeaf', deaf, deaf ? 'Звук выкл.' : 'Звук', deaf ? IC.phonesOff : IC.phones);
+    var lp = room && room.localParticipant;
+    dockBtn('btnCam', !!(lp && lp.isCameraEnabled), 'Камера', IC.vid);
+    dockBtn('btnShare', !!(lp && lp.isScreenShareEnabled), 'Экран', IC.scr);
+    $('btnLeave').innerHTML = IC.leave + '<span>Выйти</span>'; $('btnLeave').title = 'Выйти';
+  }
+  function tick() { var s = Math.floor((Date.now() - tStart) / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; $('ctime').textContent = (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); }
+  function applyDeaf() { document.querySelectorAll('audio[data-hs]').forEach(function (el) { el.muted = deaf; }); }
   async function readStats() {
     for (var i = 0; i < window.__PCS.length; i++) {
       var pc = window.__PCS[i]; if (pc.connectionState !== 'connected') continue;
@@ -237,8 +331,12 @@ window.__PCS = [];
     on('ActiveSpeakersChanged', drawPeople);
     on('TrackMuted', function () { drawPeople(); }); on('TrackUnmuted', function () { drawPeople(); });
     on('AudioPlaybackStatusChanged', function () { $('btnAudio').hidden = r.canPlaybackAudio; });
-    on('TrackSubscribed', function (track) { if (track.kind === 'audio') { var el = track.attach(); el.style.display = 'none'; document.body.appendChild(el); L('Принят звук собеседника'); } });
-    on('TrackUnsubscribed', function (track) { try { track.detach().forEach(function (el) { el.remove(); }); } catch (e) {} });
+    on('TrackSubscribed', function (track) {
+      if (track.kind === 'audio') { var el = track.attach(); el.style.display = 'none'; el.setAttribute('data-hs', '1'); el.muted = deaf; document.body.appendChild(el); L('Принят звук собеседника'); }
+      else { L('Принято видео собеседника'); drawPeople(); }
+    });
+    on('TrackUnsubscribed', function (track) { try { if (track.kind === 'audio') track.detach().forEach(function (el) { el.remove(); }); else drawPeople(); } catch (e) {} });
+    on('LocalTrackPublished', function () { micBtn(); drawPeople(); }); on('LocalTrackUnpublished', function () { micBtn(); drawPeople(); });
   }
   async function join() {
     if (busy) return; busy = true; upd(); jn('');
@@ -254,16 +352,35 @@ window.__PCS = [];
       try { await room.startAudio(); } catch (e) {} $('btnAudio').hidden = room.canPlaybackAudio;
       try { await room.localParticipant.setMicrophoneEnabled(true); L('Микрофон включён'); }
       catch (e) { var n = e && e.name; L('Микрофон: ' + n + ' ' + (e && e.message)); $('roomNote').textContent = n === 'NotAllowedError' ? 'Доступ к микрофону запрещён: разрешите его в настройках браузера для этой страницы. Слушать вы можете.' : (n === 'NotFoundError' ? 'Микрофон не найден. Слушать вы можете.' : 'Микрофон включить не удалось. Слушать вы можете.'); }
+      deaf = false; foc = null; $('btnCam').hidden = false; $('btnShare').hidden = !canShare; tStart = Date.now(); tick(); clearInterval(timer); timer = setInterval(tick, 1000);
       micBtn(); drawPeople(); clearInterval(statsTimer); statsTimer = setInterval(readStats, 3000);
     } catch (e) {
       var msg = (e && e.user) || 'Что-то пошло не так. Попробуйте ещё раз.'; if (!(e && e.user)) L('Ошибка: ' + (e && e.message || e));
       if (e && e.final) endScreen('Войти не получилось', msg, false); else { show('sJoin'); jn(msg, 'err'); }
     } finally { busy = false; upd(); }
   }
-  function leave() { leaving = true; clearInterval(statsTimer); try { room && room.disconnect(); } catch (e) {} room = null; L('Вы вышли'); endScreen('Вы вышли из комнаты', 'Можно зайти снова по той же ссылке, пока приглашение действует.', true); }
+  function leave() { leaving = true; cleanup(); clearInterval(statsTimer); try { room && room.disconnect(); } catch (e) {} room = null; L('Вы вышли'); endScreen('Вы вышли из комнаты', 'Можно зайти снова по той же ссылке, пока приглашение действует.', true); }
   async function toggleMic() {
     if (!room || String(room.state) !== 'connected') return; var b = $('btnMic'), on = room.localParticipant.isMicrophoneEnabled; b.disabled = true;
+    if (deaf && !on) { deaf = false; applyDeaf(); }   // включаем микрофон: звук тоже возвращается, как в приложении
     try { await room.localParticipant.setMicrophoneEnabled(!on); $('roomNote').textContent = ''; } catch (e) { $('roomNote').textContent = 'Не удалось переключить микрофон. Проверьте разрешение в браузере.'; L('Микрофон: ' + (e && e.name)); }
+    b.disabled = false; micBtn(); drawPeople();
+  }
+  async function toggleDeaf() {
+    if (!room) return; deaf = !deaf; applyDeaf();
+    if (deaf) { try { await room.localParticipant.setMicrophoneEnabled(false); } catch (e) {} }   // без звука собеседников и микрофон выключаем
+    micBtn(); drawPeople();
+  }
+  async function toggleCam() {
+    if (!room || String(room.state) !== 'connected') return; var b = $('btnCam'), on = room.localParticipant.isCameraEnabled; b.disabled = true;
+    try { await room.localParticipant.setCameraEnabled(!on); $('roomNote').textContent = ''; }
+    catch (e) { var n = e && e.name; L('Камера: ' + n + ' ' + (e && e.message)); $('roomNote').textContent = n === 'NotAllowedError' ? 'Доступ к камере запрещён: разрешите его в настройках браузера.' : 'Не удалось включить камеру. Возможно, её занимает другое приложение.'; }
+    b.disabled = false; micBtn(); drawPeople();
+  }
+  async function toggleShare() {
+    if (!room || String(room.state) !== 'connected') return; var b = $('btnShare'), on = room.localParticipant.isScreenShareEnabled; b.disabled = true;
+    try { await room.localParticipant.setScreenShareEnabled(!on, { audio: true, resolution: { width: 1280, height: 720, frameRate: 15 } }); $('roomNote').textContent = ''; }
+    catch (e) { var n = e && e.name; L('Показ экрана: ' + n + ' ' + (e && e.message)); if (n !== 'NotAllowedError') $('roomNote').textContent = 'Не удалось начать показ экрана.'; }
     b.disabled = false; micBtn(); drawPeople();
   }
   async function copy() {
@@ -289,7 +406,7 @@ window.__PCS = [];
     sdkReady = await loadSdk(); if (!sdkReady) { jn('Не загрузилась библиотека голоса. Проверьте интернет или отключите VPN, затем обновите страницу.', 'err'); $('btnJoin').textContent = 'Не загрузилось'; return; }
     upd();
   }
-  $('btnJoin').addEventListener('click', join); $('btnLeave').addEventListener('click', leave); $('btnMic').addEventListener('click', toggleMic); $('btnCopy').addEventListener('click', copy);
+  $('btnJoin').addEventListener('click', join); $('btnLeave').addEventListener('click', leave); $('btnMic').addEventListener('click', toggleMic); $('btnDeaf').addEventListener('click', toggleDeaf); $('btnCam').addEventListener('click', toggleCam); $('btnShare').addEventListener('click', toggleShare); $('btnCopy').addEventListener('click', copy);
   $('btnAudio').addEventListener('click', function () { room && room.startAudio().then(function () { $('btnAudio').hidden = true; }); });
   $('btnAgain').addEventListener('click', function () { show('sJoin'); jn(''); upd(); });
   $('name').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('btnJoin').disabled) join(); });
