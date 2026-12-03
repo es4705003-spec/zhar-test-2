@@ -1908,6 +1908,52 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       return '<button class="theme" data-pv="theme:' + t[0] + '" aria-pressed="' + ((S.set.theme || 'zhar') === t[0]) + '"><span class="tp">' + t[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span><span>' + t[1] + '</span></button>';
     }).join('') + '</div>';
   }
+  var VAPID_PUBLIC = '';   // публичный VAPID-ключ (не секрет). Вставьте сюда после настройки, см. README
+  var PUSH = { on: null, busy: false, checked: false };
+  function pushSupported() { return !!(SW && 'PushManager' in window && 'Notification' in window); }
+  function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function isStandalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function pushCheck() {
+    if (PUSH.checked || !pushSupported()) return; PUSH.checked = true;
+    SW.pushManager.getSubscription().then(function (sub) {
+      PUSH.on = !!sub;
+      if (sub && realOn() && window.HSData) HSData.pushSub(sub);   // привязываем устройство к текущему аккаунту
+      if (S.tab === 'settings' && !S.sub) render();
+    }, function () {});
+  }
+  function pushRow() {
+    var t = 'Уведомления при закрытом сайте';
+    if (!realOn()) return '<div class="setrow dis"><span>' + t + '<small>Доступно после регистрации по почте</small></span></div>';
+    if (!VAPID_PUBLIC) return '<div class="setrow dis"><span>' + t + '<small>Сервер уведомлений ещё не подключён</small></span><span class="tag">скоро</span></div>';
+    if (isIos() && !isStandalone()) return '<div class="setrow dis"><span>' + t + '<small>На iPhone: «Поделиться» → «На экран Домой», затем откройте HopSpeak с экрана Домой</small></span></div>';
+    if (!pushSupported()) return '<div class="setrow dis"><span>' + t + '<small>Этот браузер их не поддерживает</small></span></div>';
+    if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return '<div class="setrow dis"><span>' + t + '<small>Заблокированы: разрешите уведомления в настройках сайта</small></span></div>';
+    pushCheck();
+    if (PUSH.on === null) return '<div class="setrow dis"><span>' + t + '<small>Проверяем…</small></span></div>';
+    return '<button class="setrow" data-act="pushToggle"' + (PUSH.busy ? ' disabled' : '') + '><span>' + t + '<small>' + (PUSH.on ? 'Включены на этом устройстве: сообщения, упоминания, заявки. Нажмите, чтобы выключить' : 'Сообщения, упоминания и заявки в друзья придут, даже если сайт закрыт') + '</small></span><span class="tag">' + (PUSH.on ? 'вкл' : 'выкл') + '</span></button>';
+  }
+  function b64u(k) { var p = '='.repeat((4 - k.length % 4) % 4), b = (k + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(b), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  function pushToggle() {
+    if (PUSH.busy || !pushSupported()) return; PUSH.busy = true; render();
+    var done = function (msg) { PUSH.busy = false; if (msg) toast(msg); render(); };
+    if (PUSH.on) {
+      SW.pushManager.getSubscription().then(function (sub) {
+        if (!sub) { PUSH.on = false; return done(); }
+        var ep = sub.endpoint;
+        return HSData.pushUnsub(ep).then(function () { return sub.unsubscribe(); }).then(function () { PUSH.on = false; done('Уведомления на этом устройстве выключены'); });
+      }).catch(function () { done('Не получилось выключить. Попробуйте ещё раз'); });
+      return;
+    }
+    Notification.requestPermission().then(function (pm) {
+      if (pm !== 'granted') return done('Уведомления не разрешены');
+      return SW.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) }).then(function (sub) {
+        return HSData.pushSub(sub).then(function (r) {
+          if (!r.ok) { return sub.unsubscribe().then(function () { done(r.msg); }); }
+          PUSH.on = true; done('Уведомления включены на этом устройстве');
+        });
+      });
+    }).catch(function () { done('Не получилось включить. Проверьте, что сайт открыт по https'); });
+  }
   function notifPermRow() {
     if (!('Notification' in window)) return '<div class="setrow dis"><span>Системные уведомления<small>Этот браузер их не поддерживает</small></span></div>';
     var pm = Notification.permission;
@@ -1941,7 +1987,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     h += '<div class="sect">Уведомления</div>' +
       toggle('msgs', 'Сообщения', 'Новые личные сообщения') +
       toggle('friendReq', 'Заявки в друзья', 'Когда кто-то хочет добавить вас') +
-      toggle('sound', 'Звуки', 'Сообщения, вход в голос, микрофон и наушники') + notifPermRow() +
+      toggle('sound', 'Звуки', 'Сообщения, вход в голос, микрофон и наушники') + notifPermRow() + pushRow() +
       soon('Приглашения и упоминания', 'Появятся позже') +
       '<div class="hintbox">Уведомления приходят, пока приложение открыто: в том числе в другой вкладке или свёрнутое. Если закрыть вкладку, ничего не придёт: для этого понадобится отдельный сервер, сделаем позже.</div>';
     h += '<div class="sect">Кастомизация</div><button class="setrow" data-act="goCustom"><span>Темы, рамки, аватарка<small>' + esc(themeName()) + '</small></span></button>';
@@ -2585,6 +2631,35 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       '<button class="mb" data-act="mute" data-off="' + S.muted + '" aria-label="Микрофон">' + (S.muted ? I.micOffS : I.micS) + '</button><button class="mb lv" data-act="leave" aria-label="Выйти">' + I.leaveS + '</button></div>';
   }
   (function () { var was = window.innerWidth >= SPLIT_W, tm; window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { var now = window.innerWidth >= SPLIT_W; if (now !== was) { was = now; if (!S.boot) render(); } }, 150); }); })();
+  var VS = { key: '', notif: false };
+  function voiceNotifClose() { if (SW && SW.getNotifications) SW.getNotifications({ tag: 'hs-voice' }).then(function (l) { l.forEach(function (n) { n.close(); }); }, function () {}); VS.notif = false; }
+  function voiceSession() {
+    var f = S.joined ? findRoom(S.joined) : null;
+    if (!f || !f.c.real) {
+      if (VS.key) { VS.key = ''; voiceNotifClose(); try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; ['togglemicrophone', 'hangup'].forEach(function (a) { try { navigator.mediaSession.setActionHandler(a, null); } catch (e) {} }); } } catch (e) {} }
+      return;
+    }
+    var title = 'Войс · ' + f.r.name, key = f.r.id + '|' + (S.muted ? 1 : 0) + '|' + (document.hidden ? 1 : 0);
+    if (key === VS.key) return; var first = !VS.key; VS.key = key;
+    try {
+      var ms = navigator.mediaSession;
+      if (ms && window.MediaMetadata) {
+        ms.metadata = new MediaMetadata({ title: title, artist: f.c.name, album: 'HopSpeak' });
+        ms.playbackState = 'playing';
+        try { ms.setActionHandler('togglemicrophone', function () { S.muted = !S.muted; sfx(S.muted ? 'mute' : 'unmute'); if (!S.muted) S.deaf = false; if (window.HSVoice && S.joined) { HSVoice.setMic(!S.muted); HSVoice.deafen(S.deaf); } render(); }); } catch (e) {}
+        try { ms.setActionHandler('hangup', function () { leave(); render(); }); } catch (e) {}
+      }
+    } catch (e) {}
+    // уведомление с кнопками показываем, только когда вкладка скрыта (телефон свернули или ушли с вкладки)
+    if (document.hidden && SW && SW.showNotification && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        SW.showNotification(title, { tag: 'hs-voice', body: (S.muted ? 'Микрофон выключен' : 'Микрофон включён') + ' · ' + f.c.name, silent: true, renotify: false, requireInteraction: true,
+          actions: [{ action: 'mute', title: S.muted ? 'Включить микрофон' : 'Выключить микрофон' }, { action: 'leave', title: 'Выйти' }], data: { voice: true } });
+        VS.notif = true;
+      } catch (e) {}
+    } else if (!document.hidden && VS.notif) voiceNotifClose();
+  }
+  document.addEventListener('visibilitychange', function () { if (!S.boot) voiceSession(); });
   function render() {
     var h, sub = S.sub, t = sub && sub.type;
     if (S.boot) h = '<div class="empty" style="margin-top:34vh">' + (S.bootErr ? 'Не удаётся загрузить данные. Проверьте интернет или отключите VPN.<br><br><button class="tiny-btn" data-act="reload">Повторить</button>' : 'Загрузка…') + '</div>';
@@ -2621,7 +2696,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var evId = applySeason(); if (evId) th = evId;
     if (th === 'zhar') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th);
     persist(); setFavicon();
-    renderTabbar(); renderMini(); mountVideos(); applySpeaking(); translateDom(); afterNewsRender();
+    renderTabbar(); renderMini(); mountVideos(); applySpeaking(); translateDom(); afterNewsRender(); voiceSession();
     var m = $('msgs'); if (m) m.scrollTop = m.scrollHeight;
     var q = $('qInput'); if (q && !q.dataset.f) { q.dataset.f = 1; q.focus(); var l = q.value.length; q.setSelectionRange(l, l); }
   }
@@ -2659,8 +2734,24 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   /* ---------- уведомления ---------- */
   var NF = { ready: false, last: {}, reqIn: {}, n: 0 };
   var SW = null;
-  try { if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(function (r) { SW = r; }, function () {}); } catch (e) {}
-  try { if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { var d = e.data || {}; if (d.open && P[d.open] && P[d.open].real) { S.tab = 'chats'; openRealThread(d.open); } }); } catch (e) {}
+  try { if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(function (r) { SW = r; if (S.tab === 'settings' && !S.sub && !S.boot) render(); }, function () {}); } catch (e) {}
+  function openByChat(chatId) {
+    if (!chatId) return;
+    var k = Object.keys(TH).filter(function (x) { return TH[x].chatId === chatId; })[0];
+    if (k) { S.tab = 'chats'; openRealThread(k); return; }
+    var g = GROUPS.filter(function (x) { return x.real && x.chatId === chatId; })[0];
+    if (g) { S.tab = 'chats'; S.sub = { type: 'group', id: g.id }; render(); return; }
+    var hit = null; CH.forEach(function (c) { c.rooms.forEach(function (r) { if (r.chatId === chatId) hit = r; }); });
+    if (hit) { S.tab = 'channels'; S.sub = { type: 'chatroom', id: hit.id }; hit.unread = 0; render(); if (window.HSData) HSData.refresh(); }
+  }
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.open && P[d.open] && P[d.open].real) { S.tab = 'chats'; openRealThread(d.open); }
+    if (d.pushOpen) { if (d.pushOpen.tab === 'friends') { S.tab = 'friends'; S.sub = null; render(); } else openByChat(d.pushOpen.chat); }
+    if (d.voice === 'mute' && S.joined) { S.muted = !S.muted; sfx(S.muted ? 'mute' : 'unmute'); if (!S.muted) S.deaf = false; if (window.HSVoice) { HSVoice.setMic(!S.muted); HSVoice.deafen(S.deaf); } render(); }
+    if (d.voice === 'leave' && S.joined) { leave(); render(); }
+    if (d.voice === 'open' && S.joined) { var jf = findRoom(S.joined); if (jf) { S.tab = 'channels'; S.sub = { type: 'room', id: S.joined }; render(); } }
+  }); } catch (e) {}
   var AC = null;
   /* звуки интерфейса: рисуются прямо в браузере, файлов и расходов нет; отключаются в настройках («Звук») */
   var SFX = {
@@ -3043,6 +3134,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var nid = +d.nid; if (S.newsDelAsk !== nid) { S.newsDelAsk = nid; render(); return; }
       S.newsDelAsk = null; HSData.deleteNews(nid).then(function (r) { toast(r.ok ? 'Удалено' : r.msg); return HSData.refreshNews(); });
     }
+    else if (a === 'pushToggle') { pushToggle(); }
     else if (a === 'askNotif') {
       try { Notification.requestPermission().then(function (pm) { toast(pm === 'granted' ? 'Системные уведомления включены' : 'Уведомления не разрешены'); render(); }); } catch (e) { toast('Браузер не поддерживает уведомления'); }
     }
@@ -4000,6 +4092,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (!r.ok && replyTo && /reply_to|column|permission/i.test(r.msg || '')) r.msg = 'Для ответов нужно выполнить schema-addon-4.sql в Supabase';
       return r;
     },
+    pushSub: function (sub) { var j = sub.toJSON ? sub.toJSON() : sub, k = j.keys || {}; return wrap(function () { return db.rpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: k.p256dh, p_auth: k.auth }); }); },
+    pushUnsub: function (endpoint) { return wrap(function () { return db.rpc('push_unsubscribe', { p_endpoint: endpoint }); }); },
     markMentions: async function (ids) { try { await db.from('notifications').update({ read: true }).in('id', ids); } catch (e) {} },
     markRead: async function (chatId, lastId) { try { var me = await myId(); await db.from('read_state').upsert({ chat_id: chatId, user_id: me, last_read_id: lastId }, { onConflict: 'chat_id,user_id' }); } catch (e) {} },
     sendRequest: async function (nick) {
@@ -4052,7 +4146,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   };
 
   window.HSAuth = {
-    logout: async function () { try { if (rtCh) { db.removeChannel(rtCh); rtCh = null; } if (prCh) { db.removeChannel(prCh); prCh = null; prSub = false; prTracked = false; } await db.auth.signOut(); } catch (e) {} if (window.HSApp) HSApp.setUser(null); mode = 'guest'; form = { name: '', email: '', pass: '', ok: false, nick: '' }; showGate(true); },
+    logout: async function () { try { var ps0 = (window.navigator.serviceWorker && navigator.serviceWorker.getRegistration) ? await navigator.serviceWorker.getRegistration() : null, pu = ps0 && ps0.pushManager ? await ps0.pushManager.getSubscription() : null; if (pu) { await db.rpc('push_unsubscribe', { p_endpoint: pu.endpoint }); await pu.unsubscribe(); } } catch (e) {} try { if (rtCh) { db.removeChannel(rtCh); rtCh = null; } if (prCh) { db.removeChannel(prCh); prCh = null; prSub = false; prTracked = false; } await db.auth.signOut(); } catch (e) {} if (window.HSApp) HSApp.setUser(null); mode = 'guest'; form = { name: '', email: '', pass: '', ok: false, nick: '' }; showGate(true); },
     deleteAccount: async function () {
       try {
         var r = await db.rpc('delete_my_account');
