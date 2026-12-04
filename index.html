@@ -751,6 +751,12 @@ a.setrow small { text-decoration: none; display: block; }
 .tiles.hasfoc .tile.foc { grid-column: 1 / -1; aspect-ratio: 16 / 9; max-height: 62vh; }
 .vpop { position: absolute; left: 8px; right: 24px; bottom: 44px; z-index: 3; display: grid; gap: 4px; padding: 8px 10px; font-size: 12px; background: var(--card2); }
 .vpop span { display: flex; justify-content: space-between; }
+#fsHost { display: none; position: fixed; inset: 0; z-index: 9999; background: #000; }
+#fsHost .fsbox { position: absolute; inset: 0; }
+#fsHost video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+#fsHost .fsbar { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .15s; }
+#fsHost:hover .fsbar, #fsHost:focus-within .fsbar { opacity: 1; }
+@media (hover: none) { #fsHost .fsbar { opacity: 1; } }
 .whorow { display: flex; justify-content: center; align-items: center; padding: 16px 0 6px; }
 .whorow .wa { margin-left: -10px; }
 .whorow .wa:first-child { margin-left: 0; }
@@ -1197,15 +1203,59 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       '<div class="tname">' + (muted && !src ? '<span class="tmu">' + I.micXS + '</span>' : '') + (src === 'screen' ? '<span class="tsh">' + I.screenS + '</span>' : '') + '<span class="tn">' + esc(src === 'screen' ? name + ': экран' : name) + '</span></div><div class="ttools">' +
       (vid ? '<button type="button" class="tt" data-act="tfocus" data-k="' + esc(fk) + '" aria-label="' + (foc ? 'Свернуть' : 'Увеличить') + '" title="' + (foc ? 'Свернуть' : 'Увеличить') + '">' + (foc ? I.shrink : I.expand) + '</button>' : '') +
       (vid && src === 'screen' ? '<button type="button" class="tt" data-act="tfull" data-k="' + esc(fk) + '" aria-label="На весь экран" title="На весь экран">' + I.full + '</button>' : '') +
-      (!isMe && !src && p.real ? '<button type="button" class="tt" data-act="tvol" data-u="' + esc(u) + '" aria-label="Громкость участника" title="Громкость участника">' + I.vol + '</button>' : '') + '</div>';
-    if (!isMe && !src && S.volFor === u) { var vv = S.vol && S.vol[u] != null ? S.vol[u] : 1; h += '<div class="vpop"><span>Громкость <b>' + Math.round(vv * 100) + '%</b></span><input type="range" min="0" max="100" value="' + Math.round(vv * 100) + '" data-uvol="' + esc(u) + '" aria-label="Громкость участника"></div>'; }
+      (!isMe && p.real ? '<button type="button" class="tt" data-act="tvol" data-k="' + esc(fk) + '" data-u="' + esc(u) + '" aria-label="Громкость участника" title="Громкость участника">' + I.vol + '</button>' : '') + '</div>';
+    if (!isMe && S.volFor === fk) { var vv = S.vol && S.vol[u] != null ? S.vol[u] : 1; h += '<div class="vpop"><span>Громкость <b>' + Math.round(vv * 100) + '%</b></span><input type="range" min="0" max="100" value="' + Math.round(vv * 100) + '" data-uvol="' + esc(u) + '" aria-label="Громкость участника"></div>'; }
     return h + '</div></div>';
   }
+  function vidElOf(vk) {
+    var parts = vk.split('|'), pr = P[parts[0]], id = parts[0] === 'me' ? (S.me && S.me.rid) : (pr && pr.id);
+    return id && window.HSVoice && HSVoice.videoEl ? HSVoice.videoEl(id, parts[1]) : null;
+  }
+  /* Полный экран живёт в отдельном блоке вне render(): перерисовка списка плиток его не закрывает */
+  function fsOpen(vk) {
+    var el = vidElOf(vk); if (!el) return;
+    var host = document.getElementById('fsHost');
+    if (!host) {
+      host = document.createElement('div'); host.id = 'fsHost';
+      host.innerHTML = '<div class="fsbox"></div><div class="fsbar"><span class="fsn"></span><button type="button" class="tt" id="fsX" aria-label="Выйти из полного экрана" title="Выйти из полного экрана">' + I.shrink + '</button></div>';
+      document.body.appendChild(host);
+      host.querySelector('#fsX').addEventListener('click', function () { fsClose(); });
+      host.addEventListener('dblclick', function () { fsClose(); });
+    }
+    S.fsKey = vk; host.dataset.api = '';
+    host.querySelector('.fsn').textContent = (P[vk.split('|')[0]] ? P[vk.split('|')[0]].n : 'Вы') + ': экран';
+    var box = host.querySelector('.fsbox'); box.innerHTML = ''; box.appendChild(el);
+    host.style.display = 'block';
+    try { var pp = el.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
+    if (host.requestFullscreen) { host.requestFullscreen().then(function () { host.dataset.api = '1'; }).catch(function () {}); }
+  }
+  function fsClose() {
+    var host = document.getElementById('fsHost'); if (!host || !S.fsKey) return;
+    S.fsKey = null; host.dataset.api = ''; host.style.display = 'none'; host.querySelector('.fsbox').innerHTML = '';
+    if (document.fullscreenElement === host) { try { document.exitFullscreen().catch(function () {}); } catch (e) {} }
+    render();
+  }
+  document.addEventListener('fullscreenchange', function () {
+    var host = document.getElementById('fsHost');
+    if (host && S.fsKey && host.dataset.api === '1' && document.fullscreenElement !== host) fsClose();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (S.fsKey) { fsClose(); return; }
+    if (S.volFor) { S.volFor = null; render(); }
+  });
+  var volDown = false;
+  document.addEventListener('pointerdown', function (e) { volDown = !!(e.target.closest && e.target.closest('.vpop')); }, true);
+  document.addEventListener('click', function (e) {
+    if (!S.volFor) return;
+    if (volDown) { volDown = false; return; }
+    if (e.target.closest('.vpop') || e.target.closest('[data-act="tvol"]')) return;
+    S.volFor = null; render();
+  });
   function mountVideos() {
     var slots = document.querySelectorAll('.vslot[data-vk]');
     for (var i = 0; i < slots.length; i++) {
-      var parts = slots[i].getAttribute('data-vk').split('|'), pr = P[parts[0]], id = parts[0] === 'me' ? (S.me && S.me.rid) : (pr && pr.id);
-      var el = id && window.HSVoice && HSVoice.videoEl ? HSVoice.videoEl(id, parts[1]) : null;
+      var el = slots[i].getAttribute('data-vk') === S.fsKey ? null : vidElOf(slots[i].getAttribute('data-vk'));
       if (el && el.parentNode !== slots[i]) { slots[i].innerHTML = ''; slots[i].appendChild(el); try { var pp = el.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }
     }
   }
@@ -1908,7 +1958,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       return '<button class="theme" data-pv="theme:' + t[0] + '" aria-pressed="' + ((S.set.theme || 'zhar') === t[0]) + '"><span class="tp">' + t[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span><span>' + t[1] + '</span></button>';
     }).join('') + '</div>';
   }
-  var VAPID_PUBLIC = '';   // публичный VAPID-ключ (не секрет). Вставьте сюда после настройки, см. README
+  var VAPID_PUBLIC = 'BCUFlSGlxoBJGyWLKfyJMkyG5ELmxIbFAyA_Bvk804ohynF6WYRMlc727BUz9N0pr_Ns00bsHvI2WGFcCAkvr-8';   // публичный VAPID-ключ (не секрет). Вставьте сюда после настройки, см. README
   var PUSH = { on: null, busy: false, checked: false };
   function pushSupported() { return !!(SW && 'PushManager' in window && 'Notification' in window); }
   function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -1961,6 +2011,19 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (pm === 'denied') return '<div class="setrow dis"><span>Системные уведомления<small>Заблокированы: разрешите их в настройках сайта в браузере</small></span></div>';
     return '<button class="setrow" data-act="askNotif"><span>Включить системные уведомления<small>Всплывающие окна, когда вы в другой вкладке</small></span></button>';
   }
+  var DEVS = null, devBusy = false;
+  function loadDevs() {
+    if (devBusy || !window.HSVoice || !HSVoice.devices) return; devBusy = true;
+    HSVoice.devices().then(function (d) { DEVS = d; devBusy = false; if (S.tab === 'settings' && !S.sub) render(); }, function () { devBusy = false; DEVS = { audioinput: [], audiooutput: [] }; });
+  }
+  function devSel(kind, key, title) {
+    if (kind === 'audiooutput' && !(window.HTMLMediaElement && HTMLMediaElement.prototype.setSinkId)) return '<div class="hintbox" style="margin-top:0">Выбор устройства вывода не работает в этом браузере (например, в Safari на iPhone). Звук идёт на устройство по умолчанию.</div>';
+    if (!DEVS) { loadDevs(); return ''; }
+    var list = DEVS[kind] || [], cur = S.set[key] || '';
+    if (!list.length) return kind === 'audioinput' ? '<div class="hintbox" style="margin-top:0">Список устройств появится после первого входа в голос: браузер показывает их только после разрешения на микрофон.</div>' : '';
+    return '<label class="setrow range"><span>' + title + '</span><select data-dev="' + key + ':' + kind + '" aria-label="' + title + '"><option value="">По умолчанию</option>' +
+      list.map(function (d, i) { return '<option value="' + esc(d.id) + '"' + (d.id === cur ? ' selected' : '') + '>' + esc(d.label || (title + ' ' + (i + 1))) + '</option>'; }).join('') + '</select></label>';
+  }
   function soon(title, sub) { return '<div class="setrow dis"><span>' + title + '<small>' + sub + '</small></span><span class="tag">скоро</span></div>'; }
   function screenSettings() {
     var s = S.set;
@@ -1975,15 +2038,17 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       '<p class="set-q">Кто может присылать заявки в друзья</p>' + seg('reqFrom', [['all', 'Все'], ['none', 'Никто']]) +
       '<p class="set-q">Показывать, когда вы были в сети</p>' + seg('seen', [['all', 'Точно'], ['recent', 'Примерно'], ['nobody', 'Никому']]) +
       '<div class="hintbox" style="margin-top:6px">«Примерно» показывает только «был(а) недавно». Невидимки время не обновляют.</div>' +
-      soon('Кто может писать вам', 'Появится позже') +
-      soon('Кто может звать вас в каналы и голос', 'Появится позже') +
+      '<p class="set-q">Кто может писать вам первым</p>' + seg('writes', [['all', 'Все'], ['friends', 'Только друзья']]) +
+      '<p class="set-q">Кто может добавлять вас в группы</p>' + seg('invites', [['friends', 'Друзья'], ['none', 'Никто']]) +
+      '<div class="hintbox" style="margin-top:6px">Ограничение на «писать» действует на новые переписки: уже начатые чаты остаются. Приглашать в каналы по ссылке может любой, у кого она есть.</div>' +
       '<button class="setrow" data-act="goBlocked"><span>Заблокированные<small>' + S.blocked.length + ' в списке</small></span></button>' +
-      '<div class="hintbox">Правило про заявки в друзья уже действует на сервере.</div>';
+      '<div class="hintbox">Все эти правила проверяет сервер, а не только приложение.</div>';
     h += '<div class="sect">Голос</div>' +
       toggle('joinMuted', 'Входить без микрофона', 'Микрофон выключен при входе в комнату') +
       toggle('noise', 'Шумоподавление', 'Браузер убирает фоновые шумы. Действует со следующего входа в комнату') +
-      soon('Громкость микрофона и звука', 'Появится позже') +
-      soon('Устройства ввода и вывода', 'Появится позже');
+      '<div class="setrow range"><span>Громкость звука<b id="vVol">' + (s.vol == null ? 100 : s.vol) + '%</b></span><input type="range" id="rVol" min="0" max="100" value="' + (s.vol == null ? 100 : s.vol) + '" aria-label="Громкость звука"></div>' +
+      '<div class="hintbox" style="margin-top:0">Общая громкость всех участников. Громкость одного человека меняется на его плитке в комнате.</div>' +
+      devSel('audioinput', 'micDev', 'Микрофон') + devSel('audiooutput', 'spkDev', 'Устройство вывода звука');
     h += '<div class="sect">Уведомления</div>' +
       toggle('msgs', 'Сообщения', 'Новые личные сообщения') +
       toggle('friendReq', 'Заявки в друзья', 'Когда кто-то хочет добавить вас') +
@@ -2880,7 +2945,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   function voiceEvent(rid, ev) {
     var f = findRoom(rid); if (!f || S.joined !== rid) return;
-    if (ev.ended) { f.r.call = []; S.joined = null; S.speaking = {}; S.vids = []; S.cam = false; S.share = false; S.focus = null; vpTrack(f.c.id, null); sfx('leave'); toast('Вы отключены от голоса'); render(); return; }
+    if (ev.ended) { f.r.call = []; S.joined = null; S.speaking = {}; S.vids = []; S.cam = false; S.share = false; S.focus = null; fsClose(); vpTrack(f.c.id, null); sfx('leave'); toast('Вы отключены от голоса'); render(); return; }
     var call = ['me'];
     (ev.people || []).forEach(function (id) {
       var k = keyOf(id);
@@ -2893,6 +2958,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var vsig = JSON.stringify(vd) + Object.keys(rm).sort().join() + (!!ev.cam) + (!!ev.share);
     var vch = vsig !== S.vsig; S.vsig = vsig; S.rmut = rm; S.vids = vd; S.cam = !!ev.cam; S.share = !!ev.share;
     if (S.focus && S.focus.indexOf('|') > -1 && !vd.some(function (x) { return x.u + '|' + x.src === S.focus; })) S.focus = null;
+    if (S.fsKey && !vd.some(function (x) { return x.u + '|' + x.src === S.fsKey; })) fsClose();
     var changed = call.join() !== f.r.call.join() || vch;
     if (changed && Date.now() - (S.joinT || 0) > 2000) { if (call.length > f.r.call.length) sfx('peerIn'); else if (call.length < f.r.call.length) sfx('peerOut'); }
     f.r.call = call; S.speaking = sp;
@@ -2905,7 +2971,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (S.joining || S.joined === rid) return;
       if (S.joined) leave();
       S.joining = true; render();
-      HSVoice.connect(rid, function (ev) { voiceEvent(rid, ev); }, { noise: S.set.noise !== false }).then(function (r) {
+      HSVoice.connect(rid, function (ev) { voiceEvent(rid, ev); }, { noise: S.set.noise !== false, master: (S.set.vol == null ? 100 : S.set.vol) / 100, mic: S.set.micDev || '', spk: S.set.spkDev || '' }).then(function (r) {
         S.joining = false;
         if (!r.ok) { toast(r.msg); render(); return; }
         S.joined = rid; S.joinT = Date.now(); S.muted = !!S.set.joinMuted || !!r.micFail; S.deaf = false; f.r.call = ['me']; S.vids = []; S.cam = false; S.share = false; S.focus = null; S.rmut = {}; sfx('join'); vpTrack(f.c.id, rid);
@@ -2923,7 +2989,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (!S.joined) return; sfx('leave');
     var f = findRoom(S.joined);
     if (f && f.c.real && window.HSVoice) { HSVoice.disconnect(); vpTrack(f.c.id, null); }
-    S.vids = []; S.cam = false; S.share = false; S.focus = null; S.volFor = null;
+    S.vids = []; S.cam = false; S.share = false; S.focus = null; S.volFor = null; fsClose();
     if (f) f.r.call = f.r.call.filter(function (u) { return u !== 'me'; });
     if (f && f.c.real) f.r.call = [];
     S.joined = null; S.speaking = {};
@@ -3256,8 +3322,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       HSVoice[a === 'cam' ? 'setCamera' : 'setScreen'](wantOn).then(function (r) { if (!r.ok) toast(r.msg); else if (!r.cancelled) sfx(wantOn ? 'unmute' : 'mute'); });
     }
     else if (a === 'tfocus') { S.focus = S.focus === d.k ? null : d.k; render(); }
-    else if (a === 'tfull') { var fe = document.querySelector('.tile[data-fk="' + d.k + '"]'); if (fe && fe.requestFullscreen) fe.requestFullscreen().catch(function () {}); }
-    else if (a === 'tvol') { S.volFor = S.volFor === d.u ? null : d.u; render(); }
+    else if (a === 'tfull') { fsOpen(d.k); }
+    else if (a === 'tvol') { S.volFor = S.volFor === d.k ? null : d.k; render(); }
     else if (a === 'deaf') { S.deaf = !S.deaf; sfx(S.deaf ? 'deaf' : 'undeaf'); if (S.deaf) S.muted = true; if (window.HSVoice && S.joined) { HSVoice.deafen(S.deaf); HSVoice.setMic(!S.muted); } render(); }
   });
 
@@ -3278,7 +3344,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (id === 'qTitle') { S.qTitle = t.value; }
     else if (id === 'delInput') { S.delText = t.value; var g = $('delGo'); if (g) g.disabled = !(S.delText.trim().toUpperCase() === 'УДАЛИТЬ' && !S.delBusy); }
     else if (id === 'rMic') { S.set.mic = +t.value; $('vMic').textContent = S.set.mic + '%'; persist(); }
-    else if (id === 'rVol') { S.set.vol = +t.value; $('vVol').textContent = S.set.vol + '%'; persist(); }
+    else if (id === 'rVol') { S.set.vol = +t.value; $('vVol').textContent = S.set.vol + '%'; persist(); if (window.HSVoice && HSVoice.setMaster) HSVoice.setMaster(S.set.vol / 100); }
   });
 
   function dataToBlob(url) { var b = atob(url.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: 'image/jpeg' }); }
@@ -3294,6 +3360,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   document.addEventListener('change', function (e) {
     var t = e.target, kind = t.dataset && t.dataset.file;
     if (t.id === 'qMax') { S.qMax = parseInt(t.value, 10) || 8; return; }
+    if (t.dataset && t.dataset.dev) { var dv = t.dataset.dev.split(':'); S.set[dv[0]] = t.value; persist(); if (window.HSVoice && HSVoice.setDevice) HSVoice.setDevice(dv[1], t.value).then(function (r) { if (r && !r.ok) toast(r.msg); }); return; }
     if (t.id === 'mediaIn' && t.files && t.files[0]) { sendMediaFile(t.files[0]); t.value = ''; return; }
     if (t.id === 'chAvFile' && t.files && t.files[0]) { readImage(t.files[0], 256, true, function (url) { setChanAvatar(dataToBlob(url)); }); t.value = ''; return; }
     if (!kind || !S.draft || !t.files || !t.files[0]) return;
@@ -3752,7 +3819,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   /* ---------- голос в комнатах каналов (LiveKit) ---------- */
   var LK_SDK = ['https://cdn.jsdelivr.net/npm/livekit-client@2.15.13/dist/livekit-client.umd.min.js', 'https://unpkg.com/livekit-client@2.15.13/dist/livekit-client.umd.min.js'];
   var FN_NAMES = ['livekit-token', 'smart-endpoint'];
-  var lk = { room: null, deaf: false, sdk: null, vids: {}, vol: {} };
+  var lk = { room: null, deaf: false, sdk: null, vids: {}, vol: {}, master: 1, dev: {} };
+  var effVol = function (id) { var v = lk.vol[id]; return Math.max(0, Math.min(1, (v == null ? 1 : v) * lk.master)); };
   function loadSdk() {
     if (window.LivekitClient) return Promise.resolve();
     if (lk.sdk) return lk.sdk;
@@ -3803,7 +3871,20 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         lk.vids[k] = { el: el, track: track, id: who, src: src };
       };
       var dropVid = function (track) { Object.keys(lk.vids).forEach(function (k) { if (lk.vids[k].track === track) { try { track.detach(lk.vids[k].el); } catch (e) {} try { lk.vids[k].el.remove(); } catch (e) {} delete lk.vids[k]; } }); };
+      var syncVids = function () {
+        var want = {}, parts = [room.localParticipant].concat(Array.from(room.remoteParticipants.values()));
+        parts.forEach(function (p) {
+          if (!p || !p.trackPublications) return;
+          Array.from(p.trackPublications.values()).forEach(function (pub) {
+            var tr = pub.track; if (!tr || tr.kind !== 'video' || pub.isMuted) return;
+            var ms = tr.mediaStreamTrack; if (ms && ms.readyState === 'ended') return;
+            var src = srcOf(pub); want[p.identity + '|' + src] = 1; addVid(tr, p.identity, src);
+          });
+        });
+        Object.keys(lk.vids).forEach(function (k) { if (!want[k]) dropVid(lk.vids[k].track); });
+      };
       var emit = function () {
+        try { syncVids(); } catch (e) {}
         var rp = Array.from(room.remoteParticipants.values()), lp = room.localParticipant;
         cb({ people: rp.map(function (p) { return p.identity; }), speaking: (room.activeSpeakers || []).map(function (p) { return p.identity; }),
           muted: rp.filter(function (p) { return !p.isMicrophoneEnabled; }).map(function (p) { return p.identity; }),
@@ -3811,9 +3892,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
           cam: !!(lp && lp.isCameraEnabled), share: !!(lp && lp.isScreenShareEnabled) });
       };
       room.on(L.RoomEvent.ParticipantConnected, emit).on(L.RoomEvent.ParticipantDisconnected, emit).on(L.RoomEvent.ActiveSpeakersChanged, emit)
-        .on(L.RoomEvent.TrackMuted, emit).on(L.RoomEvent.TrackUnmuted, emit)
+        .on(L.RoomEvent.TrackMuted, emit).on(L.RoomEvent.TrackUnmuted, emit).on(L.RoomEvent.TrackUnpublished, emit).on(L.RoomEvent.TrackPublished, emit)
         .on(L.RoomEvent.TrackSubscribed, function (track, pub, who) {
-          if (track.kind === 'audio') { var el = track.attach(); el.style.display = 'none'; el.dataset.lk = '1'; el.dataset.who = who.identity; el.muted = lk.deaf; var v = lk.vol[who.identity]; if (v != null) el.volume = v; document.body.appendChild(el); }
+          if (track.kind === 'audio') { var el = track.attach(); el.style.display = 'none'; el.dataset.lk = '1'; el.dataset.who = who.identity; el.muted = lk.deaf; el.volume = effVol(who.identity); document.body.appendChild(el); }
           else addVid(track, who.identity, srcOf(pub));
           emit();
         })
@@ -3822,10 +3903,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         .on(L.RoomEvent.LocalTrackUnpublished, function (pub) { dropVid(pub.track); emit(); })
         .on(L.RoomEvent.Disconnected, function () { if (lk.room === room) { lk.room = null; lk.vids = {}; cb({ ended: true }); } });
       try { await room.connect(t.url, t.token); } catch (e) { return { ok: false, msg: 'Не удалось подключиться к голосу. Проверьте интернет и отключите VPN.' }; }
-      lk.room = room; lk.deaf = false;
+      lk.room = room; lk.deaf = false; lk.master = opts.master == null ? 1 : opts.master; lk.dev = { audioinput: opts.mic || '', audiooutput: opts.spk || '' };
       try { await room.startAudio(); } catch (e) {}
       var micFail = false;
       try { await room.localParticipant.setMicrophoneEnabled(true); } catch (e) { micFail = true; }
+      ['audioinput', 'audiooutput'].forEach(function (k) { if (lk.dev[k]) { try { room.switchActiveDevice(k, lk.dev[k]).catch(function () {}); } catch (e) {} } });
       emit();
       return { ok: true, micFail: micFail };
     },
@@ -3842,7 +3924,17 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       try { await lk.room.localParticipant.setScreenShareEnabled(!!on, { audio: true, resolution: { width: 1280, height: 720, frameRate: 15 } }); return { ok: true }; }
       catch (e) { var n = String(e && (e.name || e.message)); return /NotAllowed|Permission|AbortError|cancel/i.test(n) ? { ok: true, cancelled: true } : { ok: false, msg: 'Не удалось начать показ экрана' }; }
     },
-    setVolume: function (id, v) { lk.vol[id] = v; document.querySelectorAll('audio[data-who]').forEach(function (el) { if (el.dataset.who === id) el.volume = v; }); },
+    setVolume: function (id, v) { lk.vol[id] = v; document.querySelectorAll('audio[data-who]').forEach(function (el) { if (el.dataset.who === id) el.volume = effVol(id); }); },
+    setMaster: function (v) { lk.master = v; document.querySelectorAll('audio[data-who]').forEach(function (el) { el.volume = effVol(el.dataset.who); }); },
+    devices: async function () {
+      var out = { audioinput: [], audiooutput: [] };
+      try { var l = await navigator.mediaDevices.enumerateDevices(); l.forEach(function (d) { if (out[d.kind] && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications') out[d.kind].push({ id: d.deviceId, label: d.label }); }); } catch (e) {}
+      return out;
+    },
+    setDevice: async function (kind, id) {
+      lk.dev[kind] = id; if (!lk.room || !id) return { ok: true };
+      try { await lk.room.switchActiveDevice(kind, id); return { ok: true }; } catch (e) { return { ok: false, msg: 'Не удалось переключить устройство' }; }
+    },
     videoEl: function (id, src) { var x = lk.vids[id + '|' + src]; return x ? x.el : null; }
   };
   var prCh = null, prSub = false, prTracked = false, myStatus = 'on', prVoice = null;
