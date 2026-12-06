@@ -17,10 +17,12 @@
 <meta property="og:title" content="HopSpeak">
 <meta property="og:description" content="Бесплатный голосовой и текстовый чат для геймеров">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="preload" href="golos-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400;font-display:swap;src:url("golos-400.woff2") format("woff2")}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:500;font-display:swap;src:url("golos-500.woff2") format("woff2")}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:600;font-display:swap;src:url("golos-600.woff2") format("woff2")}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:700;font-display:swap;src:url("golos-700.woff2") format("woff2")}
 /* Layout: one phone-width column. Tabs in a bar at the bottom (Каналы | Друзья | avatar circle = Профиль | Чаты | Настройки). A channel is a page with voice rooms and text chats; owners get a pencil to edit it. Rooms, chats, settings and editors open as full screens on top.
    Look: flat colours, no gradients or glows, one font family, hairline dividers instead of boxes. Four themes are set with data-theme on <html>; every colour below comes from a token. */
 :root {
