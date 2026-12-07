@@ -2337,6 +2337,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       toggle('noise', 'Шумоподавление', 'Браузер убирает фоновые шумы. Действует со следующего входа в комнату') +
       toggle('agc', 'Автоуровень микрофона', 'Браузер сам выравнивает громкость вашего голоса. Выключите, если звук «качает». Со следующего входа') +
       toggle('echo', 'Эхоподавление', 'Убирает эхо, если звук из колонок попадает в микрофон. В наушниках можно выключить. Со следующего входа') +
+      '<div class="setrow range"><span>Громкость микрофона<b id="vMic">' + (s.micGain == null ? 100 : Math.max(0, Math.min(200, Math.round(+s.micGain) || 0))) + '%</b></span><input type="range" id="rMic" min="0" max="200" step="5" value="' + (s.micGain == null ? 100 : Math.max(0, Math.min(200, Math.round(+s.micGain) || 0))) + '" aria-label="Громкость микрофона"></div>' +
+      '<div class="hintbox" style="margin-top:0">Насколько громко вас слышат другие. 100% без изменений; выше 100% помогает, если вас слышно тихо. Работает сразу, в том числе во время разговора.</div>' +
       '<div class="setrow range"><span>Громкость звука<b id="vVol">' + (s.vol == null ? 100 : Math.max(0, Math.min(100, Math.round(+s.vol) || 0))) + '%</b></span><input type="range" id="rVol" min="0" max="100" value="' + (s.vol == null ? 100 : Math.max(0, Math.min(100, Math.round(+s.vol) || 0))) + '" aria-label="Громкость звука"></div>' +
       '<div class="hintbox" style="margin-top:0">Общая громкость всех участников. Громкость одного человека меняется на его плитке в комнате.</div>' +
       devSel('audioinput', 'micDev', 'Микрофон') + devSel('audiooutput', 'spkDev', 'Устройство вывода звука');
@@ -3311,7 +3313,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (S.joining || S.joined === rid) return;
       if (S.joined) leave();
       S.joining = true; render();
-      HSVoice.connect(rid, function (ev) { voiceEvent(rid, ev); }, { noise: S.set.noise !== false, agc: S.set.agc !== false, echo: S.set.echo !== false, master: (S.set.vol == null ? 100 : S.set.vol) / 100, mic: S.set.micDev || '', spk: S.set.spkDev || '' }).then(function (r) {
+      HSVoice.connect(rid, function (ev) { voiceEvent(rid, ev); }, { noise: S.set.noise !== false, agc: S.set.agc !== false, echo: S.set.echo !== false, master: (S.set.vol == null ? 100 : S.set.vol) / 100, micGain: (S.set.micGain == null ? 100 : Math.max(0, Math.min(200, +S.set.micGain || 0))) / 100, mic: S.set.micDev || '', spk: S.set.spkDev || '' }).then(function (r) {
         S.joining = false;
         if (!r.ok) { toast(r.msg); render(); return; }
         S.joined = rid; S.joinT = Date.now(); S.muted = !!S.set.joinMuted || !!S.set.ptt || !!r.micFail; S.deaf = false; S.pttHeld = false; f.r.call = ['me']; S.vids = []; S.cam = false; S.share = false; S.focus = null; S.rmut = {}; sfx('join'); vpTrack(f.c.id, rid);
@@ -3692,6 +3694,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (id === 'delInput') { S.delText = t.value; var g = $('delGo'); if (g) g.disabled = !(S.delText.trim().toUpperCase() === 'УДАЛИТЬ' && !S.delBusy); }
     else if (id === 'rMic') { S.set.mic = +t.value; $('vMic').textContent = S.set.mic + '%'; persist(); }
     else if (id === 'rSfx') { S.set.sfxVol = +t.value; $('vSfx').textContent = S.set.sfxVol + '%'; persist(); var nowT = Date.now(); if (nowT - (window.__sfxT || 0) > 180) { window.__sfxT = nowT; sfx('in'); } }
+    else if (id === 'rMic') { S.set.micGain = Math.max(0, Math.min(200, +t.value || 0)); $('vMic').textContent = S.set.micGain + '%'; persist(); if (window.HSVoice && HSVoice.setMicGain) HSVoice.setMicGain(S.set.micGain / 100); }
     else if (id === 'rVol') { S.set.vol = +t.value; $('vVol').textContent = S.set.vol + '%'; persist(); if (window.HSVoice && HSVoice.setMaster) HSVoice.setMaster(S.set.vol / 100); }
   });
 
@@ -3835,15 +3838,22 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var TURNSTILE_SITEKEY = '0x4AAAAAAGST0bB60KzZXCj-';
   var POLICY_V = '0.5';
   var $ = function (id) { return document.getElementById(id); };
+  var RECOVERY = /[#&]type=recovery/.test(location.hash || '');
   var db = null, mode = 'guest', capTok = null, capId = null, capLoaded = false, busy = false, note = { t: '', err: false };
   var form = { name: '', email: '', pass: '', ok: false, nick: '' }, pollT = null;
 
   function gateEl() { return $('gate'); }
-  function showGate(on) { gateEl().classList.toggle('on', on); if (on) { drawGate(); if (mode !== 'nick' && mode !== 'consent') setupCaptcha(); } }
+  function showGate(on) { gateEl().classList.toggle('on', on); if (on) { drawGate(); if (mode !== 'nick' && mode !== 'consent' && mode !== 'recover') setupCaptcha(); } }
   function say(t, err) { note = { t: t || '', err: !!err }; var n = $('gNote'); if (n) { n.textContent = note.t; n.className = 'gnote' + (err ? ' err' : ''); } }
 
   function drawGate() {
     var g = gateEl(), need = mode !== 'login';
+    if (mode === 'recover') {
+      g.innerHTML = '<div class="gl">' + (window.LOGO || '').replace('width="44" height="44"', 'width="64" height="64"').replace(/id="m"/g, 'id="gm"').replace('url(#m)', 'url(#gm)') + '</div><h1>Новый пароль</h1><p class="sub">Придумайте пароль не короче 8 символов.</p>' +
+        '<label for="gNewPass">Новый пароль</label><input id="gNewPass" type="password" autocomplete="new-password" value="' + esc2(form.pass) + '">' +
+        '<button class="go" id="gRecover"></button><div class="gnote" id="gNote"></div><button class="lnk" id="gOut">Отмена</button>';
+      say(note.t, note.err); upd(); return;
+    }
     if (mode === 'consent') {
       g.innerHTML = '<div class="gl">' + (window.LOGO || '').replace('width="44" height="44"', 'width="64" height="64"').replace(/id="m"/g, 'id="gm"').replace('url(#m)', 'url(#gm)') + '</div><h1>Одно подтверждение</h1><p class="sub">Перед первым входом нужно принять правила.</p>' +
         '<label class="cb"><input type="checkbox" id="gOk"' + (form.ok ? ' checked' : '') + '><span>Я принимаю <a href="policy.html" target="_blank" rel="noopener">политику конфиденциальности и правила</a>. Мне есть 16 лет, а если нет, родители согласны.</span></label>' +
@@ -3862,7 +3872,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       '<h1>HopSpeak</h1><p class="sub">Голос и чаты для игроков</p>' +
       '<div class="gtabs">' + [['guest', 'Гость'], ['login', 'Вход'], ['signup', 'Регистрация']].map(function (t) { return '<button data-gm="' + t[0] + '" aria-pressed="' + (mode === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (mode !== 'login' ? '<label for="gName">Имя в приложении</label><input id="gName" type="text" maxlength="30" autocomplete="nickname" placeholder="' + (mode === 'guest' ? 'Например, Макс' : 'Как вас называть') + '" value="' + esc2(form.name) + '">' : '') +
-      (mode !== 'guest' ? '<label for="gEmail">Почта</label><input id="gEmail" type="email" autocomplete="email" inputmode="email" value="' + esc2(form.email) + '"><label for="gPass">Пароль' + (mode === 'signup' ? ' (не короче 8 символов)' : '') + '</label><input id="gPass" type="password" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '" value="' + esc2(form.pass) + '">' : '') +
+      (mode !== 'guest' ? '<label for="gEmail">Почта</label><input id="gEmail" type="email" autocomplete="email" inputmode="email" value="' + esc2(form.email) + '"><label for="gPass">Пароль' + (mode === 'signup' ? ' (не короче 8 символов)' : '') + '</label><input id="gPass" type="password" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '" value="' + esc2(form.pass) + '">' + (mode === 'login' ? '<button class="lnk" id="gForgot" type="button">Забыли пароль?</button>' : '') : '') +
       '<div id="gCap"></div>' +
       (need ? '<label class="cb"><input type="checkbox" id="gOk"' + (form.ok ? ' checked' : '') + '><span>Я принимаю <a href="policy.html" target="_blank" rel="noopener">политику конфиденциальности и правила</a>. Мне есть 16 лет, а если нет, родители согласны.</span></label>' : '') +
       '<button class="go" id="gGo"></button><div class="gnote" id="gNote"></div>' +
@@ -3875,6 +3885,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   function upd() {
     if (mode === 'nick') { var nb = $('gNick'); if (nb) { var okn = /^[a-z0-9_]{3,20}$/.test(form.nick); nb.disabled = busy || !okn; nb.textContent = busy ? 'Сохраняем…' : okn ? 'Продолжить' : 'Введите ник'; } return; }
+    if (mode === 'recover') { var rb = $('gRecover'); if (rb) { var okp = form.pass.length >= 8; rb.disabled = busy || !okp; rb.textContent = busy ? 'Сохраняем…' : okp ? 'Сохранить пароль' : 'Не короче 8 символов'; } return; }
     if (mode === 'consent') { var cb2 = $('gConsent'); if (cb2) { cb2.disabled = busy || !form.ok; cb2.textContent = busy ? 'Сохраняем…' : form.ok ? 'Продолжить' : 'Отметьте согласие'; } return; }
     var gg = $('gGoogle'); if (gg) gg.disabled = busy || !db; var gt = $('gTelegram'); if (gt) gt.disabled = busy || !db;
     var b = $('gGo'); if (!b) return;
@@ -3945,6 +3956,28 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var r = await db.auth.signInWithOAuth({ provider: provider, options: { redirectTo: location.origin + location.pathname } });
       if (r.error) throw r.error;
     } catch (e) { busy = false; say(/provider.*not enabled|unsupported provider|custom_provider_not_found|provider.*not found/i.test((e && e.message) || '') ? 'Вход через ' + label + ' пока не включён.' : errText(e), true); upd(); }
+  }
+
+  async function forgot() {
+    if (busy) return;
+    if (form.email.indexOf('@') < 1) { say('Введите почту выше, и мы пришлём ссылку для нового пароля.', true); return; }
+    if (!capTok) { say('Сначала пройдите проверку «я не робот».', true); return; }
+    busy = true; say(''); upd();
+    var tk = capTok; capTok = null;
+    try {
+      var r = await db.auth.resetPasswordForEmail(form.email.trim(), { captchaToken: tk, redirectTo: location.origin + location.pathname });
+      if (r.error) throw r.error;
+      busy = false; say('Если такая почта зарегистрирована, мы отправили на неё письмо со ссылкой. Проверьте и папку «Спам».'); resetCap();
+    } catch (e) { busy = false; say(errText(e), true); resetCap(); }
+  }
+
+  async function saveNewPass() {
+    if (busy || form.pass.length < 8) return; busy = true; say(''); upd();
+    try {
+      var r = await db.auth.updateUser({ password: form.pass });
+      if (r.error) throw r.error;
+      busy = false; form.pass = ''; RECOVERY = false; await afterSignIn();
+    } catch (e) { busy = false; say(errText(e), true); upd(); }
   }
 
   async function saveConsent() {
@@ -4228,6 +4261,52 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (!res.ok || !j || !j.token || !j.url) return { err: 'Сервер не смог выдать пропуск (код ' + res.status + '). Попробуйте позже.' };
     return j;
   }
+  /* MICGAIN-START */
+  /* Громкость микрофона: звук с микрофона проходит через усилитель и мягкий ограничитель (чтобы при 200% не хрипело), потом уходит в комнату. */
+  function makeMicGain(initial) {
+    var ctx = null, own = false, src = null, gain = null, lim = null, dest = null, cur = initial;
+    var proc = {
+      name: 'hs-mic-gain', processedTrack: undefined,
+      init: async function (o) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        ctx = o.audioContext || null; own = false;
+        if (!ctx) { ctx = new AC(); own = true; }
+        try { if (ctx.state === 'suspended') await ctx.resume(); } catch (e) {}
+        src = ctx.createMediaStreamSource(new MediaStream([o.track]));
+        gain = ctx.createGain(); gain.gain.value = cur;
+        lim = ctx.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.1;
+        dest = ctx.createMediaStreamDestination();
+        src.connect(gain); gain.connect(lim); lim.connect(dest);
+        proc.processedTrack = dest.stream.getAudioTracks()[0];
+      },
+      restart: async function (o) { await proc.destroy(); await proc.init(o); },
+      destroy: async function () {
+        try { src && src.disconnect(); gain && gain.disconnect(); lim && lim.disconnect(); } catch (e) {}
+        src = gain = lim = dest = null; proc.processedTrack = undefined;
+        if (own && ctx) { try { await ctx.close(); } catch (e) {} ctx = null; }
+      },
+      setGain: function (v) { cur = v; if (gain && ctx) { try { gain.gain.setTargetAtTime(v, ctx.currentTime, 0.015); } catch (e) { gain.gain.value = v; } } }
+    };
+    return proc;
+  }
+  /* MICGAIN-END */
+  async function applyMicGain() {
+    try {
+      var room = lk.room; if (!room) return;
+      var pub = room.localParticipant.getTrackPublication && room.localParticipant.getTrackPublication('microphone');
+      var tr = pub && pub.audioTrack; if (!tr || !tr.setProcessor) return;
+      var v = Math.max(0, Math.min(2, +lk.micGain)); if (isNaN(v)) v = 1;
+      if (!lk.proc) {
+        if (v === 1) return;
+        if (!tr.audioContext && tr.setAudioContext) {
+          if (!lk.actx) { var AC = window.AudioContext || window.webkitAudioContext; lk.actx = new AC(); }
+          try { if (lk.actx.state === 'suspended') await lk.actx.resume(); } catch (e2) {}
+          tr.setAudioContext(lk.actx);
+        }
+        var pr = makeMicGain(v); await tr.setProcessor(pr); lk.proc = pr; }
+      lk.proc.setGain(v);
+    } catch (e) { lk.proc = null; }
+  }
   window.HSVoice = {
     connect: async function (rid, cb, opts) {
       opts = opts || {};
@@ -4276,19 +4355,21 @@ function hmark() { /* маленький знак HopSpeak в заголовка
           emit();
         })
         .on(L.RoomEvent.TrackUnsubscribed, function (track) { try { track.detach().forEach(function (el) { el.remove(); }); } catch (e) {} dropVid(track); emit(); })
-        .on(L.RoomEvent.LocalTrackPublished, function (pub) { addVid(pub.track, room.localParticipant.identity, srcOf(pub)); emit(); })
+        .on(L.RoomEvent.LocalTrackPublished, function (pub) { addVid(pub.track, room.localParticipant.identity, srcOf(pub)); if (pub && pub.source === 'microphone') { lk.proc = null; applyMicGain(); } emit(); })
         .on(L.RoomEvent.LocalTrackUnpublished, function (pub) { dropVid(pub.track); emit(); })
         .on(L.RoomEvent.Disconnected, function () { if (lk.room === room) { lk.room = null; lk.vids = {}; cb({ ended: true }); } });
       try { await room.connect(t.url, t.token); } catch (e) { return { ok: false, msg: 'Не удалось подключиться к голосу. Проверьте интернет и отключите VPN.' }; }
-      lk.room = room; lk.deaf = false; lk.master = opts.master == null ? 1 : opts.master; lk.dev = { audioinput: opts.mic || '', audiooutput: opts.spk || '' };
+      lk.room = room; lk.proc = null; lk.micGain = opts.micGain == null ? 1 : opts.micGain; lk.deaf = false; lk.master = opts.master == null ? 1 : opts.master; lk.dev = { audioinput: opts.mic || '', audiooutput: opts.spk || '' };
       try { await room.startAudio(); } catch (e) {}
       var micFail = false;
       try { await room.localParticipant.setMicrophoneEnabled(true); } catch (e) { micFail = true; }
+      await applyMicGain();
       ['audioinput', 'audiooutput'].forEach(function (k) { if (lk.dev[k]) { try { room.switchActiveDevice(k, lk.dev[k]).catch(function () {}); } catch (e) {} } });
       emit();
       return { ok: true, micFail: micFail };
     },
-    disconnect: function () { var r = lk.room; lk.room = null; lk.vids = {}; try { r && r.disconnect(); } catch (e) {} document.querySelectorAll('audio[data-lk]').forEach(function (el) { el.remove(); }); },
+    disconnect: function () { var r = lk.room; lk.room = null; lk.vids = {}; lk.proc = null; try { lk.actx && lk.actx.close(); } catch (e) {} lk.actx = null; try { r && r.disconnect(); } catch (e) {} document.querySelectorAll('audio[data-lk]').forEach(function (el) { el.remove(); }); },
+    setMicGain: function (v) { lk.micGain = v; applyMicGain(); },
     setMic: function (on) { try { lk.room && lk.room.localParticipant.setMicrophoneEnabled(!!on).catch(function () {}); } catch (e) {} },
     deafen: function (on) { lk.deaf = !!on; document.querySelectorAll('audio[data-lk]').forEach(function (el) { el.muted = !!on; }); },
     setCamera: async function (on) {
@@ -4641,6 +4722,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (b.id === 'gGoogle') oauthLogin('google', 'Google');
     else if (b.id === 'gTelegram') oauthLogin('custom:telegram', 'Telegram');
     else if (b.id === 'gConsent') saveConsent();
+    else if (b.id === 'gForgot') forgot();
+    else if (b.id === 'gRecover') saveNewPass();
     else if (b.id === 'gOut') HSAuth.logout();
   });
   document.addEventListener('input', function (e) {
@@ -4648,7 +4731,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (id === 'gNickIn') { var nv = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); e.target.value = nv; form.nick = nv; }
     else if (id === 'gName') form.name = e.target.value;
     else if (id === 'gEmail') form.email = e.target.value;
-    else if (id === 'gPass') form.pass = e.target.value;
+    else if (id === 'gPass' || id === 'gNewPass') form.pass = e.target.value;
     else if (id === 'gOk') form.ok = e.target.checked; else return;
     upd();
   });
@@ -4656,8 +4739,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   if (!window.supabase) { showGate(true); say('Не загрузилась библиотека входа. Проверьте интернет или отключите VPN.', true); return; }
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  db.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') { if (window.HSApp) HSApp.setUser(null); showGate(true); } });
-  db.auth.getSession().then(function (r) { if (r.data && r.data.session) afterSignIn(); else showGate(true); }).catch(function () { showGate(true); });
+  db.auth.onAuthStateChange(function (ev) {
+    if (ev === 'SIGNED_OUT') { if (window.HSApp) HSApp.setUser(null); showGate(true); }
+    else if (ev === 'PASSWORD_RECOVERY') { RECOVERY = true; mode = 'recover'; form.pass = ''; note = { t: '', err: false }; showGate(true); }
+  });
+  db.auth.getSession().then(function (r) { if (RECOVERY && r.data && r.data.session) { mode = 'recover'; form.pass = ''; showGate(true); } else if (r.data && r.data.session) afterSignIn(); else showGate(true); }).catch(function () { showGate(true); });
   gateEl().classList.add('on');   // пока проверяем сессию, приложение закрыто
 })();
 </script>
