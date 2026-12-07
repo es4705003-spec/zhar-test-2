@@ -184,14 +184,14 @@ window.__PCS = [];
   window.RTCPeerConnection = class extends O { constructor() { super(...arguments); window.__PCS.push(this); } };
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="vendor-supabase-2.45.4.js"></script>
 <script>
 (function () {
   var SUPABASE_URL = 'https://wscupvqkhspeajdcgjus.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_ZDtjYcn8F3O2K_HMTLDnIQ_tWc5yxxC';
   var TURNSTILE_SITEKEY = '0x4AAAAAAGST0bB60KzZXCj-';
   var FN_NAMES = ['livekit-token', 'smart-endpoint'];   // адрес функции пропусков (slug), пробуем по очереди
-  var LK_SDK = ['https://cdn.jsdelivr.net/npm/livekit-client@2.15.13/dist/livekit-client.umd.min.js', 'https://unpkg.com/livekit-client@2.15.13/dist/livekit-client.umd.min.js'];
+  var LK_SDK = ['vendor-livekit-2.15.13.js'];
 
   var $ = function (id) { return document.getElementById(id); };
   var t0 = Date.now(), logLines = [], db = null, me = null, myName = '', code = '';
@@ -213,7 +213,7 @@ window.__PCS = [];
   /* ---------- загрузка библиотек ---------- */
   function loadScript(src) { return new Promise(function (ok, fail) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { fail(new Error(src)); }; document.head.appendChild(s); }); }
   async function loadSdk() {
-    for (var i = 0; i < LK_SDK.length; i++) { try { await loadScript(LK_SDK[i]); if (window.LivekitClient) { L('Библиотека голоса загружена (' + new URL(LK_SDK[i]).host + ')'); return true; } } catch (e) { L('Библиотека не загрузилась: ' + e.message); } }
+    for (var i = 0; i < LK_SDK.length; i++) { try { await loadScript(LK_SDK[i]); if (window.LivekitClient) { L('Библиотека голоса загружена (' + new URL(LK_SDK[i], location.href).host + ')'); return true; } } catch (e) { L('Библиотека не загрузилась: ' + e.message); } }
     return false;
   }
 

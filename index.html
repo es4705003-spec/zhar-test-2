@@ -1090,6 +1090,27 @@ button.stat { border: 0; color: inherit; font: inherit; cursor: pointer; width: 
 .dot:not(.off) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 60%, transparent); }
 .udot { width: 10px; height: 10px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 25%, transparent); }
 .sdot { width: 10px; height: 10px; }
+/* ===== Круглые аватарки людей (каналы и комнаты остаются угловатыми) ===== */
+.av, .pf-av, .cam-a, .stack .more, .whorow .wmore, .tile .tav, .pt .ring .av { border-radius: 50%; clip-path: none; }
+.av::before, .av::after { content: none; }
+.av.frm-santa::before, .av.frm-santa::after { content: ""; }
+.av.frm-santa::before { border-radius: 50%; clip-path: none; -webkit-mask: radial-gradient(circle farthest-side, transparent 86%, #000 87%); mask: radial-gradient(circle farthest-side, transparent 86%, #000 87%); }
+.pf-av { border-radius: 50%; }
+@media (max-width: 899px) {
+  .tabbar .center button, .tabbar .center button[aria-selected="true"] { border-radius: 50%; clip-path: none; padding: 3px; }
+  .tabbar .center button::before, .tabbar .center button::after { content: none; }
+}
+@media (min-width: 900px) { .tabbar .center button .av { width: 38px; height: 38px; } }
+/* ===== Круглые значки каналов, комнат и чатов ===== */
+.emblem, .ri, .row .ri, .rrow .ri, .chan-hero .emblem, .ed-emb .emblem, .room-hero .emblem, .redit .ri, .tgcard .ti { border-radius: 50%; clip-path: none; }
+.emblem::before, .emblem::after, .ri::before, .ri::after { content: none; }
+/* ===== Вход через Google ===== */
+.gate .gor { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; color: var(--muted); font-size: 13px; }
+.gate .gor::before, .gate .gor::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.gate .gg { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.gate .gg:hover:not(:disabled) { border-color: var(--main); }
+.gate .gg:disabled { opacity: .55; cursor: default; }
+.gate .gg + .gg { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -1101,7 +1122,7 @@ button.stat { border: 0; color: inherit; font: inherit; cursor: pointer; width: 
   <div class="gate" id="gate" role="dialog" aria-label="Вход в HopSpeak"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="vendor-supabase-2.45.4.js"></script>
 <script>
 var LOGO = '<svg width="44" height="44" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M22 18V36M40 18V36M22 31A9 9 0 0 1 40 31" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="12" r="10" fill="#000"/></mask>\n<g mask="url(#m)"><rect x="6" y="8" width="50" height="38" rx="14" style="fill:var(--main)"/><path d="M13 42L11 58L30 44Z" style="fill:var(--main)"/></g>\n<circle cx="52" cy="12" r="7" style="fill:var(--hi)"/></svg>';
 function setFavicon() { /* значок вкладки в цветах выбранной темы */
@@ -1276,6 +1297,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var list = c.rooms.filter(function (r) { return r.kind === 'chat' && canEnter(c, r); }); if (!list.length) return null;
     var want = S.side && S.side[cid]; return list.filter(function (r) { return r.id === want; })[0] || list[0];
   }
+  /* канал текущего экрана: на ПК слева канал, а справа может быть выбрана комната, тогда S.sub.id это id комнаты */
+  function subCh() { var q = S.sub; if (!q) return null; if (q.type === 'room' || q.type === 'chatroom') { var f = findRoom(q.id); return f ? f.c : null; } return chById(q.id); }
   function dualCid() {
     if (window.innerWidth < SPLIT_W || !S.sub || S.boot) return null;
     var t = S.sub.type;
@@ -3437,13 +3460,13 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'closeSearch') { S.search = false; S.q = ''; render(); }
     else if (a === 'bell') { S.sub = { type: 'notifs' }; render(); }
     else if (a === 'newChannel') { openChannelEditor(null); render(); }
-    else if (a === 'editChannel') { openChannelEditor(chById(S.sub.id)); render(); }
+    else if (a === 'editChannel') { var ec = subCh(); if (ec) { openChannelEditor(ec); render(); } }
     else if (a === 'addVoice') { S.cd.rooms.push(draftRoom('voice', 'Новая комната')); render(); }
     else if (a === 'addChat') { S.cd.rooms.push(draftRoom('chat', 'Новый чат')); render(); }
     else if (a === 'saveChannel') { if (S.saving) return; var sr = saveChannel(); if (sr !== 'async') render(); }
-    else if (a === 'joinChannel') { var jc2 = chById(S.sub.id); if (jc2.real) joinReal(jc2); else { jc2.mine = true; jc2.members++; render(); toast('Вы вступили в «' + jc2.name + '»'); } }
+    else if (a === 'joinChannel') { var jc2 = subCh(); if (!jc2) return; if (jc2.real) joinReal(jc2); else { jc2.mine = true; jc2.members++; render(); toast('Вы вступили в «' + jc2.name + '»'); } }
     else if (a === 'chAvDel') { setChanAvatar(null); }
-    else if (a === 'shareChan') { var sc = chById(S.sub.id); if (sc) copyOrShare(baseUrl() + '#c=' + sc.handle, 'Канал «' + sc.name + '» в HopSpeak'); }
+    else if (a === 'shareChan') { var sc = subCh(); if (sc) copyOrShare(baseUrl() + '#c=' + sc.handle, 'Канал «' + sc.name + '» в HopSpeak'); }
     else if (a === 'shareMe') { if (S.me.nick) copyOrShare(baseUrl() + '#u=' + S.me.nick, S.me.name + ' в HopSpeak'); }
     else if (a === 'pAdd') {
       var pp0 = P[d.pid]; if (!pp0 || !realOn()) return;
@@ -3459,7 +3482,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     }
     else if (a === 'cpub') { S.cd.isPublic = !(S.cd.isPublic !== false); render(); }
     else if (a === 'cdel') { if (!S.cd.delAsk) { S.cd.delAsk = true; render(); } else deleteReal(S.cd); }
-    else if (a === 'leaveChannel') { var lc = chById(S.sub.id); if (S.leaveAsk !== lc.id) { S.leaveAsk = lc.id; render(); } else leaveReal(lc); }
+    else if (a === 'leaveChannel') { var lc = subCh(); if (!lc) return; if (S.leaveAsk !== lc.id) { S.leaveAsk = lc.id; render(); } else leaveReal(lc); }
     else if (a === 'reqInvite') { toast('Попросите владельца канала добавить вас в эту комнату'); }
     else if (a === 'reqWrite') { toast('Попросите владельца канала разрешить вам писать'); }
     else if (a === 'editProfile') { S.draft = Object.assign({}, S.me); S.err = ''; S.sub = { type: 'edit' }; render(); }
@@ -3557,7 +3580,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (a === 'vsTab') { S.vtab = d.t; render(); }
     else if (a === 'vsChat') { var cid0 = S.sub && S.sub.type === 'room' ? findRoom(S.sub.id).c.id : null; if (cid0) { S.side = S.side || {}; S.side[cid0] = d.r; S.vtab = 'chat'; render(); if (window.HSData) HSData.refresh(); } }
     else if (a === 'goCustom') { S.sub = { type: 'custom' }; render(); }
-    else if (a === 'chanMembers') { MG.open = MG.ask = null; MG.loaded = false; S.sub = { type: 'members', id: S.sub.id }; render(); }
+    else if (a === 'chanMembers') { MG.open = MG.ask = null; MG.loaded = false; var mc = subCh(); if (!mc) return; S.sub = { type: 'members', id: mc.id }; render(); }
     else if (a === 'chanList') { S.sub = null; render(); }
     else if (a === 'mentPick') {
       var mi = $('msgInput'); if (mi) { var ps = mi.selectionStart == null ? mi.value.length : mi.selectionStart; var bf = mi.value.slice(0, ps).replace(/@[a-z0-9_]*$/i, '@' + d.nick + ' '); mi.value = bf + mi.value.slice(ps); mi.focus(); mi.setSelectionRange(bf.length, bf.length); }
@@ -3810,17 +3833,23 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var AV_PATH = /^(users|channels)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]{1,80}$/;   // только наши пути из хранилища: защита от подмены значения в базе
   var SUPABASE_KEY = 'sb_publishable_ZDtjYcn8F3O2K_HMTLDnIQ_tWc5yxxC';
   var TURNSTILE_SITEKEY = '0x4AAAAAAGST0bB60KzZXCj-';
-  var POLICY_V = '0.2';
+  var POLICY_V = '0.5';
   var $ = function (id) { return document.getElementById(id); };
   var db = null, mode = 'guest', capTok = null, capId = null, capLoaded = false, busy = false, note = { t: '', err: false };
   var form = { name: '', email: '', pass: '', ok: false, nick: '' }, pollT = null;
 
   function gateEl() { return $('gate'); }
-  function showGate(on) { gateEl().classList.toggle('on', on); if (on) { drawGate(); if (mode !== 'nick') setupCaptcha(); } }
+  function showGate(on) { gateEl().classList.toggle('on', on); if (on) { drawGate(); if (mode !== 'nick' && mode !== 'consent') setupCaptcha(); } }
   function say(t, err) { note = { t: t || '', err: !!err }; var n = $('gNote'); if (n) { n.textContent = note.t; n.className = 'gnote' + (err ? ' err' : ''); } }
 
   function drawGate() {
     var g = gateEl(), need = mode !== 'login';
+    if (mode === 'consent') {
+      g.innerHTML = '<div class="gl">' + (window.LOGO || '').replace('width="44" height="44"', 'width="64" height="64"').replace(/id="m"/g, 'id="gm"').replace('url(#m)', 'url(#gm)') + '</div><h1>Одно подтверждение</h1><p class="sub">Перед первым входом нужно принять правила.</p>' +
+        '<label class="cb"><input type="checkbox" id="gOk"' + (form.ok ? ' checked' : '') + '><span>Я принимаю <a href="policy.html" target="_blank" rel="noopener">политику конфиденциальности и правила</a>. Мне есть 16 лет, а если нет, родители согласны.</span></label>' +
+        '<button class="go" id="gConsent"></button><div class="gnote" id="gNote"></div><button class="lnk" id="gOut">Выйти из аккаунта</button>';
+      say(note.t, note.err); upd(); return;
+    }
     if (mode === 'nick') {
       g.innerHTML = '<div class="gl">' + (window.LOGO || '').replace('width="44" height="44"', 'width="64" height="64"').replace(/id="m"/g, 'id="gm"').replace('url(#m)', 'url(#gm)') + '</div><h1>Придумайте ник</h1><p class="sub">По нику вас найдут друзья. Его можно будет сменить в профиле.</p>' +
         '<label for="gNickIn">Ник (a–z, цифры и _, 3–20 символов)</label><input id="gNickIn" type="text" maxlength="20" autocapitalize="none" autocomplete="off" value="' + esc2(form.nick) + '">' +
@@ -3837,6 +3866,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       '<div id="gCap"></div>' +
       (need ? '<label class="cb"><input type="checkbox" id="gOk"' + (form.ok ? ' checked' : '') + '><span>Я принимаю <a href="policy.html" target="_blank" rel="noopener">политику конфиденциальности и правила</a>. Мне есть 16 лет, а если нет, родители согласны.</span></label>' : '') +
       '<button class="go" id="gGo"></button><div class="gnote" id="gNote"></div>' +
+      (mode !== 'guest' ? '<div class="gor"><span>или</span></div><button class="gg" id="gGoogle" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Продолжить через Google</button>' + '<button class="gg" id="gTelegram" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#29A9EB"/><path fill="#fff" d="M11 23.4 36.6 13.5c1.2-.5 2.3.3 1.9 2L34.200 35.600c-.3 1.200-1.100 1.500-2.100.900l-5.800-4.300-2.800 2.700c-.3.300-.6.600-1.200.600l.4-6L33.300 19c.5-.4-.1-.7-.7-.3L19.100 27.400l-5.800-1.800c-1.300-.4-1.300-1.300.3-1.900z"/></svg>Продолжить через Telegram</button>' : '') +
       (mode === 'guest' ? '<p class="gnote">Гость живёт 30 дней и видит только то, куда его пригласили. Постоянный аккаунт — через «Регистрацию».</p>' : '');
     say(note.t, note.err); upd();
     if (capLoaded) renderCap();
@@ -3845,6 +3875,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   function upd() {
     if (mode === 'nick') { var nb = $('gNick'); if (nb) { var okn = /^[a-z0-9_]{3,20}$/.test(form.nick); nb.disabled = busy || !okn; nb.textContent = busy ? 'Сохраняем…' : okn ? 'Продолжить' : 'Введите ник'; } return; }
+    if (mode === 'consent') { var cb2 = $('gConsent'); if (cb2) { cb2.disabled = busy || !form.ok; cb2.textContent = busy ? 'Сохраняем…' : form.ok ? 'Продолжить' : 'Отметьте согласие'; } return; }
+    var gg = $('gGoogle'); if (gg) gg.disabled = busy || !db; var gt = $('gTelegram'); if (gt) gt.disabled = busy || !db;
     var b = $('gGo'); if (!b) return;
     var need = mode !== 'login';
     var fieldsOk = mode === 'guest' ? true : (form.email.indexOf('@') > 0 && form.pass.length >= (mode === 'signup' ? 8 : 1));
@@ -3907,11 +3939,30 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     } catch (e) { busy = false; say(errText(e), true); resetCap(); }
   }
 
+  async function oauthLogin(provider, label) {
+    if (busy || !db) return; busy = true; say(''); upd();
+    try {
+      var r = await db.auth.signInWithOAuth({ provider: provider, options: { redirectTo: location.origin + location.pathname } });
+      if (r.error) throw r.error;
+    } catch (e) { busy = false; say(/provider.*not enabled|unsupported provider|custom_provider_not_found|provider.*not found/i.test((e && e.message) || '') ? 'Вход через ' + label + ' пока не включён.' : errText(e), true); upd(); }
+  }
+
+  async function saveConsent() {
+    if (busy || !form.ok) return; busy = true; say(''); upd();
+    try {
+      var r = await db.auth.updateUser({ data: { consent_at: new Date().toISOString(), policy_v: POLICY_V } });
+      if (r.error) throw r.error;
+      try { localStorage.setItem('hs.consent', JSON.stringify({ v: POLICY_V, at: new Date().toISOString() })); } catch (e) {}
+      busy = false; await afterSignIn();
+    } catch (e) { busy = false; say(errText(e), true); upd(); }
+  }
+
   async function afterSignIn() {
     var s = await db.auth.getSession(), u = s.data && s.data.session && s.data.session.user;
     if (!u) { mode = 'guest'; showGate(true); return; }
     var name = '', nick = null;
     try { var p = await db.from('profiles').select('name,nick').eq('id', u.id).maybeSingle(); name = p.data && p.data.name || ''; nick = p.data ? p.data.nick : null; } catch (e) {}
+    if (!u.is_anonymous && !(u.user_metadata && u.user_metadata.consent_at)) { mode = 'consent'; form.ok = false; note = { t: '', err: false }; showGate(true); return; }
     if (!u.is_anonymous && !nick) { mode = 'nick'; form.nick = ''; form.name = name === 'Игрок' ? '' : name; note = { t: '', err: false }; showGate(true); return; }
     mode = 'guest';
     showGate(false);
@@ -4143,7 +4194,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return { ok: false, msg: dbErr(e) };
   }
   /* ---------- голос в комнатах каналов (LiveKit) ---------- */
-  var LK_SDK = ['https://cdn.jsdelivr.net/npm/livekit-client@2.15.13/dist/livekit-client.umd.min.js', 'https://unpkg.com/livekit-client@2.15.13/dist/livekit-client.umd.min.js'];
+  var LK_SDK = ['vendor-livekit-2.15.13.js'];
   var FN_NAMES = ['livekit-token', 'smart-endpoint'];
   var lk = { room: null, deaf: false, sdk: null, vids: {}, vol: {}, master: 1, dev: {} };
   var effVol = function (id) { var v = lk.vol[id]; return Math.max(0, Math.min(1, (v == null ? 1 : v) * lk.master)); };
@@ -4587,6 +4638,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (b.dataset.gm) { mode = b.dataset.gm; say(''); drawGate(); }
     else if (b.id === 'gGo') submit();
     else if (b.id === 'gNick') saveNick();
+    else if (b.id === 'gGoogle') oauthLogin('google', 'Google');
+    else if (b.id === 'gTelegram') oauthLogin('custom:telegram', 'Telegram');
+    else if (b.id === 'gConsent') saveConsent();
     else if (b.id === 'gOut') HSAuth.logout();
   });
   document.addEventListener('input', function (e) {
