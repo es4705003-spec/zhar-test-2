@@ -780,6 +780,9 @@ a.setrow small { text-decoration: none; display: block; }
 .whorow .wa:first-child { margin-left: 0; }
 .whorow .wa .av { width: 48px; height: 48px; font-size: 19px; }
 .whorow .wmore { margin-left: 4px; min-width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--card2); font-weight: 700; box-shadow: 0 0 0 3px var(--bg); }
+.invb { width: 36px; height: 36px; display: grid; place-items: center; flex: none; margin-left: 8px; color: var(--hi); background: var(--card2); }
+.invb svg { width: 22px; height: 22px; }
+.invb:hover { color: var(--fg); }
 .calltime { margin-left: auto; padding: 5px 14px 5px 10px; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; background: var(--card2); clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 .vdock { gap: 10px; flex-wrap: wrap; padding: 10px 0 16px; }
 .dk { --cut: 12px; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 60px; height: 60px; padding: 0 10px; color: var(--fg); background: var(--card2); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
@@ -1159,7 +1162,28 @@ button.stat { border: 0; color: inherit; font: inherit; cursor: pointer; width: 
   .stage .tiles:has(.tile:only-child) { max-width: none; }
   .tname { font-size: 15px; }
 }
+.stage .tiles.fit:not(.hasfoc) { flex: none; width: 100%; max-width: none; max-height: none; margin: 0; }
+.stage .tiles.fit:not(.hasfoc) .tile { aspect-ratio: auto; min-height: 0; }
+.setrow.range select { appearance: none; -webkit-appearance: none; width: 100%; height: 46px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: 0; background-color: var(--card); color: var(--fg); font: inherit; font-weight: 500; text-overflow: ellipsis; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23ffc933' stroke-width='2.2' stroke-linecap='square'%3E%3Cpath d='M2 5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
+.setrow.range select:focus-visible { outline: none; border-color: var(--hi); }
+.setrow.range select option { background: var(--card); color: var(--fg); }
+.sfxg { margin: 4px 0 14px; }
+.sg { border-bottom: 1px solid var(--line); }
+.sgh { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 2px; text-align: left; }
+.sgh small { display: block; color: var(--muted); font-size: 12px; }
+.sgh svg { width: 18px; height: 18px; flex: none; transition: transform .15s; color: var(--muted); }
+.sg.open .sgh svg { transform: rotate(90deg); }
+.sg .sfxtest { padding: 0 0 12px; }
 @media (prefers-reduced-motion: reduce) { .tile.speaking .tav .av, .teq i { animation: none; } .teq i { height: 16px; } }
+
+/* игры в каналах */
+.gtags { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.gtags i { font-style: normal; font-size: 11.5px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 5px; background: color-mix(in srgb, var(--hi) 16%, var(--card2)); color: var(--fg); white-space: nowrap; }
+.gtags i.more { background: var(--card2); color: var(--muted); }
+.gtags.big { justify-content: center; margin-top: 10px; }
+.gtags.big i { font-size: 12.5px; padding: 6px 10px; }
+.gfilter { padding: 0 0 10px; }
+.gall { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -1244,6 +1268,12 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   };
   var FRIENDS = Object.keys(P).filter(function (k) { return P[k].friend; });
   Object.keys(P).forEach(function (k) { P[k].nick = k; });
+  var GAMES = [['minecraft', 'Minecraft'], ['cs2', 'CS2'], ['dota2', 'Dota 2'], ['valorant', 'Valorant'], ['fortnite', 'Fortnite'], ['roblox', 'Roblox'], ['gta', 'GTA V'], ['apex', 'Apex Legends'], ['lol', 'League of Legends'], ['genshin', 'Genshin Impact'],
+    ['rust', 'Rust'], ['terraria', 'Terraria'], ['amongus', 'Among Us'], ['wot', 'World of Tanks'], ['brawl', 'Brawl Stars'], ['pubg', 'PUBG'], ['cod', 'Call of Duty'], ['ow2', 'Overwatch 2'], ['rocket', 'Rocket League'], ['fc', 'EA FC'],
+    ['wow', 'World of Warcraft'], ['lethal', 'Lethal Company'], ['palworld', 'Palworld'], ['helldivers', 'Helldivers 2'], ['r6', 'Rainbow Six Siege'], ['tarkov', 'Escape from Tarkov'], ['mlbb', 'Mobile Legends'], ['standoff2', 'Standoff 2'], ['other', 'Другая игра']];
+  var GNAME = {}; GAMES.forEach(function (g) { GNAME[g[0]] = g[1]; });
+  function gamesOf(c) { return (c && c.games || []).filter(function (g) { return GNAME[g]; }); }
+  function gamesTags(c, max) { var gs = gamesOf(c); if (!gs.length) return ''; var sh = gs.slice(0, max || 3); return '<span class="gtags">' + sh.map(function (g) { return '<i>' + esc(GNAME[g]) + '</i>'; }).join('') + (gs.length > sh.length ? '<i class="more">+' + (gs.length - sh.length) + '</i>' : '') + '</span>'; }
   var COLORS = [['var(--p1)', 'var(--p1)'], ['var(--p2)', 'var(--p2)'], ['var(--p3)', 'var(--p3)'], ['var(--p4)', 'var(--p4)'], ['var(--p5)', 'var(--p5)']];
   var BANNERS = [['var(--p3)', 'var(--p3)'], ['var(--p1)', 'var(--p1)'], ['var(--p5)', 'var(--p5)'], ['var(--p2)', 'var(--p2)'], ['var(--p4)', 'var(--p4)']];
 
@@ -1312,7 +1342,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 
   var S = {
     tab: 'channels', sub: null,
-    search: false, q: '',
+    search: false, q: '', gf: [],
     filter: 'all',
     joined: null, muted: false, deaf: false,
     speaking: {},
@@ -1423,7 +1453,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (opts.join) right = c.mine ? '<span class="joined-sm">Вы в канале</span>' : '<span class="join-sm" data-join="' + c.id + '" role="button" tabindex="0">Вступить</span>';
     else if (un) right = '<span class="badge">' + un + '</span>';
     return '<button class="card' + (live ? ' live' : '') + '" data-chan="' + c.id + '">' + emblem(c) +
-      '<span class="info"><span class="nm">' + esc(c.name) + (c.owner ? '<span class="tag">ваш</span>' : '') + '</span><span class="sub">' + sub + '</span>' + stackHtml(callUsers(c)) + '</span>' + right + '</button>';
+      '<span class="info"><span class="nm">' + esc(c.name) + (c.owner ? '<span class="tag">ваш</span>' : '') + '</span><span class="sub">' + sub + '</span>' + gamesTags(c, 3) + stackHtml(callUsers(c)) + '</span>' + right + '</button>';
   }
   function channelsBody() {
     var mine = CH.filter(function (c) { return c.mine; });
@@ -1437,18 +1467,26 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function searchResults() {
     var q = S.q.trim().toLowerCase().replace(/^@/, '');
-    var match = function (c) { return !q || c.name.toLowerCase().indexOf(q) > -1 || c.handle.indexOf(q) > -1; };
+    var gf = S.gf || [];
+    var match = function (c) { return (!q || c.name.toLowerCase().indexOf(q) > -1 || c.handle.indexOf(q) > -1 || gamesOf(c).some(function (g) { return GNAME[g].toLowerCase().indexOf(q) > -1; })) && (!gf.length || gamesOf(c).some(function (g) { return gf.indexOf(g) > -1; })); };
     var mine = CH.filter(function (c) { return c.mine && match(c); });
     var open = CH.filter(function (c) { return !c.mine && match(c); });
     var h = '';
     if (mine.length) { h += '<div class="sect">Ваши каналы</div>'; mine.forEach(function (c) { h += channelCard(c); }); }
     if (open.length) { h += '<div class="sect">' + (q ? 'Открытые каналы' : 'Рекомендуем') + '</div>'; open.forEach(function (c) { h += channelCard(c, { join: true }); }); }
-    if (!mine.length && !open.length) h = '<div class="empty">Ничего не нашлось по запросу «' + esc(S.q) + '».<br>Попробуйте другое название или @ник.</div>';
+    if (!mine.length && !open.length) h = '<div class="empty">Ничего не нашлось' + (q ? ' по запросу «' + esc(S.q) + '»' : '') + (gf.length ? ' среди выбранных игр' : '') + '.<br>Попробуйте другое название, @ник или другие игры.</div>';
     return h;
+  }
+  function gameFilterHtml() {
+    var cnt = {}; CH.forEach(function (c) { gamesOf(c).forEach(function (g) { cnt[g] = (cnt[g] || 0) + 1; }); });
+    var list = GAMES.filter(function (g) { return cnt[g[0]] || (S.gf || []).indexOf(g[0]) > -1; }).sort(function (a, b) { return (cnt[b[0]] || 0) - (cnt[a[0]] || 0); });
+    if (!list.length) return '';
+    return '<div class="chips gfilter" role="group" aria-label="Фильтр по играм">' + ((S.gf || []).length ? '<button class="chip" data-act="gfClear">Сбросить</button>' : '') +
+      list.map(function (g) { return '<button class="chip" data-gf="' + g[0] + '" aria-pressed="' + ((S.gf || []).indexOf(g[0]) > -1) + '">' + esc(g[1]) + (cnt[g[0]] ? ' · ' + cnt[g[0]] : '') + '</button>'; }).join('') + '</div>';
   }
   function screenChannels() {
     if (S.search) {
-      return '<div class="searchrow"><label>' + I.search + '<input id="qInput" type="text" autocomplete="off" placeholder="Название или @ник канала" aria-label="Поиск каналов" value="' + esc(S.q) + '"></label><button class="link-btn" data-act="closeSearch">Отмена</button></div><div class="scroll" id="results">' + searchResults() + '</div>';
+      return '<div class="searchrow"><label>' + I.search + '<input id="qInput" type="text" autocomplete="off" placeholder="Название, @ник или игра" aria-label="Поиск каналов" value="' + esc(S.q) + '"></label><button class="link-btn" data-act="closeSearch">Отмена</button></div>' + gameFilterHtml() + '<div class="scroll" id="results">' + searchResults() + '</div>';
     }
     return '<div class="top"><h1>' + hmark() + 'Каналы</h1><div class="hbtns">' + bellBtn() + '</div></div>' +
       '<div class="srow"><button class="sbar" data-act="openSearch">' + I.search + 'Поиск каналов</button><button class="plus" data-act="newChannel" aria-label="Создать канал">' + I.plus + '</button></div>' +
@@ -1471,6 +1509,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       ((c.owner || c.isAdmin) ? '<button class="gear" data-act="editChannel" aria-label="Редактировать канал">' + I.pencil + '</button>' : '') + '</div>';
     h += '<div class="scroll"><div class="chan-hero">' + emblem(c) + '<h2>' + esc(c.name) + '</h2><p class="hd">@' + esc(c.handle) + '</p>' +
       (c.desc ? '<p class="ds">' + esc(c.desc) + '</p>' : '') +
+      (gamesOf(c).length ? '<div class="gtags big">' + gamesOf(c).map(function (g) { return '<i>' + esc(GNAME[g]) + '</i>'; }).join('') + '</div>' : '') +
       '<div class="meta">' + ((c.real && c.mine) ? '<button class="mchip" data-act="chanMembers" aria-label="Участники канала">' + memTxt(c) + '</button>' : '<span class="mchip">' + memTxt(c) + '</span>') + '<span class="mchip">' + voiceOf(c).length + ' голос · ' + chatsOf(c).length + ' чат</span></div>' +
       (c.mine ? '' : '<button class="join-hero" data-act="joinChannel">Вступить в канал</button>') +
       (c.real ? ((c.isPublic ? '<button class="tiny-btn" data-act="shareChan" style="margin-top:10px">Поделиться ссылкой</button>' : '') + (c.isAdmin ? '<button class="tiny-btn" data-act="chanMembers" style="margin-top:10px' + (c.isPublic ? ';margin-left:6px' : '') + '">Пригласить по ссылке</button>' : (c.isPublic ? '' : '<div class="hintbox" style="margin-top:10px">Закрытый канал: войти можно только по приглашению администратора.</div>'))) : '') + '</div>';
@@ -1580,6 +1619,26 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (e.target.closest('.vpop') || e.target.closest('[data-act="tvol"]')) return;
     S.volFor = null; render();
   });
+  /* раскладка плиток голоса: подбираем число колонок так, чтобы плитки были как можно крупнее и не оставляли пустоты */
+  function fitTiles() {
+    var t = document.querySelector('.stage .tiles:not(.hasfoc)'); if (!t) return;
+    var st = t.parentNode, kids = t.children, n = kids.length; if (!n) return;
+    var cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (W < 100 || H < 100) return;
+    var wide = window.innerWidth >= 600, g = wide ? 14 : 10, target = wide ? 0.95 : 0.95, bc = 1, bs = 1e9;
+    for (var c = 1; c <= n; c++) {
+      var r = Math.ceil(n / c), a = ((W - g * (c - 1)) / c) / ((H - g * (r - 1)) / r), sc = Math.abs(Math.log(a / target));
+      if (sc < bs - 0.001) { bs = sc; bc = c; }
+    }
+    var rows = Math.ceil(n / bc), last = n - bc * (rows - 1), L = bc;
+    if (last < bc) { var x = bc, y = last; while (y) { var tmp = x % y; x = y; y = tmp; } L = bc * last / x; }
+    var th = Math.floor((H - g * (rows - 1)) / rows); if (th < 120) th = 120;
+    t.classList.add('fit'); t.style.gap = g + 'px';
+    t.style.gridTemplateColumns = 'repeat(' + L + ', minmax(0, 1fr))'; t.style.gridTemplateRows = 'repeat(' + rows + ', ' + th + 'px)';
+    t.style.height = (rows * th + g * (rows - 1)) + 'px';
+    for (var i = 0; i < n; i++) { var inLast = i >= bc * (rows - 1); kids[i].style.gridColumn = 'span ' + (inLast ? L / last : L / bc); }
+  }
+  window.addEventListener('resize', function () { fitTiles(); });
   function mountVideos() {
     var slots = document.querySelectorAll('.vslot[data-vk]');
     for (var i = 0; i < slots.length; i++) {
@@ -1597,7 +1656,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function screenRoom(rid) {
     var f = findRoom(rid), c = f.c, r = f.r, inHere = S.joined === rid, ok = canEnter(c, r);
-    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button>' + rnHead(c, r, r.locked ? ' · по приглашению' : '') + (inHere ? '<span class="calltime" id="callT" title="Время в звонке">' + callTime() + '</span>' : '') + '</div>';
+    var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button>' + rnHead(c, r, r.locked ? ' · по приглашению' : '') + (inHere ? '<span class="calltime" id="callT" title="Время в звонке">' + callTime() + '</span>' : '') + (inHere && c.real && c.isPublic ? '<button class="invb" data-act="shareChan" aria-label="Позвать друга: скопировать ссылку на канал" title="Позвать друга">' + I.invite + '</button>' : '') + '</div>';
     if (ok && inHere && r.call.length) {
       var users = r.call.slice(), shares = [], foc = S.focus, tiles = [];
       users.forEach(function (u) { if (hasVid(u, 'screen')) shares.push(u); });
@@ -1607,7 +1666,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var n = tiles.length;
       if (fk) { var fi = -1; tiles.forEach(function (t, i) { if (t.k === fk) fi = i; }); if (fi > 0) tiles.unshift(tiles.splice(fi, 1)[0]); }
       var htm = tiles.map(function (t, i) { return (fk && i === 0) ? t.h.replace('class="tile', 'class="tile foc') : t.h; }).join('');
-      var invT = (!fk && c.real && c.isPublic && n < 4) ? '<div class="tile inv"><button type="button" class="ti" data-act="shareChan" aria-label="Позвать друга: скопировать ссылку на канал">' + I.invite + '<b>Позвать друга</b><small>Скопировать ссылку на канал</small></button></div>' : '';
+      var invT = (!fk && c.real && c.isPublic && n < 2) ? '<div class="tile inv"><button type="button" class="ti" data-act="shareChan" aria-label="Позвать друга: скопировать ссылку на канал">' + I.invite + '<b>Позвать друга</b><small>Скопировать ссылку на канал</small></button></div>' : '';
       if (invT) { htm += invT; n++; }
       var cols = n <= 1 ? 1 : n === 2 ? 2 : n <= 4 ? 2 : n <= 6 ? 3 : 4, colsD = n <= 1 ? 1 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 4 ? 2 : n <= 6 ? 3 : 4;
       h += '<div class="stage"><div class="tiles' + (fk ? ' hasfoc' : '') + '" style="--cm:' + cols + ';--c:' + colsD + '">' + htm + '</div></div>';
@@ -1689,6 +1748,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     h += '<div class="sect">Название</div><label class="field"><input id="edChName" type="text" maxlength="28" placeholder="Например, Кухня" value="' + esc(d.name) + '" aria-label="Название канала"></label>';
     h += '<div class="sect">@название</div><label class="prefix">@<input id="edChHandle" type="text" maxlength="24" autocapitalize="none" autocomplete="off" placeholder="kitchen" value="' + esc(d.handle) + '" aria-label="Ник канала"></label>';
     h += '<div class="sect">Описание</div><textarea id="edChDesc" rows="3" maxlength="140" placeholder="О чём этот канал" aria-label="Описание канала">' + esc(d.desc) + '</textarea><span class="counter" id="edChCnt">' + d.desc.length + ' / 140</span>';
+    h += '<div class="sect">Игры канала</div><p class="cap">Во что играют и что обсуждают. Можно выбрать несколько, по ним канал находят в поиске.</p><div class="chipset">' + GAMES.map(function (g) { return '<button class="chip sm" data-gm="' + g[0] + '" aria-pressed="' + (d.games.indexOf(g[0]) > -1) + '">' + esc(g[1]) + '</button>'; }).join('') + '</div><div class="gall"><button class="tiny-btn" data-act="gall">' + (d.games.length === GAMES.length ? 'Снять все' : 'Выбрать все') + '</button><span class="cap">' + (d.games.length ? 'Выбрано: ' + d.games.length : 'Ничего не выбрано') + '</span></div>';
     h += '<button class="setrow" role="switch" aria-checked="' + (d.isPublic !== false) + '" data-act="cpub"><span>Открытый канал<small>Виден в поиске, вступить может любой. Закрытый: только по приглашению.</small></span><span class="sw-t"></span></button>';
     if (d.isNew && realOn()) h += '<div class="hintbox">Голосовая комната и чат создадутся сами. Добавить свои комнаты и пригласить людей можно после создания, через значок карандаша.</div>';
     else {
@@ -2214,11 +2274,21 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return '<button class="setrow" role="switch" aria-checked="' + !!S.set[key] + '" data-tg="' + key + '"><span>' + title + '<small>' + sub + '</small></span><span class="sw-t"></span></button>';
   }
   var SFX_LABELS = [['in', 'Сообщение'], ['mention', 'Упоминание'], ['friend', 'Заявка в друзья'], ['join', 'Вход в голос'], ['leave', 'Выход'], ['peerIn', 'Кто-то зашёл'], ['peerOut', 'Кто-то вышел'], ['mute', 'Микрофон выкл'], ['unmute', 'Микрофон вкл'], ['deaf', 'Наушники выкл'], ['undeaf', 'Наушники вкл'], ['shareOn', 'Экран вкл'], ['shareOff', 'Экран выкл'], ['camOn', 'Камера вкл'], ['ok', 'Готово'], ['err', 'Ошибка']];
+  var SFX_GROUPS = [['msg', 'Сообщения', ['in', 'mention', 'friend']], ['voice', 'Голосовая комната', ['join', 'leave', 'peerIn', 'peerOut']], ['ctl', 'Микрофон, звук, камера, экран', ['mute', 'unmute', 'deaf', 'undeaf', 'camOn', 'shareOn', 'shareOff']], ['sys', 'Системные', ['ok', 'err']]];
+  function sfxGroups() {
+    var lab = {}; SFX_LABELS.forEach(function (x) { lab[x[0]] = x[1]; });
+    var o = S.sfxOpen || {};
+    return '<div class="sfxg">' + SFX_GROUPS.map(function (g) {
+      var open = !!o[g[0]];
+      return '<div class="sg' + (open ? ' open' : '') + '"><button class="sgh" data-act="sfxGrp" data-k="' + g[0] + '" aria-expanded="' + open + '"><span>' + g[1] + '<small>' + g[2].length + ' ' + (g[2].length < 5 ? 'звука' : 'звуков') + '</small></span>' + '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>' +
+        (open ? '<div class="seg sfxtest">' + g[2].map(function (k) { return '<button data-act="sfxTest" data-k="' + k + '">' + lab[k] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
   function sfxRows() {
     if (S.set.sound === false) return '';
     var v = S.set.sfxVol == null ? 70 : Math.max(0, Math.min(100, Math.round(+S.set.sfxVol) || 0));
     return '<div class="setrow range"><span>Громкость звуков<b id="vSfx">' + v + '%</b></span><input type="range" id="rSfx" min="0" max="100" value="' + v + '" aria-label="Громкость звуков приложения"></div>' +
-      '<div class="seg sfxtest" style="margin-bottom:12px;flex-wrap:wrap">' + SFX_LABELS.map(function (x) { return '<button data-act="sfxTest" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      sfxGroups();
   }
   function seg(key, opts) {
     return '<div class="seg" style="margin-bottom:12px">' + opts.map(function (o) { return '<button data-pv="' + key + ':' + o[0] + '" aria-pressed="' + (S.set[key] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
@@ -2738,7 +2808,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
         var or = o && o.rooms.filter(function (x) { return x.id === r.id; })[0];
         return { id: r.id, kind: r.kind === 'voice' ? 'voice' : 'chat', name: r.name, locked: !!r.restricted, allowed: (r.allowed || []).map(keyOf).filter(Boolean), call: or ? or.call : [], who: or && or.who ? or.who : [], msgs: or ? or.msgs : [], unread: (S.sub && S.sub.type === 'chatroom' && S.sub.id === r.id) ? 0 : (RU[r.chatId] || 0), chatId: r.chatId || null };
       });
-      CH.push({ id: c.id, name: c.name, handle: c.handle, desc: c.desc || '', g: (c.color || 0) % 5, mine: !!c.mine, owner: c.role === 'owner', isAdmin: c.role === 'owner' || c.role === 'admin', members: c.mine ? c.members : null, isPublic: c.isPublic, avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, memberKeys: mk, memberRoles: mr, rooms: rooms, real: true });
+      CH.push({ id: c.id, name: c.name, handle: c.handle, desc: c.desc || '', g: (c.color || 0) % 5, mine: !!c.mine, owner: c.role === 'owner', isAdmin: c.role === 'owner' || c.role === 'admin', members: c.mine ? c.members : null, isPublic: c.isPublic, games: c.games || [], avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, memberKeys: mk, memberRoles: mr, rooms: rooms, real: true });
     });
     if (S.sub && S.sub.id && (S.sub.type === 'channel') && !chById(S.sub.id)) S.sub = null;
   }
@@ -2848,7 +2918,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var keep = {}; rooms.forEach(function (r) { if (r.id) keep[r.id] = 1; });
     var removed = orig ? orig.rooms.filter(function (r) { return !keep[r.id]; }).map(function (r) { return r.id; }) : [];
     S.saving = true; S.err = ''; render();
-    HSData.saveChannel({ isNew: d.isNew, id: d.id, name: name, handle: handle, desc: d.desc.trim(), color: d.g, isPublic: d.isPublic !== false, rooms: rooms, removed: removed }).then(function (r) {
+    HSData.saveChannel({ isNew: d.isNew, id: d.id, name: name, handle: handle, desc: d.desc.trim(), color: d.g, isPublic: d.isPublic !== false, games: d.games.filter(function (g) { return GNAME[g]; }), rooms: rooms, removed: removed }).then(function (r) {
       S.saving = false;
       if (!r.ok) { S.err = r.msg; render(); return; }
       S.cd = null;
@@ -3107,7 +3177,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var evId = applySeason(); if (evId) th = evId;
     if (th === 'zhar') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th);
     persist(); setFavicon();
-    renderTabbar(); renderMini(); mountVideos(); applySpeaking(); translateDom(); afterNewsRender(); voiceSession();
+    renderTabbar(); renderMini(); mountVideos(); fitTiles(); applySpeaking(); translateDom(); afterNewsRender(); voiceSession();
     var m = $('msgs'); if (m) m.scrollTop = m.scrollHeight;
     var q = $('qInput'); if (q && !q.dataset.f) { q.dataset.f = 1; q.focus(); var l = q.value.length; q.setSelectionRange(l, l); }
   }
@@ -3407,8 +3477,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function openChannelEditor(c) {
     S.err = '';
-    if (!c) { S.cd = { isNew: true, id: null, name: '', handle: '', desc: '', g: 0, isPublic: true, real: realOn(), rooms: realOn() ? [] : [draftRoom('voice', 'Общий голос'), draftRoom('chat', 'Общий чат')] }; S.sub = { type: 'editChannel', isNew: true }; }
-    else { S.cd = { isNew: false, id: c.id, avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, name: c.name, handle: c.handle, desc: c.desc, g: c.g, isPublic: c.isPublic !== false, real: !!c.real, owner: !!c.owner, delAsk: false, memberKeys: (c.memberKeys || []).slice(), rooms: c.rooms.map(function (r) { return draftRoom(null, null, r); }) }; S.sub = { type: 'editChannel', id: c.id }; }
+    if (!c) { S.cd = { isNew: true, id: null, name: '', handle: '', desc: '', g: 0, isPublic: true, games: [], real: realOn(), rooms: realOn() ? [] : [draftRoom('voice', 'Общий голос'), draftRoom('chat', 'Общий чат')] }; S.sub = { type: 'editChannel', isNew: true }; }
+    else { S.cd = { isNew: false, id: c.id, avatarUrl: c.avatarUrl || null, avatarPath: c.avatarPath || null, name: c.name, handle: c.handle, desc: c.desc, g: c.g, isPublic: c.isPublic !== false, games: gamesOf(c).slice(), real: !!c.real, owner: !!c.owner, delAsk: false, memberKeys: (c.memberKeys || []).slice(), rooms: c.rooms.map(function (r) { return draftRoom(null, null, r); }) }; S.sub = { type: 'editChannel', id: c.id }; }
   }
   function saveChannel() {
     var d = S.cd, name = d.name.trim(), handle = d.handle;
@@ -3506,13 +3576,17 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (d.sw && S.draft) { S.draft.g = +d.sw; S.draft.avatarImg = null; render(); }
     else if (d.bn && S.draft) { S.draft.b = +d.bn; S.draft.bannerImg = null; render(); }
     else if (d.cg && S.cd) { S.cd.g = +d.cg; render(); }
+    else if (d.gm && S.cd) { var gi = S.cd.games.indexOf(d.gm); if (gi > -1) S.cd.games.splice(gi, 1); else if (GNAME[d.gm]) S.cd.games.push(d.gm); render(); }
+    else if (a === 'gall' && S.cd) { S.cd.games = S.cd.games.length === GAMES.length ? [] : GAMES.map(function (g) { return g[0]; }); render(); }
+    else if (d.gf) { var fi = S.gf.indexOf(d.gf); if (fi > -1) S.gf.splice(fi, 1); else S.gf.push(d.gf); render(); }
+    else if (a === 'gfClear') { S.gf = []; render(); }
     else if (d.rdel && S.cd) { S.cd.rooms.splice(+d.rdel, 1); render(); }
     else if (d.rlock && S.cd) { var rl = S.cd.rooms[+d.rlock]; rl.locked = !rl.locked; render(); }
     else if (d.rallow && S.cd) { var pa = d.rallow.split(':'), ra = S.cd.rooms[+pa[0]], ix = ra.allowed.indexOf(pa[1]); if (ix > -1) ra.allowed.splice(ix, 1); else ra.allowed.push(pa[1]); render(); }
     else if (d.tg) { S.set[d.tg] = !S.set[d.tg]; render(); }
     else if (d.pv) { var kv = d.pv.split(':'); S.set[kv[0]] = kv[1]; render(); if (window.HSData && realOn()) HSData.savePrivacy(kv[0], kv[1]).then(function (r) { if (!r.ok) toast(r.msg); }); }
-    else if (a === 'openSearch') { S.search = true; S.q = ''; render(); }
-    else if (a === 'closeSearch') { S.search = false; S.q = ''; render(); }
+    else if (a === 'openSearch') { S.search = true; S.q = ''; S.gf = []; render(); }
+    else if (a === 'closeSearch') { S.search = false; S.q = ''; S.gf = []; render(); }
     else if (a === 'bell') { S.sub = { type: 'notifs' }; render(); }
     else if (a === 'newChannel') { openChannelEditor(null); render(); }
     else if (a === 'editChannel') { var ec = subCh(); if (ec) { openChannelEditor(ec); render(); } }
@@ -3709,6 +3783,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       });
     }
     else if (a === 'sfxTest') { if (SFX[d.k]) sfx(d.k); }
+    else if (a === 'sfxGrp') { S.sfxOpen = S.sfxOpen || {}; S.sfxOpen[d.k] = !S.sfxOpen[d.k]; render(); }
     else if (a === 'back') { goBack(); render(); }
     else if (a === 'join') { join(S.sub.id); render(); }
     else if (a === 'leave') { leave(); render(); }
@@ -4200,12 +4275,14 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return out;
   }
   async function loadChannels(me, people, extra) {
-    var ch = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at,avatar_path').order('created_at', { ascending: false }).limit(100);
+    var ch = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at,avatar_path,games').order('created_at', { ascending: false }).limit(100);
+    if (ch.error) ch = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at,avatar_path').order('created_at', { ascending: false }).limit(100);   // колонки игр ещё нет
     if (ch.error) ch = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at').order('created_at', { ascending: false }).limit(100);   // колонки аватарки ещё нет
     var cm = await db.from('channel_members').select('channel_id,user_id,role');
     if (ch.error || cm.error) return null;
     if (extra && !(ch.data || []).some(function (c) { return c.handle === extra; })) {
-      var ex = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at,avatar_path').eq('handle', extra).maybeSingle();
+      var ex = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at,avatar_path,games').eq('handle', extra).maybeSingle();
+      if (ex.error) ex = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at,avatar_path').eq('handle', extra).maybeSingle();
       if (ex.error) ex = await db.from('channels').select('id,owner_id,name,handle,description,color,is_public,created_at').eq('handle', extra).maybeSingle();
       if (ex.data) ch.data = (ch.data || []).concat([ex.data]);
     }
@@ -4227,7 +4304,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       (pp.data || []).forEach(function (x) { people.push({ id: x.id, nick: x.nick, name: x.name, status: x.status, g: x.avatar_color, bio: x.bio || '', b: x.banner_color || 0, ap: x.avatar_path || null, bp: x.banner_path || null }); });
     }
     return (ch.data || []).map(function (c) {
-      return { id: c.id, name: c.name, handle: c.handle, desc: c.description, color: c.color, isPublic: c.is_public, avatarPath: c.avatar_path || null, avatarUrl: c.avatar_path ? HSData.pubUrl(c.avatar_path) : null, mine: !!role[c.id], role: role[c.id] || null,
+      return { id: c.id, name: c.name, handle: c.handle, desc: c.description, color: c.color, isPublic: c.is_public, games: Array.isArray(c.games) ? c.games : [], avatarPath: c.avatar_path || null, avatarUrl: c.avatar_path ? HSData.pubUrl(c.avatar_path) : null, mine: !!role[c.id], role: role[c.id] || null,
         members: (mem[c.id] || []).length, memberIds: role[c.id] ? mem[c.id] : [], memberRoles: role[c.id] ? (mroles[c.id] || {}) : {},
         rooms: rooms.filter(function (r) { return r.channel_id === c.id; }).map(function (r) {
           return { id: r.id, kind: r.kind, name: r.name, restricted: r.restricted, chatId: r.chat_id, allowed: perms.filter(function (x) { return x.room_id === r.id; }).map(function (x) { return x.user_id; }) };
@@ -4531,7 +4608,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     deleteChannel: function (id) { return wrap(function () { return db.from('channels').delete().eq('id', id); }); },
     saveChannel: async function (d) {
       try {
-        var me = await myId(), row = { name: d.name, handle: d.handle, description: d.desc, color: d.color, is_public: d.isPublic }, cid = d.id, r;
+        var me = await myId(), row = { name: d.name, handle: d.handle, description: d.desc, color: d.color, is_public: d.isPublic, games: d.games || [] }, cid = d.id, r;
         if (d.isNew) {
           row.owner_id = me; r = await db.from('channels').insert(row); if (r.error) return chErr(r.error);
           return { ok: true };

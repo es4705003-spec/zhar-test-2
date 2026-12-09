@@ -11,6 +11,8 @@
 @font-face{font-family:"Golos Text";font-style:normal;font-weight:500;font-display:swap;src:url("golos-500.woff2") format("woff2")}
 @font-face{font-family:"Golos Text";font-style:normal;font-weight:600;font-display:swap;src:url("golos-600.woff2") format("woff2")}
 @font-face{font-family:"Golos Text";font-style:normal;font-weight:700;font-display:swap;src:url("golos-700.woff2") format("woff2")}
+.stage .tiles.fit:not(.hasfoc) { flex: none; width: 100%; max-width: none; max-height: none; margin: 0; }
+.stage .tiles.fit:not(.hasfoc) .tile { aspect-ratio: auto; min-height: 0; }
 </style>
 <style>
 :root { color-scheme: dark;
@@ -51,6 +53,9 @@ button:focus-visible { outline:3px solid var(--hi); outline-offset:2px; }
 .status { display:flex; gap:8px; align-items:center; font-size:14px; color:var(--muted); }
 .dot { width:9px; height:9px; border-radius:50%; background:var(--warn); flex:none; }
 .dot.on { background:var(--ok); } .dot.off { background:var(--danger); }
+.invb { width:36px; height:36px; display:grid; place-items:center; flex:none; margin-left:8px; color:var(--hi); background:var(--card2); border:0; cursor:pointer; }
+.invb svg { width:22px; height:22px; }
+.invb:hover { color:var(--fg); }
 .calltime { padding:5px 14px 5px 10px; font-variant-numeric:tabular-nums; font-weight:700; font-size:13px; color:var(--fg); background:var(--card2); clip-path:polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
 /* комната */
 .rtop { display:flex; align-items:center; gap:10px; padding:2px 0 6px; }
@@ -175,7 +180,7 @@ textarea { width:100%; height:150px; margin-top:8px; background:var(--card); col
 
   <!-- Экран 2: комната -->
   <section id="sRoom" hidden>
-    <div class="rtop"><h1>Быстрый голос</h1><div class="status"><span class="dot" id="dot"></span><span id="state">Подключаемся…</span></div><span class="calltime" id="ctime">0:00</span></div>
+    <div class="rtop"><h1>Быстрый голос</h1><div class="status"><span class="dot" id="dot"></span><span id="state">Подключаемся…</span></div><span class="calltime" id="ctime">0:00</span><button class="invb" id="btnInv" type="button" aria-label="Позвать друга: скопировать ссылку на комнату" title="Позвать друга"></button></div>
     <div class="note" id="roomNote"></div>
     <div class="stage"><div class="tiles" id="people"></div></div>
     <button class="big sec" id="btnAudio" hidden>Включить звук собеседников</button>
@@ -408,6 +413,26 @@ window.__PCS = [];
     return pub && pub.videoTrack && !pub.isMuted ? pub.videoTrack : null;
   }
   function vkey(p, which) { return p.identity + ':' + which; }
+  function fitTiles() {
+    var t = $('people'); if (!t) return;
+    if (t.classList.contains('hasfoc') || !t.children.length) { t.classList.remove('fit'); ['gridTemplateColumns','gridTemplateRows','gap','height'].forEach(function (k) { t.style[k] = ''; }); return; }
+    var st = t.parentNode, kids = t.children, n = kids.length; if (!n) return;
+    var cs = getComputedStyle(st), W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (W < 100 || H < 100) return;
+    var wide = window.innerWidth >= 600, g = wide ? 14 : 10, target = wide ? 0.95 : 0.95, bc = 1, bs = 1e9;
+    for (var c = 1; c <= n; c++) {
+      var r = Math.ceil(n / c), a = ((W - g * (c - 1)) / c) / ((H - g * (r - 1)) / r), sc = Math.abs(Math.log(a / target));
+      if (sc < bs - 0.001) { bs = sc; bc = c; }
+    }
+    var rows = Math.ceil(n / bc), last = n - bc * (rows - 1), L = bc;
+    if (last < bc) { var x = bc, y = last; while (y) { var tmp = x % y; x = y; y = tmp; } L = bc * last / x; }
+    var th = Math.floor((H - g * (rows - 1)) / rows); if (th < 120) th = 120;
+    t.classList.add('fit'); t.style.gap = g + 'px';
+    t.style.gridTemplateColumns = 'repeat(' + L + ', minmax(0, 1fr))'; t.style.gridTemplateRows = 'repeat(' + rows + ', ' + th + 'px)';
+    t.style.height = (rows * th + g * (rows - 1)) + 'px';
+    for (var i = 0; i < n; i++) { var inLast = i >= bc * (rows - 1); kids[i].style.gridColumn = 'span ' + (inLast ? L / last : L / bc); }
+  }
+  window.addEventListener('resize', function () { fitTiles(); });
   function drawPeople() {
     var box = $('people'); if (!room) { box.textContent = ''; return; }
     var list = [room.localParticipant].concat(Array.from(room.remoteParticipants.values())), tiles = [];
@@ -443,7 +468,7 @@ window.__PCS = [];
       }
       div.appendChild(inner); box.appendChild(div);
     });
-    if (!hasF && n < 4) {
+    if (!hasF && n < 2) {
       var inv = document.createElement('div'); inv.className = 'tile inv'; var ib = document.createElement('button'); ib.type = 'button'; ib.className = 'ti';
       ib.innerHTML = IC.invite + '<b>Позвать друга</b><small>Скопировать ссылку на эту комнату</small>';
       ib.addEventListener('click', function () {
@@ -453,7 +478,15 @@ window.__PCS = [];
       inv.appendChild(ib); box.appendChild(inv);
       box.style.setProperty('--cm', 2); box.style.setProperty('--c', n + 1 <= 2 ? 2 : n + 1 <= 4 ? 2 : 3);
     }
+    fitTiles();
   }
+  (function () {
+    var b = $('btnInv'); if (!b) return; b.innerHTML = IC.invite;
+    b.addEventListener('click', function () {
+      var st = $('state'), prev = st.textContent, done = function (m) { st.textContent = m; setTimeout(function () { if (st.textContent === m) st.textContent = prev; }, 2500); };
+      try { navigator.clipboard.writeText(location.href).then(function () { done('Ссылка скопирована'); }, function () { done('Скопируйте адрес из строки браузера'); }); } catch (e) { done('Скопируйте адрес из строки браузера'); }
+    });
+  })();
   function setState(text, kind) { $('state').textContent = text; $('dot').className = 'dot' + (kind ? ' ' + kind : ''); }
   function dockBtn(id, on, label, icon) { var b = $(id); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.innerHTML = icon + '<span>' + label + '</span>'; b.title = label; }
   function micBtn() {
