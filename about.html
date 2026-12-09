@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HopSpeak: голос и чаты для игроков</title>
+<meta name="description" content="HopSpeak — бесплатный голос и чаты для игроков. Без регистрации (быстрая комната по ссылке), без подписок и рекламы. Вход через Telegram, Google или почту.">
+<meta name="theme-color" content="#150b09">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HopSpeak: голос и чаты для игроков">
+<meta property="og:description" content="Бесплатно, без подписок и рекламы. Быстрая комната с другом — без регистрации.">
+<meta property="og:image" content="https://es4705003-spec.github.io/zhar-test-2/about-desk.webp">
+<link rel="preload" href="golos-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Golos Text";font-weight:400;font-display:swap;src:url(golos-400.woff2) format("woff2")}
+@font-face{font-family:"Golos Text";font-weight:500;font-display:swap;src:url(golos-500.woff2) format("woff2")}
+@font-face{font-family:"Golos Text";font-weight:600;font-display:swap;src:url(golos-600.woff2) format("woff2")}
+@font-face{font-family:"Golos Text";font-weight:700;font-display:swap;src:url(golos-700.woff2) format("woff2")}
+:root{
+  color-scheme:dark;
+  --bg:#150b09;--card:#221310;--card2:#2d1b17;--line:#3e2822;
+  --fg:#fbefe6;--muted:#b59a8d;
+  --main:#ff7a1a;--on-main:#1f0d04;--hi:#ffc933;--danger:#e5372a;
+  --gx:max(18px,env(safe-area-inset-left,0px));--gxr:max(18px,env(safe-area-inset-right,0px));
+  --cut:18px;
+  --font:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 var(--font)}
+img{display:block;max-width:100%}
+a{color:var(--hi)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:var(--gx);padding-right:var(--gxr)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+
+/* шапка */
+.bar{display:flex;align-items:center;gap:14px;padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--fg);text-decoration:none;font-weight:700;font-size:21px;letter-spacing:-.01em}
+.brand img{width:38px;height:38px;border-radius:10px}
+.bar nav{margin-left:auto;display:flex;align-items:center;gap:22px}
+.bar nav a.plain{color:var(--muted);text-decoration:none;font-weight:500;font-size:15px}
+.bar nav a.plain:hover{color:var(--fg)}
+
+/* кнопки: срезанные углы, как в приложении */
+.btn{--c:var(--cut);display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;font:600 17px/1 var(--font);color:var(--on-main);background:var(--main);text-decoration:none;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)));transition:background-color .15s}
+.btn:hover{background:var(--hi)}
+.btn.ghost{background:var(--card2);color:var(--fg)}
+.btn.ghost:hover{background:color-mix(in srgb,var(--card2) 70%,var(--fg))}
+.btn.sm{min-height:42px;padding:0 20px;font-size:15px;--c:12px}
+
+/* первый экран */
+.hero{padding-top:clamp(28px,6vw,72px)}
+.hero h1{margin:0;max-width:15ch;font-weight:700;font-size:clamp(40px,8.4vw,92px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
+.hero .lead{max-width:34em;margin:26px 0 0;font-size:clamp(18px,2.2vw,22px);line-height:1.5;color:#e6d3c8}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.beta{display:inline-block;margin-top:18px;padding:5px 12px 5px 10px;font-size:14px;font-weight:600;color:var(--hi);background:color-mix(in srgb,var(--hi) 12%,transparent);
+  clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.stage{position:relative;margin-top:clamp(36px,6vw,64px)}
+.frame{--c:26px;padding:3px;background:var(--line);clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)))}
+.frame img{width:100%;height:auto;clip-path:polygon(0 0,calc(100% - var(--c) + 3px) 0,100% calc(var(--c) - 3px),100% 100%,calc(var(--c) - 3px) 100%,0 calc(100% - var(--c) + 3px))}
+.stage .phone{position:absolute;right:clamp(8px,3vw,40px);bottom:clamp(-60px,-4vw,-24px);width:clamp(112px,21%,230px);border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px var(--bg),0 24px 60px rgba(0,0,0,.6)}
+.stage .phone img{width:100%;height:auto}
+.shot-note{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
+
+/* разделы */
+section{padding-top:clamp(64px,10vw,120px)}
+h2{margin:0;font-weight:700;font-size:clamp(30px,5vw,52px);line-height:1.05;letter-spacing:-.03em;text-wrap:balance;max-width:18ch}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:start}
+.split>div:first-child p{color:var(--muted);margin:18px 0 0;max-width:26em}
+dl{margin:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:18px 0;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+dt{font-weight:700;font-size:19px;letter-spacing:-.01em}
+dd{margin:0;color:var(--muted);max-width:36em}
+dd b{color:var(--fg);font-weight:600}
+
+/* темы */
+.themes{display:flex;gap:clamp(12px,2vw,22px);margin-top:36px;padding:0 var(--gxr) 22px var(--gx);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.themes figure{margin:0;flex:0 0 auto;width:clamp(150px,19vw,210px);scroll-snap-align:start}
+.themes img{width:100%;height:auto;border-radius:20px;box-shadow:0 0 0 2px var(--line)}
+.themes figcaption{margin-top:10px;font-weight:600;font-size:15px}
+.themes figure:nth-child(even){margin-top:26px}
+.sub{margin:16px 0 0;color:var(--muted);max-width:36em}
+
+/* бесплатно */
+.free{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.free p{margin:0;max-width:34em;color:#e6d3c8;font-size:19px}
+.free .big{font-weight:700;font-size:clamp(34px,6vw,64px);line-height:1.05;letter-spacing:-.03em;max-width:16ch;text-wrap:balance}
+.free ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:10px}
+.free li{padding:8px 16px 8px 14px;font-weight:600;font-size:16px;background:var(--card2);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+
+/* подвал */
+footer{margin-top:clamp(72px,11vw,130px);padding:34px 0 max(40px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer a{color:var(--fg);text-decoration:none;font-weight:500}
+footer a:hover{color:var(--hi)}
+footer .ph{color:#ffd27a;background:color-mix(in srgb,#ffd27a 14%,transparent);padding:0 4px}
+footer .sp{margin-left:auto}
+
+@media (max-width:820px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .bar nav a.plain{display:none}
+  .stage .phone{position:relative;right:auto;bottom:auto;width:44%;margin:-48px 0 0 auto}
+}
+@media (prefers-reduced-motion:no-preference){
+  .stage .frame{animation:rise .8s cubic-bezier(.2,.8,.2,1) both .1s}
+  .stage .phone{animation:rise .8s cubic-bezier(.2,.8,.2,1) both .35s}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head>
+<body>
+
+<header class="wrap bar">
+  <a class="brand" href="about.html"><img src="icon-192.png" alt="" width="38" height="38">HopSpeak</a>
+  <nav aria-label="Основное">
+    <a class="plain" href="#inside">Возможности</a>
+    <a class="plain" href="#themes">Темы</a>
+    <a class="plain" href="policy.html">Политика</a>
+    <a class="btn sm" href="./">Открыть</a>
+  </nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <h1>Голос для игроков. Бесплатно и без регистрации.</h1>
+  <p class="lead">HopSpeak — голосовые комнаты и чаты. Отправьте другу ссылку на быструю комнату, и вы уже говорите: аккаунт не нужен. Подписок, продлений и рекламы нет.</p>
+  <div class="cta">
+    <a class="btn" href="./">Открыть HopSpeak</a>
+    <a class="btn ghost" href="#inside">Что умеет</a>
+  </div>
+  <span class="beta">Сейчас идёт тестирование: возможны ошибки</span>
+
+  <div class="stage">
+    <div class="frame"><img src="about-desk.webp" width="1500" height="961" alt="Голосовая комната HopSpeak на компьютере: плитки участников, у говорящего подсвечена рамка и бегут полоски звука, снизу панель с микрофоном, звуком, камерой, чатом и кнопкой выхода"></div>
+    <div class="phone"><img src="about-m-zhar.webp" width="520" height="1067" alt="Та же комната на телефоне" loading="lazy"></div>
+  </div>
+  <p class="shot-note">Скриншоты с тестовыми участниками.</p>
+</div>
+
+<section id="inside" class="wrap">
+  <div class="split">
+    <div>
+      <h2>Всё, что нужно для игры вдвоём и вшестером</h2>
+      <p>Голос, чаты и каналы в одном месте. Лишнего нет.</p>
+    </div>
+    <dl>
+      <div class="row"><dt>Быстрая комната</dt><dd>Создали ссылку, друг открыл её и зашёл по имени. <b>Аккаунт не нужен.</b> Разговор не записывается.</dd></div>
+      <div class="row"><dt>Голосовые комнаты в каналах</dt><dd>Заходите в нужную комнату. Видно, кто в голосе и кто сейчас говорит.</dd></div>
+      <div class="row"><dt>Камера и показ экрана</dt><dd>Показывайте игру или окно друзьям. Показ экрана работает на компьютере.</dd></div>
+      <div class="row"><dt>Чаты и каналы</dt><dd>Текст, картинки, голосовые сообщения, реакции. Каналы бывают открытыми и закрытыми.</dd></div>
+      <div class="row"><dt>Громкость под себя</dt><dd>Свой микрофон от 0 до 200% и отдельная громкость каждого участника.</dd></div>
+      <div class="row"><dt>Вход, как удобно</dt><dd>Telegram, Google, почта и пароль. Или без аккаунта, гостем.</dd></div>
+      <div class="row"><dt>Уведомления и установка</dt><dd>Уведомления, когда вас зовут, если вы их включите. Открывается в браузере и ставится на телефон как приложение.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="themes">
+  <div class="wrap">
+    <h2>Оформление под настроение</h2>
+    <p class="sub">Пять постоянных тем, а в праздники появляются сезонные.</p>
+  </div>
+  <div class="themes" tabindex="0" aria-label="Темы оформления, прокрутите в сторону">
+    <figure><img src="about-m-zhar.webp" width="520" height="1067" alt="Тема «Жар»" loading="lazy"><figcaption>Жар</figcaption></figure>
+    <figure><img src="about-m-ice.webp" width="520" height="1067" alt="Тема «Лёд»" loading="lazy"><figcaption>Лёд</figcaption></figure>
+    <figure><img src="about-m-forest.webp" width="520" height="1067" alt="Тема «Лес»" loading="lazy"><figcaption>Лес</figcaption></figure>
+    <figure><img src="about-m-dusk.webp" width="520" height="1067" alt="Тема «Сумерки»" loading="lazy"><figcaption>Сумерки</figcaption></figure>
+    <figure><img src="about-m-bw.webp" width="520" height="1067" alt="Чёрно-белая тема" loading="lazy"><figcaption>Чёрно-белая</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="free">
+    <p class="big">Ни подписок, ни продлений, ни рекламы.</p>
+    <p>HopSpeak бесплатный. Мы не показываем рекламу и не продаём данные. Подробно о том, что хранится и зачем, написано в политике конфиденциальности.</p>
+    <ul>
+      <li>Без платных тарифов</li>
+      <li>Без рекламных трекеров</li>
+      <li>Без обязательной регистрации</li>
+    </ul>
+    <div class="cta" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px">
+      <a class="btn" href="./">Открыть HopSpeak</a>
+      <a class="btn ghost" href="policy.html">Политика и правила</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 HopSpeak</span>
+    <a href="policy.html">Политика конфиденциальности и правила</a>
+    <a href="./">Открыть приложение</a>
+    <span class="sp">Связь: <span class="ph">[почта оператора]</span></span>
+  </div>
+</footer>
+</body></html>

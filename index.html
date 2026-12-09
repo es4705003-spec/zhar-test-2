@@ -1111,6 +1111,54 @@ button.stat { border: 0; color: inherit; font: inherit; cursor: pointer; width: 
 .gate .gg:hover:not(:disabled) { border-color: var(--main); }
 .gate .gg:disabled { opacity: .55; cursor: default; }
 .gate .gg + .gg { margin-top: 8px; }
+
+/* ===== голосовая комната: оформление v2 (плитки с цветом участника, эквалайзер, панель из групп) ===== */
+.tile .ti { background-color: color-mix(in srgb, var(--tc, var(--main)) 14%, var(--card)); background-image: radial-gradient(color-mix(in srgb, var(--fg) 10%, transparent) 1.2px, transparent 1.7px); background-size: 16px 16px; }
+.tile .ti::after { content: ""; position: absolute; right: 16px; bottom: 14px; width: 14px; height: 14px; border-right: 2px solid color-mix(in srgb, var(--tc, var(--main)) 75%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--tc, var(--main)) 75%, transparent); pointer-events: none; transition: opacity .15s; }
+.tile.speaking .ti::after { opacity: 0; }
+.tile.video .ti::after { display: none; }
+.tile .tav .av { box-shadow: 0 0 0 4px color-mix(in srgb, var(--tc, var(--main)) 32%, transparent), 0 0 0 5px color-mix(in srgb, var(--tc, var(--main)) 70%, transparent); }
+.tile .tav .av { width: clamp(44px, min(40cqw, 62cqh), 168px); font-size: clamp(18px, min(16cqw, 25cqh), 64px); }
+.tile.speaking .tav .av { animation: hsring 1.15s ease-out infinite; }
+@keyframes hsring { 0% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hi) 80%, transparent), 0 0 0 4px color-mix(in srgb, var(--hi) 60%, transparent); } 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--hi) 0%, transparent), 0 0 0 26px color-mix(in srgb, var(--hi) 0%, transparent); } }
+.tile.speaking .tav { filter: none; }
+.teq { position: absolute; right: 18px; bottom: 14px; display: none; align-items: flex-end; gap: 3px; height: 28px; pointer-events: none; }
+.tile.speaking .teq { display: flex; }
+.teq i { width: 4px; height: 8px; background: var(--hi); animation: eqv .5s ease-in-out infinite alternate; }
+.teq i:nth-child(2) { animation-duration: .38s; animation-delay: -.1s; }
+.teq i:nth-child(3) { animation-duration: .62s; animation-delay: -.25s; }
+.teq i:nth-child(4) { animation-duration: .44s; animation-delay: -.05s; }
+.teq i:nth-child(5) { animation-duration: .56s; animation-delay: -.3s; }
+@keyframes eqv { from { height: 5px; } to { height: 28px; } }
+.tbd { position: absolute; top: 12px; right: 24px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--danger); color: #fff; z-index: 2; }
+.tbd svg { width: 15px; height: 15px; }
+.tname { font-size: 14px; padding: 6px 16px 6px 12px; }
+.tile.inv { padding: 0; background: transparent; clip-path: none; }
+.tile.inv .ti { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; padding: 12px; color: var(--muted); background: transparent; border: 2px dashed var(--line); border-radius: 4px; clip-path: none; text-align: center; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; }
+.tile.inv .ti::after { display: none; }
+.tile.inv b { color: var(--fg); font-size: 16px; font-weight: 700; }
+.tile.inv small { font-size: 12.5px; }
+.tile.inv .ti:hover, .tile.inv .ti:focus-visible { color: var(--hi); border-color: var(--hi); background: color-mix(in srgb, var(--hi) 8%, transparent); outline: none; }
+.vdock { justify-content: center; padding: 6px 0 calc(16px + env(safe-area-inset-bottom, 0px)); }
+.dockbar { --cut: 14px; display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 10px; background: color-mix(in srgb, var(--card2) 85%, var(--bg)); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.dg { display: flex; gap: 8px; }
+.dsep { width: 2px; align-self: stretch; margin: 6px 2px; background: var(--line); }
+.dockbar .dk { background: var(--card); min-width: 54px; height: 58px; }
+.dockbar .dk:hover { background: color-mix(in srgb, var(--card) 70%, var(--fg)); }
+.dockbar .dk.off[aria-pressed="true"] { background: color-mix(in srgb, var(--danger) 32%, var(--card)); }
+.dockbar .dk.on[aria-pressed="true"] { background: var(--main); }
+.dockbar .dk.leave { background: var(--danger); min-width: 64px; }
+.dockbar .dk svg { width: 26px; height: 26px; }
+@media (min-width: 900px) {
+  .dockbar .dk { min-width: 92px; height: 68px; }
+  .dockbar .dk.leave { min-width: 100px; }
+  .vmain .stage { padding: 14px 0; }
+  .stage .tiles:not(.hasfoc) { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); max-height: calc(100vh - 190px); }
+  .stage .tiles:not(.hasfoc) .tile { aspect-ratio: auto; }
+  .stage .tiles:has(.tile:only-child) { max-width: none; }
+  .tname { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .tile.speaking .tav .av, .teq i { animation: none; } .teq i { height: 16px; } }
 </style>
 </head>
 <body>
@@ -1142,14 +1190,14 @@ function hmark() { /* маленький знак HopSpeak в заголовка
 (function () {
   /* Свой набор значков: квадратные концы, срезанные углы вместо скруглений, тело залито полутоном (как в игровых интерфейсах) */
   var svg = function (d, s, w) { return '<svg class="ic" width="' + (s || 24) + '" height="' + (s || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.2) + '" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true">' + d + '</svg>'; };
-  var F = function () { return ''; };
+  var F = function (d) { return '<path d="' + d + '" fill="currentColor" fill-opacity=".26" stroke="none"/>'; };
   var SLASH = '<path d="M4 4l16 16"/>';
-  var MICB = F('M9 3h6v8l-2 3h-2l-2-3z') + '<path d="M9 3h6v8l-2 3h-2l-2-3zM5 10v2l4 5h6l4-5v-2M12 17v3M8 21h8"/>';
-  var MICO = '<path d="M9 7V3h6v8l-1 1.5M5 10v2l4 5h5M19 10v2M12 17v3M8 21h8"/>' + SLASH;
-  var HEAD = F('M3 14h4v6H3zM17 14h4v6h-4z') + '<path d="M4 14v-3l2.5-5.5h11L20 11v3M3 14h4v6H3zM17 14h4v6h-4z"/>';
+  var MICB = F('M9.5 3h5L16 4.5V11l-2 2.5h-4L8 11V4.5z') + '<path d="M9.5 3h5L16 4.5V11l-2 2.5h-4L8 11V4.5zM5 10.5V12l4 5.5h6l4-5.5v-1.5M12 17.5V21M8.5 21h7"/><path stroke-width="1.5" d="M10.5 7h3M10.5 9.8h3"/>';
+  var MICO = '<path d="M9 7.5V4.5L10 3h4l1.5 1.5V11l-.8 1M5 10.5V12l4 5.5h4.5M19 10.5V12M12 17.5V21M8.5 21h7"/>' + SLASH;
+  var HEAD = F('M3 13.5h4.5v7H4l-1-1zM16.5 13.5H21v6l-1 1h-3.5z') + '<path d="M4 13.5V11l2.7-6h10.6L20 11v2.5M3 13.5h4.5v7H4l-1-1zM16.5 13.5H21v6l-1 1h-3.5z"/>';
   var HAND = F('M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z') + '<path d="M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z"/>';
   var SPK = F('M3 9h4l5-4v14l-5-4H3z') + '<path d="M3 9h4l5-4v14l-5-4H3zM16 9v6M19.5 6.5v11"/>';
-  var BUB = F('M4 4h16v12h-9l-4 4v-4H4z') + '<path d="M4 4h16v12h-9l-4 4v-4H4z"/>';
+  var BUB = F('M4 4h16v12h-8.5L7 20.5V16H4z') + '<path d="M4 4h16v12h-8.5L7 20.5V16H4z"/><path stroke-width="1.5" d="M8 8.5h8M8 11.5h5"/>';
   var LOCK = F('M5 11h14v9H5z') + '<path d="M5 11h14v9H5zM8 11V7.5L10 5h4l2 2.5V11"/>';
   var I = {
     search: svg(F('M8.5 3.5h5L17 7v5l-3.5 3.5h-5L5 12V7z') + '<path d="M8.5 3.5h5L17 7v5l-3.5 3.5h-5L5 12V7zM15.5 15.5L21 21"/>', 18, 2.4),
@@ -1177,7 +1225,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     expand: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', 16, 2.4),
     shrink: svg('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>', 16, 2.4),
     full: svg('<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>', 16, 2.4),
-    vol: svg(SPK, 16, 2.4)
+    vol: svg(SPK, 16, 2.4),
+    invite: svg(F('M7.5 4h4l2 2v3l-2 2h-4l-2-2V6zM2.5 20v-3l3-3h7l3 3v3z') + '<path d="M7.5 4h4l2 2v3l-2 2h-4l-2-2V6zM2.5 20v-3l3-3h7l3 3v3zM19 6v6M16 9h6"/>', 34, 1.9)
   };
 
   var P = {
@@ -1463,7 +1512,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var foc = S.focus === (src ? vk : key), vid = hasV || (!src && hasVid(u, 'camera'));
     var body = vid ? '<div class="vslot ' + (src === 'screen' ? 'scr' : '') + '" data-vk="' + esc(u + '|' + (src || 'camera')) + '"></div>' : '<div class="tav">' + (isMe ? avMe() : avP(u)) + '</div>';
     var fk = src ? vk : key;
-    var h = '<div class="tile' + (vid ? ' video' : '') + (src === 'screen' ? ' share' : '') + (foc ? ' foc' : '') + '"' + (src ? '' : ' data-key="' + key + '"') + ' data-fk="' + esc(fk) + '"><div class="ti">' + body +
+    var avh = (isMe ? avMe() : avP(u)), tcm = /--c1?:([^;"]+)/.exec(avh), tc = tcm ? tcm[1] : 'var(--main)';
+    var h = '<div class="tile' + (vid ? ' video' : '') + (src === 'screen' ? ' share' : '') + (foc ? ' foc' : '') + '"' + (src ? '' : ' data-key="' + key + '"') + ' data-fk="' + esc(fk) + '" style="--tc:' + tc + '"><div class="ti">' + body + (muted && !src ? '<span class="tbd" title="Микрофон выключен">' + I.micOffS + '</span>' : '') + (!src && !vid ? '<span class="teq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : '') +
       '<div class="tname">' + (muted && !src ? '<span class="tmu">' + I.micXS + '</span>' : '') + (src === 'screen' ? '<span class="tsh">' + I.screenS + '</span>' : '') + '<span class="tn">' + esc(src === 'screen' ? name + ': экран' : name) + '</span></div><div class="ttools">' +
       (vid ? '<button type="button" class="tt" data-act="tfocus" data-k="' + esc(fk) + '" aria-label="' + (foc ? 'Свернуть' : 'Увеличить') + '" title="' + (foc ? 'Свернуть' : 'Увеличить') + '">' + (foc ? I.shrink : I.expand) + '</button>' : '') +
       (vid && src === 'screen' ? '<button type="button" class="tt" data-act="tfull" data-k="' + esc(fk) + '" aria-label="На весь экран" title="На весь экран">' + I.full + '</button>' : '') +
@@ -1556,6 +1606,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var n = tiles.length;
       if (fk) { var fi = -1; tiles.forEach(function (t, i) { if (t.k === fk) fi = i; }); if (fi > 0) tiles.unshift(tiles.splice(fi, 1)[0]); }
       var htm = tiles.map(function (t, i) { return (fk && i === 0) ? t.h.replace('class="tile', 'class="tile foc') : t.h; }).join('');
+      var invT = (!fk && c.real && c.isPublic && n < 4) ? '<div class="tile inv"><button type="button" class="ti" data-act="shareChan" aria-label="Позвать друга: скопировать ссылку на канал">' + I.invite + '<b>Позвать друга</b><small>Скопировать ссылку на канал</small></button></div>' : '';
+      if (invT) { htm += invT; n++; }
       var cols = n <= 1 ? 1 : n === 2 ? 2 : n <= 4 ? 2 : n <= 6 ? 3 : 4, colsD = n <= 1 ? 1 : n <= 2 ? 2 : n <= 3 ? 3 : n <= 4 ? 2 : n <= 6 ? 3 : 4;
       h += '<div class="stage"><div class="tiles' + (fk ? ' hasfoc' : '') + '" style="--cm:' + cols + ';--c:' + colsD + '">' + htm + '</div></div>';
     } else {
@@ -1570,8 +1622,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     } else if (inHere) {
       var real = c.real, canShare = real && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
       var dk = function (act, on, label, icon, cls) { return '<button class="dk' + (cls ? ' ' + cls : '') + '" data-act="' + act + '"' + (on != null ? ' aria-pressed="' + on + '"' : '') + ' aria-label="' + label + '" title="' + label + '">' + icon + '<span>' + label + '</span></button>'; };
-      h += '<div class="room-actions vdock">' + dk('mute', S.muted, S.muted ? 'Включить микрофон' : 'Микрофон', S.muted ? I.micOff : I.mic, 'off') + dk('deaf', S.deaf, S.deaf ? 'Включить звук' : 'Звук', S.deaf ? I.phonesOff : I.phones, 'off') +
-        (real ? dk('cam', S.cam, S.cam ? 'Выключить камеру' : 'Камера', S.cam ? I.vidOn : I.vid, 'on') : '') + (canShare ? dk('share', S.share, S.share ? 'Остановить показ' : 'Экран', I.screen, 'on') : '') + (window.innerWidth >= SPLIT_W && c.rooms.some(function (x) { return x.kind === 'chat' && canEnter(c, x); }) ? dk('vChat', null, 'Чат', I.bubble, '') : '') + dk('leave', null, 'Выйти', I.leave, 'leave') + '</div>';
+      h += '<div class="room-actions vdock"><div class="dockbar"><div class="dg">' + dk('mute', S.muted, S.muted ? 'Включить микрофон' : 'Микрофон', S.muted ? I.micOff : I.mic, 'off') + dk('deaf', S.deaf, S.deaf ? 'Включить звук' : 'Звук', S.deaf ? I.phonesOff : I.phones, 'off') + '</div><span class="dsep"></span><div class="dg">' +
+        (real ? dk('cam', S.cam, S.cam ? 'Выключить камеру' : 'Камера', S.cam ? I.vidOn : I.vid, 'on') : '') + (canShare ? dk('share', S.share, S.share ? 'Остановить показ' : 'Экран', I.screen, 'on') : '') + (window.innerWidth >= SPLIT_W && c.rooms.some(function (x) { return x.kind === 'chat' && canEnter(c, x); }) ? dk('vChat', null, 'Чат', I.bubble, '') : '') + '</div><span class="dsep"></span><div class="dg">' + dk('leave', null, 'Выйти', I.leave, 'leave') + '</div></div></div>';
     } else {
       h += '<div class="room-actions"><button class="big-join" data-act="join"' + (S.joining ? ' disabled' : '') + '>' + I.micS + (S.joining ? 'Подключаем…' : 'Войти в голос') + '</button></div><div class="hint" style="padding-bottom:14px">' + (c.real ? 'Браузер спросит доступ к микрофону. Список участников виден, когда вы в комнате.' : 'Вы услышите всех, кто сейчас в комнате') + '</div>';
     }
