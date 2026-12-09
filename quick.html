@@ -90,6 +90,44 @@ button:focus-visible { outline:3px solid var(--hi); outline-offset:2px; }
 details { margin-top:14px; color:var(--muted); font-size:14px; }
 summary { cursor:pointer; padding:6px 0; }
 textarea { width:100%; height:150px; margin-top:8px; background:var(--card); color:var(--muted); border:0; border-bottom:2px solid var(--line); padding:10px; font:12px/1.4 ui-monospace,Menlo,Consolas,monospace; resize:vertical; }
+
+/* оформление v2: как в основном приложении */
+.tile .ti { background-color:color-mix(in srgb, var(--tc, var(--main)) 14%, var(--card)); background-image:radial-gradient(color-mix(in srgb, var(--fg) 10%, transparent) 1.2px, transparent 1.7px); background-size:16px 16px; }
+.tile .ti::after { content:""; position:absolute; right:16px; bottom:14px; width:14px; height:14px; border-right:2px solid color-mix(in srgb, var(--tc, var(--main)) 75%, transparent); border-bottom:2px solid color-mix(in srgb, var(--tc, var(--main)) 75%, transparent); pointer-events:none; }
+.tile.speaking .ti::after, .tile.hasv .ti::after { display:none; }
+.tile .tav .av { box-shadow:0 0 0 4px color-mix(in srgb, var(--tc, var(--main)) 32%, transparent), 0 0 0 5px color-mix(in srgb, var(--tc, var(--main)) 70%, transparent); border-radius:50%; clip-path:none; width:clamp(44px, min(40cqw, 62cqh), 168px); font-size:clamp(18px, min(16cqw, 25cqh), 64px); }
+.tile.speaking .tav { filter:none; }
+.tile.speaking .tav .av { animation:hsring 1.15s ease-out infinite; }
+@keyframes hsring { 0% { box-shadow:0 0 0 4px color-mix(in srgb, var(--hi) 80%, transparent), 0 0 0 4px color-mix(in srgb, var(--hi) 60%, transparent); } 100% { box-shadow:0 0 0 4px color-mix(in srgb, var(--hi) 0%, transparent), 0 0 0 26px color-mix(in srgb, var(--hi) 0%, transparent); } }
+.teq { position:absolute; right:18px; bottom:14px; display:none; align-items:flex-end; gap:3px; height:28px; pointer-events:none; }
+.tile.speaking .teq { display:flex; }
+.teq i { width:4px; height:8px; background:var(--hi); animation:eqv .5s ease-in-out infinite alternate; }
+.teq i:nth-child(2) { animation-duration:.38s; animation-delay:-.1s; } .teq i:nth-child(3) { animation-duration:.62s; animation-delay:-.25s; } .teq i:nth-child(4) { animation-duration:.44s; animation-delay:-.05s; } .teq i:nth-child(5) { animation-duration:.56s; animation-delay:-.3s; }
+@keyframes eqv { from { height:5px; } to { height:28px; } }
+.tbd { position:absolute; top:12px; right:24px; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; background:var(--danger); color:#fff; z-index:2; }
+.tbd svg { width:15px; height:15px; }
+.tname { font-size:14px; padding:6px 16px 6px 12px; }
+.tile.inv { padding:0; background:transparent; clip-path:none; }
+.tile.inv .ti { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; height:100%; padding:12px; color:var(--muted); background:transparent; border:2px dashed var(--line); border-radius:4px; clip-path:none; text-align:center; cursor:pointer; font:inherit; transition:color .15s, border-color .15s, background-color .15s; }
+.tile.inv .ti::after { display:none; }
+.tile.inv b { color:var(--fg); font-size:16px; font-weight:700; } .tile.inv small { font-size:12.5px; }
+.tile.inv .ti:hover, .tile.inv .ti:focus-visible { color:var(--hi); border-color:var(--hi); background:color-mix(in srgb, var(--hi) 8%, transparent); outline:none; }
+.dock { padding:6px 0 calc(8px + env(safe-area-inset-bottom, 0px)); }
+.dockbar { --cut:14px; display:flex; align-items:center; gap:8px; max-width:100%; padding:8px 10px; background:color-mix(in srgb, var(--card2) 85%, var(--bg)); clip-path:polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.dg { display:flex; gap:8px; } .dsep { width:2px; align-self:stretch; margin:6px 2px; background:var(--line); }
+.dockbar .dk { background:var(--card); min-width:54px; height:58px; }
+.dockbar .dk:hover { background:color-mix(in srgb, var(--card) 70%, var(--fg)); }
+.dockbar .dk[aria-pressed="true"].off { background:color-mix(in srgb, var(--danger) 32%, var(--card)); }
+.dockbar .dk[aria-pressed="true"].on { background:var(--main); }
+.dockbar .dk.leave { background:var(--danger); min-width:64px; }
+.dockbar .dk svg { width:26px; height:26px; }
+@media (max-width:480px) { .dock { gap:0; } .dockbar { gap:6px; } .dockbar .dk { min-width:48px; padding:0 4px; } .dg { gap:6px; } }
+@media (min-width:900px) {
+  .dockbar .dk { min-width:92px; height:68px; } .dockbar .dk.leave { min-width:100px; }
+  .stage { padding:14px 0; } .stage .tiles:not(.hasfoc) { flex:1; min-height:0; grid-auto-rows:minmax(0,1fr); max-height:calc(100vh - 190px); }
+  .stage .tiles:not(.hasfoc) .tile { aspect-ratio:auto; } .stage .tiles:has(.tile:only-child) { max-width:none; } .tname { font-size:15px; }
+}
+@media (prefers-reduced-motion:reduce) { .tile.speaking .tav .av, .teq i { animation:none !important; } .teq i { height:16px; } }
 [hidden] { display:none !important; }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 /* настройки звука и микрофона */
@@ -142,12 +180,13 @@ textarea { width:100%; height:150px; margin-top:8px; background:var(--card); col
     <div class="stage"><div class="tiles" id="people"></div></div>
     <button class="big sec" id="btnAudio" hidden>Включить звук собеседников</button>
     <div class="dock" id="dock">
+      <div class="dockbar"><div class="dg">
       <button class="dk off" id="btnMic" aria-pressed="false" aria-label="Микрофон"></button>
-      <button class="dk off" id="btnDeaf" aria-pressed="false" aria-label="Звук собеседников"></button>
+      <button class="dk off" id="btnDeaf" aria-pressed="false" aria-label="Звук собеседников"></button></div><span class="dsep"></span><div class="dg">
       <button class="dk on" id="btnCam" aria-pressed="false" aria-label="Камера" hidden></button>
       <button class="dk on" id="btnShare" aria-pressed="false" aria-label="Показ экрана" hidden></button>
-      <button class="dk on" id="btnSet" aria-pressed="false" aria-label="Звук и микрофон" aria-expanded="false" aria-controls="sheet"></button>
-      <button class="dk leave" id="btnLeave" aria-label="Выйти"></button>
+      <button class="dk on" id="btnSet" aria-pressed="false" aria-label="Звук и микрофон" aria-expanded="false" aria-controls="sheet"></button></div><span class="dsep"></span><div class="dg">
+      <button class="dk leave" id="btnLeave" aria-label="Выйти"></button></div></div>
       <div class="sheet" id="sheet" role="dialog" aria-label="Звук и микрофон" hidden>
       <h2><span>Звук и микрофон</span><button id="sheetX" aria-label="Закрыть">×</button></h2>
       <label>Громкость собеседников <b id="vVol">100%</b><input type="range" id="rVol" min="0" max="100" value="100"></label>
@@ -284,15 +323,15 @@ window.__PCS = [];
   var PAL = ['#ff7a1a', '#ffc933', '#ff5a3c', '#ffa94d', '#f0572d', '#ff8f6b'];
   function color(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return PAL[Math.abs(h) % PAL.length]; }
   var ic = function (d, sz, w) { return '<svg class="ic" width="' + (sz || 24) + '" height="' + (sz || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2.2) + '" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="10" aria-hidden="true">' + d + '</svg>'; };
-  var Fl = function () { return ''; };
+  var Fl = function (d) { return '<path d="' + d + '" fill="currentColor" fill-opacity=".26" stroke="none"/>'; };
   var SL = '<path d="M4 4l16 16"/>';
-  var MICB = Fl('M9 3h6v8l-2 3h-2l-2-3z') + '<path d="M9 3h6v8l-2 3h-2l-2-3zM5 10v2l4 5h6l4-5v-2M12 17v3M8 21h8"/>';
-  var MICO = '<path d="M9 7V3h6v8l-1 1.5M5 10v2l4 5h5M19 10v2M12 17v3M8 21h8"/>' + SL;
-  var HEAD = Fl('M3 14h4v6H3zM17 14h4v6h-4z') + '<path d="M4 14v-3l2.5-5.5h11L20 11v3M3 14h4v6H3zM17 14h4v6h-4z"/>';
+  var MICB = Fl('M9.5 3h5L16 4.5V11l-2 2.5h-4L8 11V4.5z') + '<path d="M9.5 3h5L16 4.5V11l-2 2.5h-4L8 11V4.5zM5 10.5V12l4 5.5h6l4-5.5v-1.5M12 17.5V21M8.5 21h7"/><path stroke-width="1.5" d="M10.5 7h3M10.5 9.8h3"/>';
+  var MICO = '<path d="M9 7.5V4.5L10 3h4l1.5 1.5V11l-.8 1M5 10.5V12l4 5.5h4.5M19 10.5V12M12 17.5V21M8.5 21h7"/>' + SL;
+  var HEAD = Fl('M3 13.5h4.5v7H4l-1-1zM16.5 13.5H21v6l-1 1h-3.5z') + '<path d="M4 13.5V11l2.7-6h10.6L20 11v2.5M3 13.5h4.5v7H4l-1-1zM16.5 13.5H21v6l-1 1h-3.5z"/>';
   var HAND = Fl('M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z') + '<path d="M2.5 14.5L5 11c4.5-3 9.5-3 14 0l2.5 3.5-3.5 2.5-1.5-2.5c-3-1-5-1-8 0L6 17z"/>';
   var VID = Fl('M3 6h12v12H3zM15 10l6-3v10l-6-3z') + '<path d="M3 6h12v12H3zM15 10l6-3v10l-6-3z"/>';
   var SCR = Fl('M3 4h18v12H3z') + '<path d="M3 4h18v12H3zM8 20h8M12 16v4M12 13V7M9 9.5L12 7l3 2.5"/>';
-  var IC = { mic: ic(MICB), micOff: ic(MICO), phones: ic(HEAD), phonesOff: ic(HEAD + SL), leave: ic(HAND, 26), vid: ic(VID), scr: ic(SCR), micXS: ic(MICO, 13, 2.8), set: ic('<path d="M3 7h9M16 7h5M3 17h5M12 17h9M12 4v6M8 14v6"/>'), scrS: ic('<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>', 14, 2.6) };
+  var IC = { mic: ic(MICB), micOff: ic(MICO), phones: ic(HEAD), phonesOff: ic(HEAD + SL), leave: ic(HAND, 26), vid: ic(VID), scr: ic(SCR), micXS: ic(MICO, 13, 2.8), set: ic('<path d="M3 7h9M16 7h5M3 17h5M12 17h9M12 4v6M8 14v6"/>'), scrS: ic('<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>', 14, 2.6), invite: ic(Fl('M7.5 4h4l2 2v3l-2 2h-4l-2-2V6zM2.5 20v-3l3-3h7l3 3v3z') + '<path d="M7.5 4h4l2 2v3l-2 2h-4l-2-2V6zM2.5 20v-3l3-3h7l3 3v3zM19 6v6M16 9h6"/>', 34, 1.9) };
   /* ---------- настройки и звуки ---------- */
   var CFG = { vol: 100, sfx: true, mic: '', spk: '' };
   try { var sv = JSON.parse(localStorage.getItem('hs.quick') || '{}'); if (typeof sv.vol === 'number') CFG.vol = Math.max(0, Math.min(100, sv.vol)); if (sv.sfx === false) CFG.sfx = false; if (typeof sv.mic === 'string') CFG.mic = sv.mic; if (typeof sv.spk === 'string') CFG.spk = sv.spk; } catch (e) {}
@@ -393,12 +432,27 @@ window.__PCS = [];
         slot.appendChild(el); inner.appendChild(slot);
         div.addEventListener('click', function () { foc = (foc === k) ? null : k; drawPeople(); });
       } else {
-        var av = document.createElement('div'); av.className = 'av'; av.style.setProperty('--c', color(t.p.identity || t.nm)); av.textContent = t.nm.charAt(0).toUpperCase(); var tv = document.createElement('div'); tv.className = 'tav'; tv.appendChild(av); inner.appendChild(tv);
+        div.style.setProperty('--tc', color(t.p.identity || t.nm)); var av = document.createElement('div'); av.className = 'av'; av.style.setProperty('--c', color(t.p.identity || t.nm)); av.textContent = t.nm.charAt(0).toUpperCase(); var tv = document.createElement('div'); tv.className = 'tav'; tv.appendChild(av); inner.appendChild(tv);
       }
       var tag = document.createElement('div'); tag.className = 'tname';
       tag.innerHTML = (t.scr ? '<span class="tsh">' + IC.scrS + '</span>' : (!t.p.isMicrophoneEnabled ? '<span class="tmu">' + IC.micXS + '</span>' : '')) + '<span class="tn">' + esc(t.nm) + (t.mine ? ' (вы)' : '') + (t.scr ? ': экран' : '') + '</span>';
-      inner.appendChild(tag); div.appendChild(inner); box.appendChild(div);
+      inner.appendChild(tag);
+      if (!t.track && !t.scr) {
+        if (!t.p.isMicrophoneEnabled) { var bd = document.createElement('span'); bd.className = 'tbd'; bd.title = 'Микрофон выключен'; bd.innerHTML = IC.micXS; inner.appendChild(bd); }
+        var eq = document.createElement('span'); eq.className = 'teq'; eq.setAttribute('aria-hidden', 'true'); eq.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; inner.appendChild(eq);
+      }
+      div.appendChild(inner); box.appendChild(div);
     });
+    if (!hasF && n < 4) {
+      var inv = document.createElement('div'); inv.className = 'tile inv'; var ib = document.createElement('button'); ib.type = 'button'; ib.className = 'ti';
+      ib.innerHTML = IC.invite + '<b>Позвать друга</b><small>Скопировать ссылку на эту комнату</small>';
+      ib.addEventListener('click', function () {
+        var sm = ib.querySelector('small'), done = function (m) { sm.textContent = m; setTimeout(function () { sm.textContent = 'Скопировать ссылку на эту комнату'; }, 2500); };
+        try { navigator.clipboard.writeText(location.href).then(function () { done('Ссылка скопирована'); }, function () { done('Скопируйте адрес из строки браузера'); }); } catch (e) { done('Скопируйте адрес из строки браузера'); }
+      });
+      inv.appendChild(ib); box.appendChild(inv);
+      box.style.setProperty('--cm', 2); box.style.setProperty('--c', n + 1 <= 2 ? 2 : n + 1 <= 4 ? 2 : 3);
+    }
   }
   function setState(text, kind) { $('state').textContent = text; $('dot').className = 'dot' + (kind ? ' ' + kind : ''); }
   function dockBtn(id, on, label, icon) { var b = $(id); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.innerHTML = icon + '<span>' + label + '</span>'; b.title = label; }
