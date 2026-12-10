@@ -567,7 +567,7 @@ input[type="range"] { width: 100%; accent-color: var(--main); }
 }
 .tabbar .center .av { width: 100%; height: 100%; font-size: 28px; }
 .tabbar .center button[aria-selected="true"] { background: var(--hi); padding: 4px; }
-.tabbar .center button:has(.frm-santa) { clip-path: none; background: transparent; overflow: visible; }
+.tabbar .center button:has([class*="frm-"]) { clip-path: none; background: transparent; overflow: visible; }
 
 .toast {
   position: absolute; left: 50%; bottom: 84px; transform: translate(-50%, 12px); z-index: 5;
@@ -795,6 +795,63 @@ a.setrow small { text-decoration: none; display: block; }
 .dk.leave:hover { background: color-mix(in srgb, var(--danger) 85%, #000); }
 @media (min-width: 900px) { .dk { min-width: 96px; height: 66px; } .dk span { display: block; } .screen:has(.stage) { max-width: none; } }
 .big-join { border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+
+/* темы: Море (бесплатная), Неон и Аврора (HopSpeak+) */
+:root[data-theme="sea"] {
+  --bg: #0a1d29; --card: #102a3a; --card2: #16384c; --line: #21495f;
+  --fg: #e8f6fa; --muted: #8fb2c0;
+  --main: #2fb7c9; --on-main: #04202a;
+  --hi: #ffd87a; --on-hi: #2a1d00;
+  --danger: #e0533f; --danger-t: #ff9a86; --ok: #5fd08f;
+  --p1: #2fb7c9; --p2: #ffd87a; --p3: #5aa0e6; --p4: #8fe0d8; --p5: #7f9cf5; --p6: #f2a65a; --on-p: #05222d;
+}
+:root[data-theme="neon"] {
+  --bg: #0e0820; --card: #181033; --card2: #22174a; --line: #3a2a73;
+  --fg: #f4eeff; --muted: #a99bd6;
+  --main: #00e5ff; --on-main: #021a1f;
+  --hi: #ff2bd6; --on-hi: #2a0624;
+  --danger: #ff4d6a; --danger-t: #ff9aab; --ok: #46f0a0;
+  --p1: #00e5ff; --p2: #ff2bd6; --p3: #9b6bff; --p4: #5cf0ff; --p5: #ff7ae8; --p6: #46f0a0; --on-p: #0b0620;
+}
+:root[data-theme="aurora"] {
+  --bg: #081a1c; --card: #0f2a2c; --card2: #153a3c; --line: #215256;
+  --fg: #e9fff6; --muted: #8dbfb0;
+  --main: #5cffb0; --on-main: #04251a;
+  --hi: #a77bff; --on-hi: #1b0a3a;
+  --danger: #ff6a5c; --danger-t: #ffa89e; --ok: #5cffb0;
+  --p1: #5cffb0; --p2: #a77bff; --p3: #5cc8ff; --p4: #b8ffd9; --p5: #c9a8ff; --p6: #7fe0ff; --on-p: #05211f;
+}
+.theme.lock { opacity: .6; }
+.theme.lock::after { content: "Plus"; }
+
+/* плитки в голосе: свои стили. Бесплатные: сетка и мягкий свет; по подписке: волна, сияние, пульс */
+.tile .tfx { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.tile .tav { position: relative; z-index: 1; }
+.tile.ts-grid .tfx { background-image: linear-gradient(color-mix(in srgb, var(--tc) 16%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--tc) 16%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
+.tile.ts-soft .tfx { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tc) 32%, transparent), transparent 70%); }
+.tile.ts-wave .tfx { background: linear-gradient(115deg, transparent 20%, color-mix(in srgb, var(--tc) 38%, transparent) 45%, transparent 70%); background-size: 250% 100%; animation: tswave 3.4s linear infinite; }
+.tile.ts-glow .tfx { box-shadow: inset 0 0 30px 3px color-mix(in srgb, var(--tc) 75%, transparent); animation: tsglow 2.4s ease-in-out infinite; }
+.tile.ts-pulse .tfx { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 26px, color-mix(in srgb, var(--tc) 30%, transparent) 26px 28px); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 78%); mask-image: radial-gradient(circle, #000 25%, transparent 78%); animation: tspulse 2.8s ease-out infinite; }
+@keyframes tswave { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes tsglow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes tspulse { from { transform: scale(.6); opacity: .95; } to { transform: scale(1.5); opacity: 0; } }
+.calm .tile .tfx, .calm .av[class*="frm-"]::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tile .tfx, .av[class*="frm-"]::before { animation: none !important; } }
+.tprev { display: block; width: 100%; height: 70px; margin: 4px 0 6px; }
+.tprev .tile { display: block; position: relative; width: 100%; height: 100%; background: var(--card2); overflow: hidden; }
+.tprev .tile .ti { display: grid; width: 100%; height: 100%; clip-path: none; }
+.tprev .tav .av { width: 38px; height: 38px; font-size: 16px; }
+
+/* рамки: две бесплатные и три анимированные (HopSpeak+) */
+@property --fa { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.av.frm-line, .av.frm-dots, .av.frm-neon, .av.frm-flame, .av.frm-aurora { overflow: visible; clip-path: none; }
+.av.frm-line::before, .av.frm-dots::before, .av.frm-neon::before, .av.frm-flame::before, .av.frm-aurora::before { content: ""; position: absolute; inset: -7%; pointer-events: none; z-index: 1; border-radius: 50%; clip-path: none; -webkit-mask: radial-gradient(circle farthest-side, transparent 80%, #000 81%); mask: radial-gradient(circle farthest-side, transparent 80%, #000 81%); }
+.av.frm-line::before { background: var(--hi); }
+.av.frm-dots::before { background: repeating-conic-gradient(from -6deg, var(--hi) 0 7deg, transparent 7deg 14deg); }
+.av.frm-neon::before { background: conic-gradient(from var(--fa), #00e5ff, #ff2bd6, #00e5ff); animation: frspin 3s linear infinite; }
+.av.frm-flame::before { background: conic-gradient(from var(--fa), #ffd23f, #ff5a1f, #b01e28, #ff5a1f, #ffd23f); animation: frspin 2.2s linear infinite; }
+.av.frm-aurora::before { background: conic-gradient(from var(--fa), #5cffb0, #6a8cff, #c26bff, #5cffb0); animation: frspin 4s linear infinite; }
+@keyframes frspin { to { --fa: 360deg; } }
 
 /* рамки аватарок */
 .av.frm-santa { overflow: visible; clip-path: none; }
@@ -1553,7 +1610,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var body = vid ? '<div class="vslot ' + (src === 'screen' ? 'scr' : '') + '" data-vk="' + esc(u + '|' + (src || 'camera')) + '"></div>' : '<div class="tav">' + (isMe ? avMe() : avP(u)) + '</div>';
     var fk = src ? vk : key;
     var avh = (isMe ? avMe() : avP(u)), tcm = /--c1?:([^;"]+)/.exec(avh), tc = tcm ? tcm[1] : 'var(--main)';
-    var h = '<div class="tile' + (vid ? ' video' : '') + (src === 'screen' ? ' share' : '') + (foc ? ' foc' : '') + '"' + (src ? '' : ' data-key="' + key + '"') + ' data-fk="' + esc(fk) + '" style="--tc:' + tc + '"><div class="ti">' + body + (muted && !src ? '<span class="tbd" title="Микрофон выключен">' + I.micOffS + '</span>' : '') + (!src && !vid ? '<span class="teq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : '') +
+    var tsid = (isMe ? REAL.tiles[S.me.rid] : (p && p.id ? REAL.tiles[p.id] : '')) || '';
+    var h = '<div class="tile' + (tsid ? ' ts-' + tsid : '') + (vid ? ' video' : '') + (src === 'screen' ? ' share' : '') + (foc ? ' foc' : '') + '"' + (src ? '' : ' data-key="' + key + '"') + ' data-fk="' + esc(fk) + '" style="--tc:' + tc + '"><div class="ti">' + (tsid && !vid ? '<span class="tfx" aria-hidden="true"></span>' : '') + body + (muted && !src ? '<span class="tbd" title="Микрофон выключен">' + I.micOffS + '</span>' : '') + (!src && !vid ? '<span class="teq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : '') +
       '<div class="tname">' + (muted && !src ? '<span class="tmu">' + I.micXS + '</span>' : '') + (src === 'screen' ? '<span class="tsh">' + I.screenS + '</span>' : '') + '<span class="tn">' + esc(src === 'screen' ? name + ': экран' : name) + '</span></div><div class="ttools">' +
       (vid ? '<button type="button" class="tt" data-act="tfocus" data-k="' + esc(fk) + '" aria-label="' + (foc ? 'Свернуть' : 'Увеличить') + '" title="' + (foc ? 'Свернуть' : 'Увеличить') + '">' + (foc ? I.shrink : I.expand) + '</button>' : '') +
       (vid && src === 'screen' ? '<button type="button" class="tt" data-act="tfull" data-k="' + esc(fk) + '" aria-label="На весь экран" title="На весь экран">' + I.full + '</button>' : '') +
@@ -2225,10 +2283,42 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   /* ---------- кастомизация: темы, рамки, анимированная аватарка ---------- */
   var FRAMES = [
     { id: '', name: 'Без рамки', sub: 'Обычная аватарка' },
-    { id: 'santa', name: 'Новогодняя шапка', sub: 'Событие «Новый год», до 10 января', ev: true }
+    { id: 'santa', name: 'Новогодняя шапка', sub: 'Событие «Новый год», до 10 января', ev: true },
+    { id: 'line', name: 'Линия', sub: 'Бесплатно', free: true },
+    { id: 'dots', name: 'Точки', sub: 'Бесплатно', free: true },
+    { id: 'neon', name: 'Неон', sub: 'HopSpeak+, анимированная', plus: true },
+    { id: 'flame', name: 'Пламя', sub: 'HopSpeak+, анимированная', plus: true },
+    { id: 'aurora', name: 'Аврора', sub: 'HopSpeak+, анимированная', plus: true }
   ];
-  function frameOk(f) { return !f.id || (f.ev && !!seasonActive()) || (S.me && S.me.plan === 'plus'); }
+  var TILES = [
+    { id: '', name: 'Классика', sub: 'Как сейчас', free: true },
+    { id: 'grid', name: 'Сетка', sub: 'Бесплатно', free: true },
+    { id: 'soft', name: 'Мягкий свет', sub: 'Бесплатно', free: true },
+    { id: 'wave', name: 'Волна', sub: 'HopSpeak+, анимированная', plus: true },
+    { id: 'glow', name: 'Сияние', sub: 'HopSpeak+, анимированная', plus: true },
+    { id: 'pulse', name: 'Пульс', sub: 'HopSpeak+, анимированная', plus: true }
+  ];
+  var PLUS_THEMES = ['neon', 'aurora'];
+  var isPlus = function () { return !!(S.me && S.me.plan === 'plus'); };
+  function frameOk(f) { return !f.id || f.free || (f.ev && !!seasonActive()) || isPlus(); }
+  function tileOk(f) { return !f.id || f.free || isPlus(); }
+  function curTile() { var m = S.me && S.me.rid ? REAL.tiles[S.me.rid] : null; return m || ''; }
   function curFrame() { var m = S.me && S.me.rid ? REAL.frames[S.me.rid] : null; return m || ''; }
+  /* длительность GIF: сумма задержек всех кадров (блоки Graphic Control Extension) */
+  function gifSeconds(buf) {
+    var b = new Uint8Array(buf), i = 13, total = 0, frames = 0;
+    if (b.length < 14 || b[0] !== 71 || b[1] !== 73 || b[2] !== 70) return null;
+    if (b[10] & 0x80) i += 3 * (1 << ((b[10] & 7) + 1));
+    function skipSub() { while (i < b.length && b[i] !== 0) i += b[i] + 1; i++; }
+    while (i < b.length) {
+      var k = b[i++];
+      if (k === 0x3B) break;
+      if (k === 0x21) { var lab = b[i++]; if (lab === 0xF9) { var dl = b[i + 2] | (b[i + 3] << 8); total += (dl < 2 ? 10 : dl); i += 1 + b[i] + 1; continue; } skipSub(); }
+      else if (k === 0x2C) { frames++; var fl = b[i + 8]; i += 9; if (fl & 0x80) i += 3 * (1 << ((fl & 7) + 1)); i++; skipSub(); }
+      else return null;
+    }
+    return frames ? total / 100 : null;
+  }
   function screenCustom() {
     var h = '<div class="subtop"><button class="back" data-act="back" aria-label="Назад">' + I.back + '</button><div class="t"><b>Кастомизация</b><span>Темы, рамки, аватарка</span></div></div><div class="scroll">';
     h += '<div class="sect" style="margin-top:0">Темы</div>' + eventRow() + themePicker();
@@ -2238,12 +2328,16 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var cf = curFrame();
       h += '<div class="frames">' + FRAMES.map(function (f) {
         var ok = frameOk(f), on = cf === f.id;
-        return '<button class="frame' + (ok ? '' : ' lock') + '" data-act="setFrame" data-f="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="fpv">' + avMe('', Object.assign({}, S.me, { fr: f.id })) + '</span><b>' + esc(f.name) + '</b><small>' + (ok ? esc(f.sub) : (f.ev ? 'Событие закончилось' : 'Нужна подписка')) + '</small></button>';
-      }).join('') + '</div><div class="hintbox">Новые рамки будут появляться на праздниках и событиях, а часть откроется по подписке HopSpeak+.</div>';
+        return '<button class="frame' + (ok ? '' : ' lock') + '" data-act="setFrame" data-f="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="fpv">' + avMe('', Object.assign({}, S.me, { fr: f.id })) + '</span><b>' + esc(f.name) + '</b><small>' + (ok ? esc(f.sub) : (f.ev ? 'Событие закончилось' : 'Нужна подписка HopSpeak+')) + '</small></button>';
+      }).join('') + '</div><div class="hintbox">Бесплатные рамки доступны всем. Анимированные открываются по подписке HopSpeak+, а праздничные появляются на событиях.</div>';
+      h += '<div class="sect">Плитки в голосе</div><div class="frames">' + TILES.map(function (f) {
+        var ok = tileOk(f), on = curTile() === f.id;
+        return '<button class="frame' + (ok ? '' : ' lock') + '" data-act="setTile" data-f="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="tprev"><span class="tile' + (f.id ? ' ts-' + f.id : '') + '" style="--tc:var(--main)"><span class="ti"><span class="tfx"></span><span class="tav">' + avMe('', S.me) + '</span></span></span></span><b>' + esc(f.name) + '</b><small>' + (ok ? esc(f.sub) : 'Нужна подписка HopSpeak+') + '</small></button>';
+      }).join('') + '</div><div class="hintbox">Стиль плитки видят все, кто сидит с вами в голосовой комнате.</div>';
     }
     h += '<div class="sect">Анимированная аватарка</div>';
-    if (S.me && S.me.plan === 'plus') h += '<div class="hintbox" style="margin-top:0">Подписка HopSpeak+ включена. В «Редактировать профиль» загрузите GIF до 700 КБ как фото аватарки.</div>';
-    else h += '<div class="setrow dis"><span>GIF-аватарка<small>Доступна только по подписке HopSpeak+. Оплата пока не подключена, подписка появится позже</small></span><span class="tag">скоро</span></div>';
+    if (S.me && S.me.plan === 'plus') h += '<div class="hintbox" style="margin-top:0">Подписка HopSpeak+ включена. В «Редактировать профиль» загрузите GIF до 5 секунд и 700 КБ как фото аватарки.</div>';
+    else h += '<div class="setrow dis"><span>GIF-аватарка<small>До 5 секунд, по подписке HopSpeak+. Оплата пока не подключена: подписку выдаёт администратор</small></span><span class="tag">скоро</span></div>';
     return h + '</div>';
   }
   function screenEdit() {
@@ -2299,7 +2393,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     ['forest', 'Лес', ['#7a5a36', '#7cc243', '#c8f25a']],
     ['dusk', 'Сумерки', ['#8d8a9c', '#9b6bff', '#ff7cc8']],
     ['bw', 'Чёрно-белая', ['#000000', '#8a8a8a', '#ffffff']],
-    ['wb', 'Бело-чёрная', ['#ffffff', '#8a8a8a', '#000000']]
+    ['wb', 'Бело-чёрная', ['#ffffff', '#8a8a8a', '#000000']],
+    ['sea', 'Море', ['#0f3a52', '#2fb7c9', '#ffd87a']],
+    ['neon', 'Неон', ['#1a0f33', '#00e5ff', '#ff2bd6']],
+    ['aurora', 'Аврора', ['#0b2a2a', '#5cffb0', '#a77bff']]
   ];
   var THEME_IDS = THEMES.map(function (t) { return t[0]; });
   /* праздничные темы: действуют только в свои даты (по дате на устройстве), отключаются в «Темы» */
@@ -2362,7 +2459,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   }
   function themePicker() {
     return '<div class="themes">' + THEMES.map(function (t) {
-      return '<button class="theme" data-pv="theme:' + t[0] + '" aria-pressed="' + ((S.set.theme || 'zhar') === t[0]) + '"><span class="tp">' + t[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span><span>' + t[1] + '</span></button>';
+      return '<button class="theme' + (PLUS_THEMES.indexOf(t[0]) > -1 && !isPlus() ? ' lock' : '') + '" data-pv="theme:' + t[0] + '" aria-pressed="' + ((S.set.theme || 'zhar') === t[0]) + '"><span class="tp">' + t[2].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</span><span>' + t[1] + '</span></button>';
     }).join('') + '</div>';
   }
   var VAPID_PUBLIC = 'BCUFlSGlxoBJGyWLKfyJMkyG5ELmxIbFAyA_Bvk804ohynF6WYRMlc727BUz9N0pr_Ns00bsHvI2WGFcCAkvr-8';   // публичный VAPID-ключ (не секрет). Вставьте сюда после настройки, см. README
@@ -2555,7 +2652,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return h;
   }
   /* ---------- настоящие друзья (Supabase) ---------- */
-  var REAL = { byId: {}, sig: '', vc: {}, frames: {}, fsig: '' };
+  var REAL = { byId: {}, sig: '', vc: {}, frames: {}, tiles: {}, fsig: '' };
   var EXTRA = {}, RU = {}, RSENT = {};
   function hoursTxt(m) { m = +m || 0; return m < 60 ? m + ' <small>мин</small>' : (m < 6000 ? (Math.round(m / 6) / 10).toString().replace(/\.0$/, '') : Math.round(m / 60)) + ' <small>ч</small>'; }
   function ensureExtra(uid) {
@@ -3584,6 +3681,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     else if (d.rlock && S.cd) { var rl = S.cd.rooms[+d.rlock]; rl.locked = !rl.locked; render(); }
     else if (d.rallow && S.cd) { var pa = d.rallow.split(':'), ra = S.cd.rooms[+pa[0]], ix = ra.allowed.indexOf(pa[1]); if (ix > -1) ra.allowed.splice(ix, 1); else ra.allowed.push(pa[1]); render(); }
     else if (d.tg) { S.set[d.tg] = !S.set[d.tg]; render(); }
+    else if (d.pv && d.pv.indexOf('theme:') === 0 && PLUS_THEMES.indexOf(d.pv.slice(6)) > -1 && !isPlus()) { toast('Эта тема доступна по подписке HopSpeak+'); }
     else if (d.pv) { var kv = d.pv.split(':'); S.set[kv[0]] = kv[1]; render(); if (window.HSData && realOn()) HSData.savePrivacy(kv[0], kv[1]).then(function (r) { if (!r.ok) toast(r.msg); }); }
     else if (a === 'openSearch') { S.search = true; S.q = ''; S.gf = []; render(); }
     else if (a === 'closeSearch') { S.search = false; S.q = ''; S.gf = []; render(); }
@@ -3753,6 +3851,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       var fm = d.f || '';
       HSData.saveFrame(fm).then(function (r) { if (!r.ok) { toast(r.msg || 'Не удалось сохранить'); return; } if (S.me.rid) { if (fm) REAL.frames[S.me.rid] = fm; else delete REAL.frames[S.me.rid]; REAL.fsig = ''; } toast(fm ? 'Рамка включена' : 'Рамка убрана'); render(); });
     }
+    else if (a === 'setTile') {
+      var tv = d.f || '';
+      HSData.saveTile(tv).then(function (r) { if (!r.ok) { toast(r.msg || 'Не удалось сохранить'); return; } if (S.me.rid) { if (tv) REAL.tiles[S.me.rid] = tv; else delete REAL.tiles[S.me.rid]; REAL.fsig = ''; } toast(tv ? 'Стиль плитки включён' : 'Плитка по умолчанию'); render(); });
+    }
     else if (a === 'rmBanner') { S.draft.bannerImg = null; render(); }
     else if (a === 'rmAvatar') { S.draft.avatarImg = null; render(); }
     else if (a === 'saveProfile') {
@@ -3846,7 +3948,12 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var f = t.files[0];
     if (kind === 'avatar' && /gif/i.test(f.type) && S.me && S.me.plan === 'plus') {
       if (f.size > 700 * 1024) { toast('GIF больше 700 КБ'); t.value = ''; return; }
-      var gr = new FileReader(); gr.onload = function () { S.draft.avatarImg = gr.result; render(); }; gr.readAsDataURL(f); t.value = ''; return;
+      var gb = new FileReader(); gb.onload = function () {
+        var secs = gifSeconds(gb.result);
+        if (secs == null) { toast('Не удалось прочитать GIF'); return; }
+        if (secs > 5.05) { toast('GIF длится ' + secs.toFixed(1).replace('.', ',') + ' с. Нужно не больше 5 секунд'); return; }
+        var gr = new FileReader(); gr.onload = function () { S.draft.avatarImg = gr.result; render(); }; gr.readAsDataURL(f);
+      }; gb.readAsArrayBuffer(f); t.value = ''; return;
     }
     if (kind === 'avatar' && /gif/i.test(f.type)) toast('Анимация доступна по подписке. Сохранится обычная картинка');
     if (kind === 'avatar') readImage(f, 256, true, function (url) { S.draft.avatarImg = url; render(); });
@@ -3920,9 +4027,10 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (S.tab === 'news' && !S.sub && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); else renderTabbar();
     },
     setVoiceWho: setVoiceWho,
-    setFrames: function (map, plan) {
-      var sig = JSON.stringify([map, plan]); if (sig === REAL.fsig) return; REAL.fsig = sig;
-      REAL.frames = map || {}; if (S.me) S.me.plan = plan || 'free';
+    setFrames: function (map, plan, tmap) {
+      var sig = JSON.stringify([map, plan, tmap]); if (sig === REAL.fsig) return; REAL.fsig = sig;
+      REAL.frames = map || {}; REAL.tiles = tmap || {}; if (S.me) S.me.plan = plan || 'free';
+      if (plan !== 'plus' && PLUS_THEMES.indexOf(S.set.theme) > -1) { S.set.theme = 'zhar'; toast('Подписка закончилась: тема вернулась к «Жару»'); }
       var ae = document.activeElement, mi = $('msgInput'); if ((mi && mi.value) || (ae && /INPUT|TEXTAREA/.test(ae.tagName))) return;
       render();
     },
@@ -4202,11 +4310,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       } catch (e) {}
       try {
         if (!m.is_guest && (!auto || frTick++ % 4 === 0)) {
-          var fm = {}, fq = await db.from('profiles').select('id,frame').not('frame', 'is', null).limit(500), pl = 'free';
+          var fm = {}, tm = {}, fq = await db.from('profiles').select('id,frame,tile').or('frame.not.is.null,tile.not.is.null').limit(500), pl = 'free';
           if (!fq.error) {
-            (fq.data || []).forEach(function (x) { fm[x.id] = x.frame; });
+            (fq.data || []).forEach(function (x) { if (x.frame) fm[x.id] = x.frame; if (x.tile) tm[x.id] = x.tile; });
             var pq = await db.from('profiles').select('plan').eq('id', u.id).maybeSingle(); if (!pq.error && pq.data) pl = pq.data.plan || 'free';
-            if (window.HSApp && HSApp.setFrames) HSApp.setFrames(fm, pl);
+            if (window.HSApp && HSApp.setFrames) HSApp.setFrames(fm, pl, tm);
           }
         }
       } catch (e) {}
@@ -4660,6 +4768,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     saveFrame: async function (f) {
       var me = await myId(), r = await wrap(function () { return db.from('profiles').update({ frame: f || null }).eq('id', me); });
       if (!r.ok) r.msg = /недоступна/.test(r.msg || '') ? 'Эта рамка сейчас недоступна' : (/frame|column|schema/i.test(r.msg || '') ? 'Рамки пока недоступны: нужно выполнить schema-addon-9.sql' : r.msg);
+      return r;
+    },
+    saveTile: async function (f) {
+      var me = await myId(), r = await wrap(function () { return db.from('profiles').update({ tile: f || null }).eq('id', me); });
+      if (!r.ok) r.msg = /подписке/.test(r.msg || '') ? 'Этот стиль доступен по подписке HopSpeak+' : (/tile|column|schema/i.test(r.msg || '') ? 'Стили плиток пока недоступны' : r.msg);
       return r;
     },
     profileByNick: function (nick) { return wrap(function () { return db.from('profiles').select('id,nick,name,status,avatar_color,bio,banner_color,avatar_path,banner_path,is_guest').eq('nick', nick).maybeSingle(); }).then(function (r) { if (r.ok && r.data && r.data.is_guest) r.data = null; return r; }); },

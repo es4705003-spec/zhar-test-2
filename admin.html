@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>HopSpeak: модерация</title>
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Golos Text";font-weight:400;font-display:swap;src:url(golos-400.woff2) format("woff2")}
+@font-face{font-family:"Golos Text";font-weight:600;font-display:swap;src:url(golos-600.woff2) format("woff2")}
+@font-face{font-family:"Golos Text";font-weight:700;font-display:swap;src:url(golos-700.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#150b09;--card:#221310;--card2:#2d1b17;--line:#3e2822;--fg:#fbefe6;--muted:#b59a8d;--main:#ff7a1a;--on-main:#1f0d04;--hi:#ffc933;--danger:#e5372a;--danger-t:#ff9185;--ok:#7fd36b;--font:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.5 var(--font);padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:860px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:24px;letter-spacing:-.01em}
+.sp{margin-left:auto}
+a{color:var(--hi)}
+.tabs{display:flex;gap:8px;margin:6px 0 16px;flex-wrap:wrap}
+button{font:600 14px/1 var(--font);color:var(--fg);background:var(--card2);border:0;padding:0 14px;min-height:40px;cursor:pointer;--c:10px;clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)))}
+button:hover:not(:disabled){background:color-mix(in srgb,var(--card2) 70%,var(--fg))}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--main);color:var(--on-main)}
+button.danger{background:color-mix(in srgb,var(--danger) 40%,var(--card2))}
+button.danger.ask{background:var(--danger);color:#fff}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.rep{background:var(--card);padding:16px;margin:0 0 14px;border-left:4px solid var(--line)}
+.rep.hot{border-left-color:var(--danger)}
+.rep.closed{opacity:.72}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-block;padding:3px 10px;font-weight:700;font-size:13px;background:var(--card2)}
+.chip.hot{background:var(--danger);color:#fff}
+.muted{color:var(--muted);font-size:14px}
+.msg{margin:12px 0;padding:10px 12px;background:var(--bg);border:1px dashed var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{padding:14px;background:var(--card);margin:20px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--card2);padding:10px 16px;z-index:5;max-width:90vw}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Модерация HopSpeak</h1><span class="muted" id="who"></span><a class="sp" href="./">В приложение</a></header>
+<div id="gate" class="note" hidden></div>
+<div id="app" hidden>
+  <div class="tabs" role="tablist" aria-label="Фильтр жалоб">
+    <button data-st="open" aria-pressed="true">Открытые</button>
+    <button data-st="closed" aria-pressed="false">Закрытые</button>
+    <button data-st="all" aria-pressed="false">Все</button>
+    <button id="reload" class="sp">Обновить</button>
+  </div>
+  <div id="list" aria-live="polite"></div>
+  <section class="rep" id="plus" style="margin-top:20px"><h2 style="font-size:16px;margin:0 0 8px">Подписка HopSpeak+</h2>
+    <p class="muted">Оплата пока не подключена: подписку выдаёт администратор. Введите ник без @.</p>
+    <div class="acts"><input id="pnick" placeholder="ник" autocomplete="off" style="flex:1;min-width:140px;padding:8px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit"><button id="pfind">Найти</button></div>
+    <div id="pres" aria-live="polite"></div></section>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="vendor-supabase-2.45.4.js"></script>
+<script>
+(function(){
+  var URL_='https://wscupvqkhspeajdcgjus.supabase.co',KEY='sb_publishable_ZDtjYcn8F3O2K_HMTLDnIQ_tWc5yxxC';
+  var db=window.supabase.createClient(URL_,KEY);
+  var $=function(i){return document.getElementById(i)};
+  var REASON={spam:'Спам',abuse:'Оскорбления',threat:'Угрозы',minor:'Несовершеннолетние',illegal:'Незаконное содержимое',other:'Другое'};
+  var HOT={threat:1,minor:1,illegal:1};
+  var st='open',asked=null,askT=0;
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},3200)}
+  function fmt(d){try{return new Date(d).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return d||''}}
+  function who(p){if(!p||!p.id)return 'удалён';return (p.name||'без имени')+(p.nick?' (@'+p.nick+')':'')}
+  function gate(msg,link){var g=$('gate');g.hidden=false;$('app').hidden=true;g.textContent=msg+' ';if(link){var a=el('a',null,link.t);a.href=link.h;g.appendChild(a)}}
+  async function call(fn,args){var r=await db.rpc(fn,args);if(r.error){var m=r.error.message||'ошибка';if(/forbidden/.test(m)||r.error.code==='42501')throw new Error('forbidden');throw new Error(m)}return r.data}
+  function banText(u){if(!u||!u.banned_until)return null;var d=new Date(u.banned_until);return d>new Date()?'заблокирован до '+fmt(u.banned_until):null}
+  function ask(key,btn,label,run){ /* второе нажатие в течение 4 секунд подтверждает опасное действие */
+    if(asked===key&&Date.now()-askT<4000){asked=null;run();return}
+    asked=key;askT=Date.now();var old=btn.textContent;btn.textContent='Точно? '+label;btn.classList.add('ask');
+    setTimeout(function(){if(asked===key){asked=null;btn.textContent=old;btn.classList.remove('ask')}},4000)}
+  async function act(fn,args,okMsg){try{await call(fn,args);toast(okMsg);load()}catch(e){toast(e.message==='forbidden'?'Нет доступа':'Не вышло: '+e.message)}}
+  function card(r){
+    var c=el('article','rep'+(r.status==='closed'?' closed':'')+(HOT[r.reason]&&r.status==='open'?' hot':''));
+    var top=el('div','top');top.appendChild(el('span','chip'+(HOT[r.reason]?' hot':''),REASON[r.reason]||r.reason));
+    top.appendChild(el('span','muted','Жалоба №'+r.id+' · '+fmt(r.created_at)));
+    if(r.status==='closed')top.appendChild(el('span','chip','закрыта'));c.appendChild(top);
+    if(r.details)c.appendChild(el('p',null,r.details));
+    var dl=el('dl');function row(k,v){dl.appendChild(el('dt',null,k));dl.appendChild(el('dd',null,v))}
+    row('Кто пожаловался',who(r.reporter));
+    var t=r.target||{};row('На кого',who(t));
+    if(t.id){row('Аккаунт',(t.is_guest?'гость, ':'')+'создан '+fmt(t.created_at));row('Жалоб на него',String(t.reports_total||0));var bt=banText(t);if(bt)row('Статус',bt)}
+    c.appendChild(dl);
+    if(r.message){var m=el('div','msg');var body=r.message.body||'';m.textContent=body||(r.message.media_type?'[вложение: '+r.message.media_type+']':'[пусто]');c.appendChild(el('div','muted','Сообщение от '+fmt(r.message.created_at)+':'));c.appendChild(m)}
+    var a=el('div','acts');
+    var cl=el('button',null,r.status==='open'?'Закрыть жалобу':'Открыть снова');cl.onclick=function(){act('admin_set_report',{p_id:r.id,p_status:r.status==='open'?'closed':'open'},r.status==='open'?'Жалоба закрыта':'Жалоба открыта')};a.appendChild(cl);
+    if(r.message){var dm=el('button','danger','Удалить сообщение');dm.onclick=function(){ask('m'+r.message.id,dm,'удалить',function(){act('admin_delete_message',{p_id:r.message.id},'Сообщение удалено')})};a.appendChild(dm)}
+    if(t.id){
+      [[24,'Бан на 24 ч'],[168,'Бан на 7 дней'],[720,'Бан на 30 дней']].forEach(function(x){var b=el('button','danger',x[1]);b.onclick=function(){ask('b'+t.id+x[0],b,'заблокировать',function(){act('admin_ban',{p_user:t.id,p_hours:x[0]},'Пользователь заблокирован')})};a.appendChild(b)});
+      if(banText(t)){var ub=el('button',null,'Снять блокировку');ub.onclick=function(){act('admin_ban',{p_user:t.id,p_hours:0},'Блокировка снята')};a.appendChild(ub)}
+    }
+    c.appendChild(a);return c}
+  async function load(){
+    var box=$('list');
+    try{var rows=await call('admin_reports',{p_status:st,p_limit:100});box.textContent='';
+      if(!rows.length){box.appendChild(el('div','note','Жалоб нет.'));return}
+      rows.forEach(function(r){box.appendChild(card(r))})}
+    catch(e){if(e.message==='forbidden')gate('У этого аккаунта нет доступа к модерации.');else box.textContent='Не удалось загрузить: '+e.message}}
+  document.querySelectorAll('.tabs [data-st]').forEach(function(b){b.onclick=function(){st=b.getAttribute('data-st');document.querySelectorAll('.tabs [data-st]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});load()}});
+  $('reload').onclick=load;
+  var pu=null;
+  function plusView(){var r=$('pres');r.textContent='';if(!pu){r.appendChild(el('p','muted','Пользователь не найден.'));return}
+    var on=pu.plan==='plus'&&(!pu.plan_until||new Date(pu.plan_until)>new Date());
+    r.appendChild(el('p',null,who(pu)+' — '+(on?'HopSpeak+ до '+(pu.plan_until?fmt(pu.plan_until):'без срока'):'без подписки')));
+    var a=el('div','acts');
+    [[30,'Выдать на 30 дней'],[90,'Выдать на 90 дней'],[365,'Выдать на год']].forEach(function(x){var g=el('button',null,x[1]);g.onclick=function(){psave(x[0],'Подписка выдана')};a.appendChild(g)});
+    if(on){var rv=el('button','danger','Забрать подписку');rv.onclick=function(){ask('pl'+pu.id,rv,'забрать',function(){psave(0,'Подписка снята')})};a.appendChild(rv)}
+    r.appendChild(a)}
+  async function pfind(){var n=$('pnick').value.trim();if(!n)return;try{pu=await call('admin_find_user',{p_nick:n});plusView()}catch(e){toast(e.message==='forbidden'?'Нет доступа':'Не вышло: '+e.message)}}
+  async function psave(d,m){try{await call('admin_set_plan',{p_user:pu.id,p_days:d});toast(m);pfind()}catch(e){toast('Не вышло: '+e.message)}}
+  $('pfind').onclick=pfind;$('pnick').onkeydown=function(e){if(e.key==='Enter')pfind()};
+  db.auth.getSession().then(function(r){
+    var s=r&&r.data&&r.data.session;
+    if(!s||(s.user&&s.user.is_anonymous)){gate('Сначала войдите в HopSpeak под своим аккаунтом.',{t:'Открыть приложение',h:'./'});return}
+    $('who').textContent=s.user.email||'';$('app').hidden=false;load()});
+})();
+</script></main></body></html>
