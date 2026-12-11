@@ -448,7 +448,7 @@ button.mchip:active { background: var(--line, var(--card2)); }
 .stat span { font-size: 12px; color: var(--muted); }
 .about { background: var(--card); border-radius: 10px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .add-bio { color: var(--hi); font-weight: 600; text-align: left; }
-.friends-h { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
+.friends-h { display: flex; gap: 14px; overflow-x: auto; padding: 22px 14px 6px; margin: -18px -14px 0; scrollbar-width: none; }
 .friends-h::-webkit-scrollbar { display: none; }
 .fr { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 62px; flex: none; font-size: 12px; font-weight: 500; }
 .fr .av { width: 54px; height: 54px; font-size: 20px; }
@@ -532,7 +532,7 @@ input[type="range"] { width: 100%; accent-color: var(--main); }
 .frow .pv, .rq .pv { color: var(--muted); font-size: 13px; }
 .facts { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 4px 10px 58px; }
 .facts button { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-weight: 500; font-size: 13px; }
-.facts button.dg { color: var(--danger-t); border-color: var(--danger); }
+.facts button.dg { display: inline-flex; align-items: center; justify-content: center; gap: 0; line-height: 1; color: var(--danger-t); border-color: var(--danger); }
 .rq { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
 .rq .btns { display: flex; gap: 6px; flex: none; }
 .mini-y { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--main); color: var(--on-main); font-weight: 600; font-size: 13px; }
@@ -796,7 +796,7 @@ a.setrow small { text-decoration: none; display: block; }
 @media (min-width: 900px) { .dk { min-width: 96px; height: 66px; } .dk span { display: block; } .screen:has(.stage) { max-width: none; } }
 .big-join { border-radius: 0; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 
-/* темы: Море (бесплатная), Неон и Аврора (HopSpeak+) */
+/* темы: Море и Неон бесплатные, Стекло по подписке HopSpeak+ */
 :root[data-theme="sea"] {
   --bg: #0a1d29; --card: #102a3a; --card2: #16384c; --line: #21495f;
   --fg: #e8f6fa; --muted: #8fb2c0;
@@ -813,14 +813,19 @@ a.setrow small { text-decoration: none; display: block; }
   --danger: #ff4d6a; --danger-t: #ff9aab; --ok: #46f0a0;
   --p1: #00e5ff; --p2: #ff2bd6; --p3: #9b6bff; --p4: #5cf0ff; --p5: #ff7ae8; --p6: #46f0a0; --on-p: #0b0620;
 }
-:root[data-theme="aurora"] {
-  --bg: #081a1c; --card: #0f2a2c; --card2: #153a3c; --line: #215256;
-  --fg: #e9fff6; --muted: #8dbfb0;
-  --main: #5cffb0; --on-main: #04251a;
-  --hi: #a77bff; --on-hi: #1b0a3a;
-  --danger: #ff6a5c; --danger-t: #ffa89e; --ok: #5cffb0;
-  --p1: #5cffb0; --p2: #a77bff; --p3: #5cc8ff; --p4: #b8ffd9; --p5: #c9a8ff; --p6: #7fe0ff; --on-p: #05211f;
+:root[data-theme="glass"] {
+  --bg: #0b1226; --card: rgba(255,255,255,.09); --card2: rgba(255,255,255,.15); --line: rgba(255,255,255,.24);
+  --fg: #f2f7ff; --muted: #a9b9d8;
+  --main: #8fd8ff; --on-main: #061a2a;
+  --hi: #d2b6ff; --on-hi: #1d0f3a;
+  --danger: #ff6a7d; --danger-t: #ffa6b2; --ok: #6ff0b8;
+  --p1: #8fd8ff; --p2: #d2b6ff; --p3: #7fa8ff; --p4: #b8ecff; --p5: #f0b6ff; --p6: #8ff0d0; --on-p: #06182a;
 }
+:root[data-theme="glass"] body { background: radial-gradient(60% 45% at 12% 8%, rgba(120,170,255,.55), transparent 70%), radial-gradient(55% 40% at 92% 30%, rgba(190,130,255,.45), transparent 70%), radial-gradient(60% 45% at 30% 96%, rgba(60,220,210,.38), transparent 70%), #0b1226; background-attachment: fixed; }
+:root[data-theme="glass"] #phone, :root[data-theme="glass"] .screen { background: transparent; }
+:root[data-theme="glass"] .tabbar, :root[data-theme="glass"] .subtop, :root[data-theme="glass"] .dockbar, :root[data-theme="glass"] .compose { background: rgba(255,255,255,.07); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+:root[data-theme="glass"] .ghost, :root[data-theme="glass"] .facts button, :root[data-theme="glass"] .frame, :root[data-theme="glass"] .dk, :root[data-theme="glass"] .tile, :root[data-theme="glass"] .setrow, :root[data-theme="glass"] .theme, :root[data-theme="glass"] .seg button, :root[data-theme="glass"] .chip, :root[data-theme="glass"] input, :root[data-theme="glass"] textarea { background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border-color: rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+:root[data-theme="glass"] .save, :root[data-theme="glass"] .dk.on[aria-pressed="true"] { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 18px rgba(143,216,255,.25); }
 .theme.lock { opacity: .6; }
 .theme.lock::after { content: "Plus"; }
 
@@ -829,29 +834,31 @@ a.setrow small { text-decoration: none; display: block; }
 .tile .tav { position: relative; z-index: 1; }
 .tile.ts-grid .tfx { background-image: linear-gradient(color-mix(in srgb, var(--tc) 16%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--tc) 16%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
 .tile.ts-soft .tfx { background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tc) 32%, transparent), transparent 70%); }
-.tile.ts-wave .tfx { background: linear-gradient(115deg, transparent 20%, color-mix(in srgb, var(--tc) 38%, transparent) 45%, transparent 70%); background-size: 250% 100%; animation: tswave 3.4s linear infinite; }
-.tile.ts-glow .tfx { box-shadow: inset 0 0 30px 3px color-mix(in srgb, var(--tc) 75%, transparent); animation: tsglow 2.4s ease-in-out infinite; }
-.tile.ts-pulse .tfx { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 26px, color-mix(in srgb, var(--tc) 30%, transparent) 26px 28px); -webkit-mask-image: radial-gradient(circle, #000 25%, transparent 78%); mask-image: radial-gradient(circle, #000 25%, transparent 78%); animation: tspulse 2.8s ease-out infinite; }
-@keyframes tswave { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-@keyframes tsglow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-@keyframes tspulse { from { transform: scale(.6); opacity: .95; } to { transform: scale(1.5); opacity: 0; } }
-.calm .tile .tfx, .calm .av[class*="frm-"]::before { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .tile .tfx, .av[class*="frm-"]::before { animation: none !important; } }
+.tile .tgif { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile.ts-gif .tfx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(0,0,0,.6)); }
+.calm .tile.ts-gif .tgif { display: none; }
+@media (prefers-reduced-motion: reduce) { .tile.ts-gif .tgif { display: none; } }
+.tprev .tgifph { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; color: var(--hi); letter-spacing: .06em; }
+.calm .av[class*="frm-"]::before, .calm .av[class*="frm-"]::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .av[class*="frm-"]::before, .av[class*="frm-"]::after { animation: none !important; } }
 .tprev { display: block; width: 100%; height: 70px; margin: 4px 0 6px; }
 .tprev .tile { display: block; position: relative; width: 100%; height: 100%; background: var(--card2); overflow: hidden; }
 .tprev .tile .ti { display: grid; width: 100%; height: 100%; clip-path: none; }
 .tprev .tav .av { width: 38px; height: 38px; font-size: 16px; }
 
-/* рамки: две бесплатные и три анимированные (HopSpeak+) */
+/* рамки: тонкие кольца вокруг круглой аватарки. Орбита и Прицел бесплатные, Корона по подписке */
 @property --fa { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.av.frm-line, .av.frm-dots, .av.frm-neon, .av.frm-flame, .av.frm-aurora { overflow: visible; clip-path: none; }
-.av.frm-line::before, .av.frm-dots::before, .av.frm-neon::before, .av.frm-flame::before, .av.frm-aurora::before { content: ""; position: absolute; inset: -7%; pointer-events: none; z-index: 1; border-radius: 50%; clip-path: none; -webkit-mask: radial-gradient(circle farthest-side, transparent 80%, #000 81%); mask: radial-gradient(circle farthest-side, transparent 80%, #000 81%); }
-.av.frm-line::before { background: var(--hi); }
-.av.frm-dots::before { background: repeating-conic-gradient(from -6deg, var(--hi) 0 7deg, transparent 7deg 14deg); }
-.av.frm-neon::before { background: conic-gradient(from var(--fa), #00e5ff, #ff2bd6, #00e5ff); animation: frspin 3s linear infinite; }
-.av.frm-flame::before { background: conic-gradient(from var(--fa), #ffd23f, #ff5a1f, #b01e28, #ff5a1f, #ffd23f); animation: frspin 2.2s linear infinite; }
-.av.frm-aurora::before { background: conic-gradient(from var(--fa), #5cffb0, #6a8cff, #c26bff, #5cffb0); animation: frspin 4s linear infinite; }
+.av.frm-orbit, .av.frm-scope, .av.frm-royal { overflow: visible; clip-path: none; }
+.av.frm-orbit::before, .av.frm-orbit::after, .av.frm-scope::before, .av.frm-scope::after, .av.frm-royal::before { content: ""; position: absolute; inset: -6%; pointer-events: none; z-index: 1; border-radius: 50%; clip-path: none; -webkit-mask: radial-gradient(circle farthest-side, transparent 91%, #000 92%); mask: radial-gradient(circle farthest-side, transparent 91%, #000 92%); }
+.av.frm-orbit::after { background: color-mix(in srgb, var(--hi) 28%, transparent); }
+.av.frm-orbit::before { z-index: 2; background: conic-gradient(from var(--fa), transparent 0 150deg, color-mix(in srgb, var(--hi) 30%, transparent) 150deg, var(--hi) 352deg, #fff 360deg); animation: frspin 2.6s linear infinite; }
+.av.frm-scope::before { background: conic-gradient(var(--hi) 0 80deg, transparent 80deg 100deg, var(--hi) 100deg 170deg, transparent 170deg 190deg, var(--hi) 190deg 260deg, transparent 260deg 280deg, var(--hi) 280deg 350deg, transparent 350deg 360deg); animation: frrot 18s linear infinite; }
+.av.frm-scope::after { background: repeating-conic-gradient(from -2deg, var(--hi) 0 4deg, transparent 4deg 90deg); -webkit-mask: radial-gradient(circle farthest-side, transparent 80%, #000 81%, #000 96%, transparent 97%); mask: radial-gradient(circle farthest-side, transparent 80%, #000 81%, #000 96%, transparent 97%); animation: frrot 18s linear infinite; }
+.av.frm-royal::before { background: conic-gradient(from var(--fa), #fff3b0, #f5b301, #b8741a, #ffe27a, #f5b301, #fff3b0); animation: frspin 5s linear infinite; filter: drop-shadow(0 0 3px rgba(255, 196, 40, .75)); }
+.av.frm-royal::after { content: ""; position: absolute; width: 50%; aspect-ratio: 64 / 44; top: -31%; left: 25%; pointer-events: none; z-index: 3; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2044%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27g%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23fff1a8%27/%3E%3Cstop%20offset=%27.55%27%20stop-color=%27%23f5b301%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23b8741a%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M5%2038%20L2%2010%20L19%2023%20L32%204%20L45%2023%20L62%2010%20L59%2038%20Z%27%20fill=%27url%28%23g%29%27%20stroke=%27%237a4a08%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27/%3E%3Crect%20x=%275%27%20y=%2738%27%20width=%2754%27%20height=%275%27%20rx=%272.5%27%20fill=%27%23d99a12%27%20stroke=%27%237a4a08%27%20stroke-width=%271.2%27/%3E%3Ccircle%20cx=%2732%27%20cy=%274%27%20r=%273.2%27%20fill=%27%23ff4d6a%27/%3E%3Ccircle%20cx=%272%27%20cy=%2710%27%20r=%272.8%27%20fill=%27%235ce1ff%27/%3E%3Ccircle%20cx=%2762%27%20cy=%2710%27%20r=%272.8%27%20fill=%27%235ce1ff%27/%3E%3Ccircle%20cx=%2732%27%20cy=%2730%27%20r=%273.4%27%20fill=%27%23ff4d6a%27%20stroke=%27%237a4a08%27%20stroke-width=%27.8%27/%3E%3C/svg%3E") center / contain no-repeat; }
+.av.sm.frm-royal::after { top: -38%; }
 @keyframes frspin { to { --fa: 360deg; } }
+@keyframes frrot { to { transform: rotate(360deg); } }
 
 /* рамки аватарок */
 .av.frm-santa { overflow: visible; clip-path: none; }
@@ -1153,7 +1160,7 @@ button.stat { border: 0; color: inherit; font: inherit; cursor: pointer; width: 
 /* ===== Круглые аватарки людей (каналы и комнаты остаются угловатыми) ===== */
 .av, .pf-av, .cam-a, .stack .more, .whorow .wmore, .tile .tav, .pt .ring .av { border-radius: 50%; clip-path: none; }
 .av::before, .av::after { content: none; }
-.av.frm-santa::before, .av.frm-santa::after { content: ""; }
+.av.frm-santa::before, .av.frm-santa::after, .av.frm-royal::after { content: ""; }
 .av.frm-santa::before { border-radius: 50%; clip-path: none; -webkit-mask: radial-gradient(circle farthest-side, transparent 86%, #000 87%); mask: radial-gradient(circle farthest-side, transparent 86%, #000 87%); }
 .pf-av { border-radius: 50%; }
 @media (max-width: 899px) {
@@ -1610,8 +1617,8 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     var body = vid ? '<div class="vslot ' + (src === 'screen' ? 'scr' : '') + '" data-vk="' + esc(u + '|' + (src || 'camera')) + '"></div>' : '<div class="tav">' + (isMe ? avMe() : avP(u)) + '</div>';
     var fk = src ? vk : key;
     var avh = (isMe ? avMe() : avP(u)), tcm = /--c1?:([^;"]+)/.exec(avh), tc = tcm ? tcm[1] : 'var(--main)';
-    var tsid = (isMe ? REAL.tiles[S.me.rid] : (p && p.id ? REAL.tiles[p.id] : '')) || '';
-    var h = '<div class="tile' + (tsid ? ' ts-' + tsid : '') + (vid ? ' video' : '') + (src === 'screen' ? ' share' : '') + (foc ? ' foc' : '') + '"' + (src ? '' : ' data-key="' + key + '"') + ' data-fk="' + esc(fk) + '" style="--tc:' + tc + '"><div class="ti">' + (tsid && !vid ? '<span class="tfx" aria-hidden="true"></span>' : '') + body + (muted && !src ? '<span class="tbd" title="Микрофон выключен">' + I.micOffS + '</span>' : '') + (!src && !vid ? '<span class="teq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : '') +
+    var tsid = (isMe ? REAL.tiles[S.me.rid] : (p && p.id ? REAL.tiles[p.id] : '')) || '', tgp = tsid === 'gif' ? (REAL.tilep || {})[isMe ? S.me.rid : (p && p.id)] : null; if (tsid === 'gif' && !tgp) tsid = '';
+    var h = '<div class="tile' + (tsid ? ' ts-' + tsid : '') + (vid ? ' video' : '') + (src === 'screen' ? ' share' : '') + (foc ? ' foc' : '') + '"' + (src ? '' : ' data-key="' + key + '"') + ' data-fk="' + esc(fk) + '" style="--tc:' + tc + '"><div class="ti">' + (tsid && !vid ? '<span class="tfx" aria-hidden="true">' + (tsid === 'gif' && tgp ? '<img class="tgif" alt="" src="' + esc(HSData.pubUrl(tgp)) + '">' : '') + '</span>' : '') + body + (muted && !src ? '<span class="tbd" title="Микрофон выключен">' + I.micOffS + '</span>' : '') + (!src && !vid ? '<span class="teq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' : '') +
       '<div class="tname">' + (muted && !src ? '<span class="tmu">' + I.micXS + '</span>' : '') + (src === 'screen' ? '<span class="tsh">' + I.screenS + '</span>' : '') + '<span class="tn">' + esc(src === 'screen' ? name + ': экран' : name) + '</span></div><div class="ttools">' +
       (vid ? '<button type="button" class="tt" data-act="tfocus" data-k="' + esc(fk) + '" aria-label="' + (foc ? 'Свернуть' : 'Увеличить') + '" title="' + (foc ? 'Свернуть' : 'Увеличить') + '">' + (foc ? I.shrink : I.expand) + '</button>' : '') +
       (vid && src === 'screen' ? '<button type="button" class="tt" data-act="tfull" data-k="' + esc(fk) + '" aria-label="На весь экран" title="На весь экран">' + I.full + '</button>' : '') +
@@ -2284,24 +2291,21 @@ function hmark() { /* маленький знак HopSpeak в заголовка
   var FRAMES = [
     { id: '', name: 'Без рамки', sub: 'Обычная аватарка' },
     { id: 'santa', name: 'Новогодняя шапка', sub: 'Событие «Новый год», до 10 января', ev: true },
-    { id: 'line', name: 'Линия', sub: 'Бесплатно', free: true },
-    { id: 'dots', name: 'Точки', sub: 'Бесплатно', free: true },
-    { id: 'neon', name: 'Неон', sub: 'HopSpeak+, анимированная', plus: true },
-    { id: 'flame', name: 'Пламя', sub: 'HopSpeak+, анимированная', plus: true },
-    { id: 'aurora', name: 'Аврора', sub: 'HopSpeak+, анимированная', plus: true }
+    { id: 'orbit', name: 'Орбита', sub: 'Бесплатно', free: true },
+    { id: 'scope', name: 'Прицел', sub: 'Бесплатно', free: true },
+    { id: 'royal', name: 'Корона', sub: 'Только HopSpeak+', plus: true }
   ];
   var TILES = [
     { id: '', name: 'Классика', sub: 'Как сейчас', free: true },
     { id: 'grid', name: 'Сетка', sub: 'Бесплатно', free: true },
     { id: 'soft', name: 'Мягкий свет', sub: 'Бесплатно', free: true },
-    { id: 'wave', name: 'Волна', sub: 'HopSpeak+, анимированная', plus: true },
-    { id: 'glow', name: 'Сияние', sub: 'HopSpeak+, анимированная', plus: true },
-    { id: 'pulse', name: 'Пульс', sub: 'HopSpeak+, анимированная', plus: true }
+    { id: 'gif', name: 'Своя GIF', sub: 'HopSpeak+, до 5 секунд', plus: true }
   ];
-  var PLUS_THEMES = ['neon', 'aurora'];
+  var PLUS_THEMES = ['glass'];
   var isPlus = function () { return !!(S.me && S.me.plan === 'plus'); };
   function frameOk(f) { return !f.id || f.free || (f.ev && !!seasonActive()) || isPlus(); }
   function tileOk(f) { return !f.id || f.free || isPlus(); }
+  function myTileGif() { var pth = S.me && S.me.rid ? (REAL.tilep || {})[S.me.rid] : null; return pth && window.HSData ? HSData.pubUrl(pth) : null; }
   function curTile() { var m = S.me && S.me.rid ? REAL.tiles[S.me.rid] : null; return m || ''; }
   function curFrame() { var m = S.me && S.me.rid ? REAL.frames[S.me.rid] : null; return m || ''; }
   /* длительность GIF: сумма задержек всех кадров (блоки Graphic Control Extension) */
@@ -2329,11 +2333,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       h += '<div class="frames">' + FRAMES.map(function (f) {
         var ok = frameOk(f), on = cf === f.id;
         return '<button class="frame' + (ok ? '' : ' lock') + '" data-act="setFrame" data-f="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="fpv">' + avMe('', Object.assign({}, S.me, { fr: f.id })) + '</span><b>' + esc(f.name) + '</b><small>' + (ok ? esc(f.sub) : (f.ev ? 'Событие закончилось' : 'Нужна подписка HopSpeak+')) + '</small></button>';
-      }).join('') + '</div><div class="hintbox">Бесплатные рамки доступны всем. Анимированные открываются по подписке HopSpeak+, а праздничные появляются на событиях.</div>';
+      }).join('') + '</div><div class="hintbox">Орбита и Прицел доступны всем. Корона открывается по подписке HopSpeak+, праздничные рамки появляются на событиях.</div>';
       h += '<div class="sect">Плитки в голосе</div><div class="frames">' + TILES.map(function (f) {
         var ok = tileOk(f), on = curTile() === f.id;
-        return '<button class="frame' + (ok ? '' : ' lock') + '" data-act="setTile" data-f="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="tprev"><span class="tile' + (f.id ? ' ts-' + f.id : '') + '" style="--tc:var(--main)"><span class="ti"><span class="tfx"></span><span class="tav">' + avMe('', S.me) + '</span></span></span></span><b>' + esc(f.name) + '</b><small>' + (ok ? esc(f.sub) : 'Нужна подписка HopSpeak+') + '</small></button>';
-      }).join('') + '</div><div class="hintbox">Стиль плитки видят все, кто сидит с вами в голосовой комнате.</div>';
+        return '<button class="frame' + (ok ? '' : ' lock') + '" data-act="setTile" data-f="' + f.id + '"' + (ok ? '' : ' disabled') + ' aria-pressed="' + on + '"><span class="tprev"><span class="tile' + (f.id ? ' ts-' + f.id : '') + '" style="--tc:var(--main)"><span class="ti"><span class="tfx">' + (f.id === 'gif' ? (myTileGif() ? '<img class="tgif" alt="" src="' + esc(myTileGif()) + '">' : '<span class="tgifph">GIF</span>') : '') + '</span><span class="tav">' + avMe('', S.me) + '</span></span></span></span><b>' + esc(f.name) + '</b><small>' + (ok ? esc(f.sub) : 'Нужна подписка HopSpeak+') + '</small></button>';
+      }).join('') + '</div><input type="file" id="tileGif" accept="image/gif" hidden><div class="hintbox">Плитку видят все, кто сидит с вами в голосовой комнате. Своя GIF: до 5 секунд и 700 КБ, она играет за вашей аватаркой.</div>';
     }
     h += '<div class="sect">Анимированная аватарка</div>';
     if (S.me && S.me.plan === 'plus') h += '<div class="hintbox" style="margin-top:0">Подписка HopSpeak+ включена. В «Редактировать профиль» загрузите GIF до 5 секунд и 700 КБ как фото аватарки.</div>';
@@ -2396,7 +2400,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     ['wb', 'Бело-чёрная', ['#ffffff', '#8a8a8a', '#000000']],
     ['sea', 'Море', ['#0f3a52', '#2fb7c9', '#ffd87a']],
     ['neon', 'Неон', ['#1a0f33', '#00e5ff', '#ff2bd6']],
-    ['aurora', 'Аврора', ['#0b2a2a', '#5cffb0', '#a77bff']]
+    ['glass', 'Стекло', ['#1d3a6b', '#8fd8ff', '#d2b6ff']]
   ];
   var THEME_IDS = THEMES.map(function (t) { return t[0]; });
   /* праздничные темы: действуют только в свои даты (по дате на устройстве), отключаются в «Темы» */
@@ -2652,7 +2656,7 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     return h;
   }
   /* ---------- настоящие друзья (Supabase) ---------- */
-  var REAL = { byId: {}, sig: '', vc: {}, frames: {}, tiles: {}, fsig: '' };
+  var REAL = { byId: {}, sig: '', vc: {}, frames: {}, tiles: {}, tilep: {}, fsig: '' };
   var EXTRA = {}, RU = {}, RSENT = {};
   function hoursTxt(m) { m = +m || 0; return m < 60 ? m + ' <small>мин</small>' : (m < 6000 ? (Math.round(m / 6) / 10).toString().replace(/\.0$/, '') : Math.round(m / 60)) + ' <small>ч</small>'; }
   function ensureExtra(uid) {
@@ -3853,7 +3857,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     }
     else if (a === 'setTile') {
       var tv = d.f || '';
-      HSData.saveTile(tv).then(function (r) { if (!r.ok) { toast(r.msg || 'Не удалось сохранить'); return; } if (S.me.rid) { if (tv) REAL.tiles[S.me.rid] = tv; else delete REAL.tiles[S.me.rid]; REAL.fsig = ''; } toast(tv ? 'Стиль плитки включён' : 'Плитка по умолчанию'); render(); });
+      if (tv === 'gif') { var gi = $('tileGif'); if (gi) gi.click(); return; }
+      var oldp = S.me.rid ? (REAL.tilep || {})[S.me.rid] : null;
+      HSData.saveTile(tv).then(function (r) { if (!r.ok) { toast(r.msg || 'Не удалось сохранить'); return; } if (S.me.rid) { if (tv) REAL.tiles[S.me.rid] = tv; else delete REAL.tiles[S.me.rid]; delete REAL.tilep[S.me.rid]; REAL.fsig = ''; } if (oldp) HSData.dropAvatarFile(oldp); toast(tv ? 'Стиль плитки включён' : 'Плитка по умолчанию'); render(); });
     }
     else if (a === 'rmBanner') { S.draft.bannerImg = null; render(); }
     else if (a === 'rmAvatar') { S.draft.avatarImg = null; render(); }
@@ -3943,6 +3949,19 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     if (t.id === 'qMax') { S.qMax = parseInt(t.value, 10) || 8; return; }
     if (t.dataset && t.dataset.dev) { var dv = t.dataset.dev.split(':'); S.set[dv[0]] = t.value; persist(); if (window.HSVoice && HSVoice.setDevice) HSVoice.setDevice(dv[1], t.value).then(function (r) { if (r && !r.ok) toast(r.msg); }); return; }
     if (t.id === 'mediaIn' && t.files && t.files[0]) { sendMediaFile(t.files[0]); t.value = ''; return; }
+    if (t.id === 'tileGif' && t.files && t.files[0]) {
+      var tf = t.files[0]; t.value = '';
+      if (!/gif/i.test(tf.type)) { toast('Нужен файл GIF'); return; }
+      if (tf.size > 700 * 1024) { toast('GIF больше 700 КБ'); return; }
+      var tb = new FileReader(); tb.onload = function () {
+        var sc = gifSeconds(tb.result);
+        if (sc == null) { toast('Не удалось прочитать GIF'); return; }
+        if (sc > 5.05) { toast('GIF длится ' + sc.toFixed(1).replace('.', ',') + ' с. Нужно не больше 5 секунд'); return; }
+        var oldg = S.me.rid ? (REAL.tilep || {})[S.me.rid] : null;
+        toast('Загружаю GIF…');
+        HSData.saveTileGif(tf).then(function (r) { if (!r.ok) { toast(r.msg || 'Не удалось загрузить'); return; } if (S.me.rid) { REAL.tiles[S.me.rid] = 'gif'; REAL.tilep[S.me.rid] = r.path; REAL.fsig = ''; } if (oldg) HSData.dropAvatarFile(oldg); toast('Плитка со своей GIF включена'); render(); });
+      }; tb.readAsArrayBuffer(tf); return;
+    }
     if (t.id === 'chAvFile' && t.files && t.files[0]) { readImage(t.files[0], 256, true, function (url) { setChanAvatar(dataToBlob(url)); }); t.value = ''; return; }
     if (!kind || !S.draft || !t.files || !t.files[0]) return;
     var f = t.files[0];
@@ -4027,9 +4046,9 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (S.tab === 'news' && !S.sub && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); else renderTabbar();
     },
     setVoiceWho: setVoiceWho,
-    setFrames: function (map, plan, tmap) {
-      var sig = JSON.stringify([map, plan, tmap]); if (sig === REAL.fsig) return; REAL.fsig = sig;
-      REAL.frames = map || {}; REAL.tiles = tmap || {}; if (S.me) S.me.plan = plan || 'free';
+    setFrames: function (map, plan, tmap, tpmap) {
+      var sig = JSON.stringify([map, plan, tmap, tpmap]); if (sig === REAL.fsig) return; REAL.fsig = sig;
+      REAL.frames = map || {}; REAL.tiles = tmap || {}; REAL.tilep = tpmap || {}; if (S.me) S.me.plan = plan || 'free';
       if (plan !== 'plus' && PLUS_THEMES.indexOf(S.set.theme) > -1) { S.set.theme = 'zhar'; toast('Подписка закончилась: тема вернулась к «Жару»'); }
       var ae = document.activeElement, mi = $('msgInput'); if ((mi && mi.value) || (ae && /INPUT|TEXTAREA/.test(ae.tagName))) return;
       render();
@@ -4227,9 +4246,21 @@ function hmark() { /* маленький знак HopSpeak в заголовка
     } catch (e) { busy = false; say(errText(e), true); upd(); }
   }
 
+  var devMem = null;
+  function deviceId() {
+    try { var d = localStorage.getItem('hs_dev'); if (d && /^[0-9a-f-]{36}$/.test(d)) return d; } catch (e) {}
+    if (devMem) return devMem;
+    var n = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+    devMem = n; try { localStorage.setItem('hs_dev', n); } catch (e) {}
+    return n;
+  }
   async function afterSignIn() {
     var s = await db.auth.getSession(), u = s.data && s.data.session && s.data.session.user;
     if (!u) { mode = 'guest'; showGate(true); return; }
+    try {
+      var dr = await db.rpc('register_device', { p_device: deviceId() });
+      if (dr && dr.data && dr.data.banned) { try { await db.auth.signOut({ scope: 'local' }); } catch (e) {} mode = 'guest'; note = { t: 'Доступ с этого устройства закрыт.', err: true }; showGate(true); return; }
+    } catch (e) {}
     var name = '', nick = null;
     try { var p = await db.from('profiles').select('name,nick').eq('id', u.id).maybeSingle(); name = p.data && p.data.name || ''; nick = p.data ? p.data.nick : null; } catch (e) {}
     if (!u.is_anonymous && !(u.user_metadata && u.user_metadata.consent_at)) { mode = 'consent'; form.ok = false; note = { t: '', err: false }; showGate(true); return; }
@@ -4310,11 +4341,11 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       } catch (e) {}
       try {
         if (!m.is_guest && (!auto || frTick++ % 4 === 0)) {
-          var fm = {}, tm = {}, fq = await db.from('profiles').select('id,frame,tile').or('frame.not.is.null,tile.not.is.null').limit(500), pl = 'free';
+          var fm = {}, tm = {}, tpm = {}, fq = await db.from('profiles').select('id,frame,tile,tile_path').or('frame.not.is.null,tile.not.is.null').limit(500), pl = 'free';
           if (!fq.error) {
-            (fq.data || []).forEach(function (x) { if (x.frame) fm[x.id] = x.frame; if (x.tile) tm[x.id] = x.tile; });
+            (fq.data || []).forEach(function (x) { if (x.frame) fm[x.id] = x.frame; if (x.tile) tm[x.id] = x.tile; if (x.tile === 'gif' && x.tile_path) tpm[x.id] = x.tile_path; });
             var pq = await db.from('profiles').select('plan').eq('id', u.id).maybeSingle(); if (!pq.error && pq.data) pl = pq.data.plan || 'free';
-            if (window.HSApp && HSApp.setFrames) HSApp.setFrames(fm, pl, tm);
+            if (window.HSApp && HSApp.setFrames) HSApp.setFrames(fm, pl, tm, tpm);
           }
         }
       } catch (e) {}
@@ -4770,6 +4801,15 @@ function hmark() { /* маленький знак HopSpeak в заголовка
       if (!r.ok) r.msg = /недоступна/.test(r.msg || '') ? 'Эта рамка сейчас недоступна' : (/frame|column|schema/i.test(r.msg || '') ? 'Рамки пока недоступны: нужно выполнить schema-addon-9.sql' : r.msg);
       return r;
     },
+    saveTileGif: async function (file) {
+      var me = await myId(), path = 'users/' + me + '/tile-' + Date.now() + '.gif';
+      var up = await db.storage.from('avatars').upload(path, file, { contentType: 'image/gif', upsert: false });
+      if (up.error) return { ok: false, msg: 'Не удалось загрузить GIF' + (/policy|row-level|security/i.test(up.error.message || '') ? ': нужна подписка HopSpeak+' : '') };
+      var r = await wrap(function () { return db.from('profiles').update({ tile: 'gif', tile_path: path }).eq('id', me); });
+      if (!r.ok) { try { await db.storage.from('avatars').remove([path]); } catch (e) {} return r; }
+      return { ok: true, path: path };
+    },
+    dropAvatarFile: function (path) { try { return db.storage.from('avatars').remove([path]); } catch (e) {} },
     saveTile: async function (f) {
       var me = await myId(), r = await wrap(function () { return db.from('profiles').update({ tile: f || null }).eq('id', me); });
       if (!r.ok) r.msg = /подписке/.test(r.msg || '') ? 'Этот стиль доступен по подписке HopSpeak+' : (/tile|column|schema/i.test(r.msg || '') ? 'Стили плиток пока недоступны' : r.msg);

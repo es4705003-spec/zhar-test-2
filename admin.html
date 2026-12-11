@@ -24,7 +24,7 @@ button[aria-pressed=true]{background:var(--main);color:var(--on-main)}
 button.danger{background:color-mix(in srgb,var(--danger) 40%,var(--card2))}
 button.danger.ask{background:var(--danger);color:#fff}
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
-.rep{background:var(--card);padding:16px;margin:0 0 14px;border-left:4px solid var(--line)}
+.rep,.plusbox{background:var(--card);padding:16px;margin:0 0 14px;border-left:4px solid var(--line)}
 .rep.hot{border-left-color:var(--danger)}
 .rep.closed{opacity:.72}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -49,7 +49,7 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
     <button id="reload" class="sp">Обновить</button>
   </div>
   <div id="list" aria-live="polite"></div>
-  <section class="rep" id="plus" style="margin-top:20px"><h2 style="font-size:16px;margin:0 0 8px">Подписка HopSpeak+</h2>
+  <section class="plusbox" id="plus" style="margin-top:20px"><h2 style="font-size:16px;margin:0 0 8px">Пользователь: подписка и блокировка</h2>
     <p class="muted">Оплата пока не подключена: подписку выдаёт администратор. Введите ник без @.</p>
     <div class="acts"><input id="pnick" placeholder="ник" autocomplete="off" style="flex:1;min-width:140px;padding:8px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit"><button id="pfind">Найти</button></div>
     <div id="pres" aria-live="polite"></div></section>
@@ -111,7 +111,13 @@ dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
     var a=el('div','acts');
     [[30,'Выдать на 30 дней'],[90,'Выдать на 90 дней'],[365,'Выдать на год']].forEach(function(x){var g=el('button',null,x[1]);g.onclick=function(){psave(x[0],'Подписка выдана')};a.appendChild(g)});
     if(on){var rv=el('button','danger','Забрать подписку');rv.onclick=function(){ask('pl'+pu.id,rv,'забрать',function(){psave(0,'Подписка снята')})};a.appendChild(rv)}
-    r.appendChild(a)}
+    r.appendChild(a);
+    r.appendChild(el('p','muted','Блокировка по устройству запрещает вход с тех устройств, где человек уже заходил в обновлённое приложение, и блокирует другие аккаунты с них. Если человек очистит данные браузера или переустановит приложение, он обойдёт её.'));
+    var b2=el('div','acts');
+    [[720,'Бан аккаунта и устройства: 30 дней'],[8760,'Бан аккаунта и устройства: год']].forEach(function(x){var g=el('button','danger',x[1]);g.onclick=function(){ask('bd'+pu.id+x[0],g,'заблокировать',function(){pdev(x[0])})};b2.appendChild(g)});
+    var ub=el('button',null,'Снять бан аккаунта и устройства');ub.onclick=function(){pdev(0)};b2.appendChild(ub);
+    r.appendChild(b2)}
+  async function pdev(h){try{var res=await call('admin_ban_device',{p_user:pu.id,p_hours:h});toast(h?('Заблокировано. Устройств: '+(res.devices||0)+', других аккаунтов: '+(res.other_accounts||0)):'Бан снят');pfind()}catch(e){toast(e.message==='forbidden'?'Нет доступа':'Не вышло: '+e.message)}}
   async function pfind(){var n=$('pnick').value.trim();if(!n)return;try{pu=await call('admin_find_user',{p_nick:n});plusView()}catch(e){toast(e.message==='forbidden'?'Нет доступа':'Не вышло: '+e.message)}}
   async function psave(d,m){try{await call('admin_set_plan',{p_user:pu.id,p_days:d});toast(m);pfind()}catch(e){toast('Не вышло: '+e.message)}}
   $('pfind').onclick=pfind;$('pnick').onkeydown=function(e){if(e.key==='Enter')pfind()};
